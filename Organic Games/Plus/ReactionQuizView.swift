@@ -180,8 +180,9 @@ struct ReactionQuizView: View {
         VStack(spacing: 16) {
             Image(systemName: "lock.circle.fill").font(.system(size: 56)).foregroundStyle(.orange)
             Text("Keep practicing with Plus").font(.title2.bold())
-            Text("You've used your free round of \(mode.title). Plus unlocks every round, tracks what you've mastered and drills the reactions you miss.")
+            Text("You've used this week's free round of \(mode.title). Plus unlocks every round, tracks what you've mastered and drills the reactions you miss.")
                 .multilineTextAlignment(.center).font(.subheadline)
+            FreeRoundReturn(key: "freeRounds.\(setID)")
             wideButton("See Plus plans") { showPaywall = true }
             Link("Review the \(chapter == .ch9 ? "Ch. 9–10" : "Ch. 11") summary in the free textbook", destination: chapter.url).font(.subheadline)
         }

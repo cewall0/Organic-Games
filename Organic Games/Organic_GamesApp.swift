@@ -33,6 +33,9 @@ struct Organic_GamesApp: App {
             SplashScreenView()
                 .environment(tiles)
                 .onAppear { UIApplication.shared.isIdleTimerDisabled = true } // keep the screen awake during play
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                    FreeRounds.refresh()   // a week-old free round comes back
+                }
         }
     }
 }

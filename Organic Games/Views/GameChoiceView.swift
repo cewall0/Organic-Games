@@ -106,6 +106,7 @@ struct GameChoiceView: View {
                         })
 
             .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+            .onAppear { FreeRounds.refresh() }
             #if DEBUG
             .onAppear { if CommandLine.arguments.contains("-openPaywall") { showPaywall = true } }   // screenshots
             #endif

@@ -122,7 +122,7 @@ struct BenzeneRoadmapView: View {
         ScrollView {
             VStack(spacing: 14) {
                 if round.isEmpty && locked {   // came back after using the free round
-                    PlusLockedCard(title: "Benzene Roadmap", things: "steps", chapterURL: Self.chapterURL) { showPaywall = true }
+                    PlusLockedCard(title: "Benzene Roadmap", things: "steps", chapterURL: Self.chapterURL, freeKey: "freeRounds.aromatic-roadmap") { showPaywall = true }
                 } else if roundDone {
                     PlusRoundSummary(correct: correctCount, total: round.count, setID: Self.setID, keys: keys, things: "steps",
                                      isPlus: plus.isPlus, chapterLabel: "Review the Ch. 21 summary in the free textbook",
@@ -304,7 +304,7 @@ struct DirectorBlitzView: View {
         ScrollView {
             VStack(spacing: 14) {
                 if round.isEmpty && locked {
-                    PlusLockedCard(title: "Director Blitz", things: "groups", chapterURL: Self.chapterURL) { showPaywall = true }
+                    PlusLockedCard(title: "Director Blitz", things: "groups", chapterURL: Self.chapterURL, freeKey: "freeRounds.aromatic-directors") { showPaywall = true }
                 } else if roundDone {
                     PlusRoundSummary(correct: correctCount, total: round.count, setID: Self.setID, keys: keys, things: "groups",
                                      isPlus: plus.isPlus, chapterLabel: "Review activating groups (Ch. 21) in the free textbook",
@@ -451,14 +451,16 @@ struct PlusLockedCard: View {
     let things: String
     var chapterLabel = "Review Ch. 21 in the free textbook"
     let chapterURL: URL
+    var freeKey: String? = nil   // the game's "freeRounds.<set>" counter, to say when the free round returns
     let paywall: () -> Void
 
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "lock.circle.fill").font(.system(size: 56)).foregroundStyle(.orange)
             Text("Keep practicing with Plus").font(.title2.bold())
-            Text("You've used your free round of \(title). Plus unlocks every round, tracks what you've mastered and drills the \(things) you miss.")
+            Text("You've used this week's free round of \(title). Plus unlocks every round, tracks what you've mastered and drills the \(things) you miss.")
                 .multilineTextAlignment(.center).font(.subheadline)
+            if let freeKey { FreeRoundReturn(key: freeKey) }
             PlusWideButton(title: "See Plus plans", action: paywall)
             Link(chapterLabel, destination: chapterURL).font(.subheadline)
         }

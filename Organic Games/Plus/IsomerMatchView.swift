@@ -128,7 +128,7 @@ struct IsomerMatchView: View {
             VStack(spacing: 14) {
                 if round.isEmpty && locked {
                     PlusLockedCard(title: "Isomer Match", things: "pairs", chapterLabel: chapterLabel,
-                                   chapterURL: Self.chapterURL) { showPaywall = true }
+                                   chapterURL: Self.chapterURL, freeKey: "freeRounds.isomer-match") { showPaywall = true }
                 } else if roundDone {
                     PlusRoundSummary(correct: correctCount, total: round.count, setID: Self.setID, keys: Self.keys, things: "pairs",
                                      isPlus: plus.isPlus, chapterLabel: chapterLabel, chapterURL: Self.chapterURL,

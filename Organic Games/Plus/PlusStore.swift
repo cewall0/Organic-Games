@@ -337,6 +337,47 @@ private struct PlusGameList: View {
     }
 }
 
+// MARK: Weekly free rounds
+
+/// Each Plus game's free round comes back a week after it was played. The games keep their own
+/// "freeRounds.<set>" counters (1 = used); this notes when a counter was first seen used ("freeRoundsAt.<set>")
+/// and clears it after seven days. Called when the app becomes active and when the home or a topic page appears.
+enum FreeRounds {
+    static let period: TimeInterval = 7 * 24 * 3600
+    private static let prefix = "freeRounds."
+    private static func stampKey(_ key: String) -> String { "freeRoundsAt." + key.dropFirst(prefix.count) }
+
+    static func refresh(now: Date = .now) {
+        let d = UserDefaults.standard
+        for (key, value) in d.dictionaryRepresentation() where key.hasPrefix(prefix) {
+            guard ((value as? NSNumber)?.intValue ?? 0) >= 1 else { continue }
+            let stamp = stampKey(key), at = d.double(forKey: stamp)
+            if at == 0 {
+                d.set(now.timeIntervalSince1970, forKey: stamp)
+            } else if now.timeIntervalSince1970 - at >= period {
+                d.set(0, forKey: key)
+                d.removeObject(forKey: stamp)
+            }
+        }
+    }
+
+    /// When this game's free round comes back (a week from now if it was only just used)
+    static func comesBack(_ key: String) -> Date {
+        let at = UserDefaults.standard.double(forKey: stampKey(key))
+        return Date(timeIntervalSince1970: (at == 0 ? Date.now.timeIntervalSince1970 : at) + period)
+    }
+}
+
+/// "Your next free round: Monday, December 14." on a locked game
+struct FreeRoundReturn: View {
+    let key: String
+    var body: some View {
+        Text("Your next free round: \(FreeRounds.comesBack(key).formatted(.dateTime.weekday(.wide).month(.wide).day())).")
+            .font(.subheadline.weight(.semibold))
+            .multilineTextAlignment(.center)
+    }
+}
+
 // MARK: Upsells in the games
 
 /// Under a free round's score: praise a strong round, or name what was missed.
@@ -349,8 +390,8 @@ struct FreeRoundPitch: View {
         let context = PaywallContext(correct: correct, total: total, things: things)
         let others = GameTopic.plusGames.count - 1
         Text(context.isStrong
-             ? "That was your free round. Plus has unlimited rounds of this game and \(others) more, and tracks what you've mastered."
-             : "That was your free round. Plus brings back the \(things) you missed until they stick, and tracks what you've mastered.")
+             ? "That was this week's free round. Plus has unlimited rounds of this game and \(others) more, and tracks what you've mastered."
+             : "That was this week's free round. Plus brings back the \(things) you missed until they stick, and tracks what you've mastered.")
             .multilineTextAlignment(.center).font(.subheadline)
     }
 }
@@ -404,7 +445,7 @@ struct PlusHomeCard: View {
             Image(systemName: "graduationcap.fill").font(.title2).foregroundStyle(.orange)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Organic Games Plus").font(.headline).foregroundStyle(.primary)
-                Text("\(GameTopic.plusGames.count) exam-style games, each with a free round to try")
+                Text("\(GameTopic.plusGames.count) exam-style games, each with a free round every week")
                     .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)

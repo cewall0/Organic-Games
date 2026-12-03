@@ -241,8 +241,9 @@ struct MechanismView: View {
         VStack(spacing: 16) {
             Image(systemName: "lock.circle.fill").font(.system(size: 56)).foregroundStyle(.orange)
             Text("Keep practicing with Plus").font(.title2.bold())
-            Text("You've used your free round of Which Mechanism?. Plus unlocks every round, tracks what you've mastered and drills the reactions you miss.")
+            Text("You've used this week's free round of Which Mechanism?. Plus unlocks every round, tracks what you've mastered and drills the reactions you miss.")
                 .multilineTextAlignment(.center).font(.subheadline)
+            FreeRoundReturn(key: "freeRounds.mechanism")
             wideButton("See Plus plans") { showPaywall = true }
             Link("Review the Ch. 9 comparison in the free textbook", destination: Self.chapterURL).font(.subheadline)
         }

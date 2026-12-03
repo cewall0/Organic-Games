@@ -186,7 +186,7 @@ struct CountSignalsView: View {
             VStack(spacing: 14) {
                 if round.isEmpty && locked {
                     PlusLockedCard(title: "Count the Signals", things: "molecules", chapterLabel: nmrLinkLabel,
-                                   chapterURL: Self.chapterURL) { showPaywall = true }
+                                   chapterURL: Self.chapterURL, freeKey: "freeRounds.nmr-count") { showPaywall = true }
                 } else if roundDone {
                     PlusRoundSummary(correct: correctCount, total: round.count, setID: Self.setID, keys: Self.keys, things: "molecules",
                                      isPlus: plus.isPlus, chapterLabel: nmrLinkLabel, chapterURL: Self.chapterURL,
@@ -339,7 +339,7 @@ struct ShiftDropView: View {
             if round.isEmpty && locked {
                 ScrollView {
                     PlusLockedCard(title: "¹H Chemical Shifts", things: "hydrogens", chapterLabel: nmrLinkLabel,
-                                   chapterURL: Self.chapterURL) { showPaywall = true }
+                                   chapterURL: Self.chapterURL, freeKey: "freeRounds.nmr-shift") { showPaywall = true }
                 }
             } else if roundDone {
                 ScrollView {
@@ -532,7 +532,7 @@ struct DEPTView: View {
             VStack(spacing: 14) {
                 if round.isEmpty && locked {
                     PlusLockedCard(title: "DEPT", things: "carbons", chapterLabel: nmrLinkLabel,
-                                   chapterURL: Self.chapterURL) { showPaywall = true }
+                                   chapterURL: Self.chapterURL, freeKey: "freeRounds.nmr-dept") { showPaywall = true }
                 } else if roundDone {
                     PlusRoundSummary(correct: correctCount, total: round.count, setID: Self.setID, keys: Self.keys, things: "carbon types",
                                      isPlus: plus.isPlus, chapterLabel: nmrLinkLabel, chapterURL: Self.chapterURL,

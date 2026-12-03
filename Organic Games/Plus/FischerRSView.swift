@@ -147,7 +147,7 @@ struct FischerRSView: View {
             VStack(spacing: 14) {
                 if round.isEmpty && locked {
                     PlusLockedCard(title: "Fischer R and S", things: "molecules", chapterLabel: chapterLabel,
-                                   chapterURL: Self.chapterURL) { showPaywall = true }
+                                   chapterURL: Self.chapterURL, freeKey: "freeRounds.fischer-rs") { showPaywall = true }
                 } else if roundDone {
                     PlusRoundSummary(correct: correctCount, total: round.count, setID: Self.setID, keys: Self.keys, things: "molecules",
                                      isPlus: plus.isPlus, chapterLabel: chapterLabel, chapterURL: Self.chapterURL,

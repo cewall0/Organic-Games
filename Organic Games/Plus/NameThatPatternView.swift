@@ -142,8 +142,9 @@ struct NameThatPatternView: View {
         VStack(spacing: 16) {
             Image(systemName: "lock.circle.fill").font(.system(size: 56)).foregroundStyle(.orange)
             Text("Keep practicing with Plus").font(.title2.bold())
-            Text("You've used your free round of Name That Pattern. Plus unlocks every round, tracks what you've mastered and drills the patterns you miss.")
+            Text("You've used this week's free round of Name That Pattern. Plus unlocks every round, tracks what you've mastered and drills the patterns you miss.")
                 .multilineTextAlignment(.center).font(.subheadline)
+            FreeRoundReturn(key: "freeRounds.ms-patterns")
             wideButton("See Plus plans") { showPaywall = true }
             Link("Review mass spec (Ch. 3) in the free textbook", destination: Self.chapterURL).font(.subheadline)
             Spacer(minLength: 0)

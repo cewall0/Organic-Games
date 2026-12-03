@@ -296,5 +296,6 @@ struct TopicView: View {
             }
         }
         .navigationTitle(topic.title)
+        .onAppear { FreeRounds.refresh() }   // back from a game: note a free round just used
     }
 }

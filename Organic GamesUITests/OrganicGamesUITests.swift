@@ -114,7 +114,7 @@ final class OrganicGamesUITests: XCTestCase {
 
         let plans = app.buttons["See Plus plans"]
         XCTAssertTrue(plans.waitForExistence(timeout: 10), "free round summary should offer Plus")
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'That was your free round'"))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'That was this week'"))
             .firstMatch.exists)
         shot(app, "06 Free round over, pitch")
 
@@ -176,6 +176,15 @@ final class OrganicGamesUITests: XCTestCase {
         ch2.tap()
         sleep(1)
         shot(app, "16 DEPT, answered CH₂")
+    }
+
+    /// A Plus game whose free round was used: locked, and it says when the free round comes back
+    func test8_LockedSaysWhenFreeRoundReturns() {
+        let app = launch(["-freeRounds.ir-spectra", "1"])
+        openNMR(app, "Name That Spectrum")
+        let back = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Your next free round:'")).firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 10), "a locked game should say when its free round returns")
+        shot(app, "17 Locked game, next free round date")
     }
 
     /// The free R and S game ends (30 s timer) and offers the free round of Fischer R and S, which opens.

@@ -310,8 +310,9 @@ struct SynthesisView: View {
         VStack(spacing: 16) {
             Image(systemName: "lock.circle.fill").font(.system(size: 56)).foregroundStyle(.orange)
             Text("Keep practicing with Plus").font(.title2.bold())
-            Text("You've used your free round of Synthesis Steps. Plus unlocks every round, tracks what you've mastered and drills the steps you miss.")
+            Text("You've used this week's free round of Synthesis Steps. Plus unlocks every round, tracks what you've mastered and drills the steps you miss.")
                 .multilineTextAlignment(.center).font(.subheadline)
+            FreeRoundReturn(key: "freeRounds.synthesis")
             wideButton("See Plus plans") { showPaywall = true }
             Link("Review the Ch. 11 summary in the free textbook", destination: ReactionChapter.ch11.url).font(.subheadline)
         }

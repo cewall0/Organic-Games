@@ -255,8 +255,9 @@ struct TileGameView: View {
         VStack(spacing: 16) {
             Image(systemName: "lock.circle.fill").font(.system(size: 56)).foregroundStyle(.orange)
             Text("Keep practicing with Plus").font(.title2.bold())
-            Text("You've used your free round of \(pile.title). Plus unlocks every round, tracks what you've mastered and brings back the pairs you miss.")
+            Text("You've used this week's free round of \(pile.title). Plus unlocks every round, tracks what you've mastered and brings back the pairs you miss.")
                 .multilineTextAlignment(.center).font(.subheadline)
+            FreeRoundReturn(key: "freeRounds.\(pile.id)")
             wideButton("See Plus plans") { showPaywall = true }
             Link("Review \(pile.chapter) in the free textbook", destination: pile.chapterURL).font(.subheadline)
             Spacer(minLength: 0)

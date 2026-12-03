@@ -143,7 +143,7 @@ struct ChiralBlitzView: View {
             VStack(spacing: 14) {
                 if round.isEmpty && locked {
                     PlusLockedCard(title: "Chiral or Achiral?", things: "molecules", chapterLabel: chiralityLinkLabel,
-                                   chapterURL: chiralityURL) { showPaywall = true }
+                                   chapterURL: chiralityURL, freeKey: "freeRounds.chiral-blitz") { showPaywall = true }
                 } else if roundDone {
                     PlusRoundSummary(correct: correctCount, total: round.count, setID: Self.setID, keys: Self.keys, things: "molecules",
                                      isPlus: plus.isPlus, chapterLabel: chiralityLinkLabel, chapterURL: chiralityURL,
@@ -296,7 +296,7 @@ struct SpotStereocentersView: View {
             VStack(spacing: 14) {
                 if round.isEmpty && locked {
                     PlusLockedCard(title: "Spot the Stereocenters", things: "molecules", chapterLabel: chiralityLinkLabel,
-                                   chapterURL: chiralityURL) { showPaywall = true }
+                                   chapterURL: chiralityURL, freeKey: "freeRounds.spot-stereocenters") { showPaywall = true }
                 } else if roundDone {
                     PlusRoundSummary(correct: correctCount, total: round.count, setID: Self.setID, keys: Self.keys, things: "molecules",
                                      isPlus: plus.isPlus, chapterLabel: chiralityLinkLabel, chapterURL: chiralityURL,
