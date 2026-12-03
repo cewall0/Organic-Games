@@ -200,7 +200,7 @@ struct SynthesisView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Synthesis Steps")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "steps")) } }
         .onAppear { if round.isEmpty && !locked { startRound() } }
         .onChange(of: plus.isPlus) { _, isPlus in if isPlus && round.isEmpty { startRound() } }
     }
@@ -296,14 +296,14 @@ struct SynthesisView: View {
             if plus.isPlus {
                 wideButton("Next round") { startRound() }
             } else {
-                Text("That was your free round. Organic Games Plus keeps the practice going and focuses on the steps you miss.")
-                    .multilineTextAlignment(.center).font(.subheadline)
+                FreeRoundPitch(correct: correctCount, total: round.count, things: "steps")
                 wideButton("See Plus plans") { showPaywall = true }
             }
             Link("Review the Ch. 11 summary in the free textbook", destination: ReactionChapter.ch11.url).font(.subheadline)
             Button("Back to games") { dismiss() }.font(.subheadline)
         }
         .padding(.top, 30)
+        .rateAfterStrongRound(correct: correctCount, total: round.count)
     }
 
     private var lockedCard: some View {

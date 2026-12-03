@@ -15,6 +15,7 @@ struct RSResultsView: View {
     let roundScore: Int // Add round score
     let highScore: Int // Add high score
     @State private var currentIndex = 0
+    var tryPlus: ((GameType) -> Void)? = nil   // opens a Plus game's free round
     var onPlayAgain: () -> Void
 
     @Environment(\.requestReview) private var requestReview
@@ -122,7 +123,12 @@ struct RSResultsView: View {
                     .cornerRadius(10)
             }
             .padding(.top)
-            
+
+            if let tryPlus {
+                PlusCrossSell(from: .game7, open: tryPlus)
+                    .padding(.top)
+            }
+
             Spacer()
             
             if !PlusStore.shared.isPlus {

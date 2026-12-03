@@ -159,7 +159,7 @@ struct ChiralBlitzView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Chiral or Achiral?")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "molecules")) } }
         .onAppear { if round.isEmpty && !locked { startRound() } }
         .onChange(of: plus.isPlus) { _, isPlus in if isPlus && round.isEmpty { startRound() } }
     }
@@ -312,7 +312,7 @@ struct SpotStereocentersView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Spot the Stereocenters")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "molecules")) } }
         .onAppear { if round.isEmpty && !locked { startRound() } }
         .onChange(of: plus.isPlus) { _, isPlus in if isPlus && round.isEmpty { startRound() } }
     }

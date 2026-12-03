@@ -47,7 +47,7 @@ struct NameThatSpectrumView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Name That Spectrum")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "spectra")) } }
         .onAppear { if round.isEmpty && !locked { startRound() } }
         .onChange(of: plus.isPlus) { _, isPlus in if isPlus && round.isEmpty { startRound() } }
     }
@@ -136,8 +136,7 @@ struct NameThatSpectrumView: View {
             if plus.isPlus {
                 wideButton("Next round") { startRound() }
             } else {
-                Text("That was your free round. Organic Games Plus keeps the practice going and focuses on the spectra you miss.")
-                    .multilineTextAlignment(.center).font(.subheadline)
+                FreeRoundPitch(correct: correctCount, total: round.count, things: "spectra")
                 wideButton("See Plus plans") { showPaywall = true }
             }
             Link("Review IR (Ch. 3) in the free textbook", destination: Self.chapterURL)
@@ -147,6 +146,7 @@ struct NameThatSpectrumView: View {
             Spacer(minLength: 0)
         }
         .padding(.top, 30)
+        .rateAfterStrongRound(correct: correctCount, total: round.count)
     }
 
     private var lockedCard: some View {

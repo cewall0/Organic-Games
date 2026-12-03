@@ -41,7 +41,18 @@
 		EC48F11CD11F27D821B1DD0D /* IRSpectra.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76B8B7B48526813B6DCF53B /* IRSpectra.swift */; };
 		F3989430E47ABA451EF9DABB /* StereoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0C497C4234B45C632A9AFD /* StereoView.swift */; };
 		FBA0CC6FB4A1EB009264C3C0 /* WallaceAds in Frameworks */ = {isa = PBXBuildFile; productRef = B6F7EA17334B2FB78BFFD0E7 /* WallaceAds */; };
+		D1A7E5000000000000000002 /* OrganicGamesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000001 /* OrganicGamesUITests.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D1A7E5000000000000000008 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0B743B362C65BEB50036DF60 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0B743B3D2C65BEB50036DF60;
+			remoteInfo = "Organic Games";
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		0B0371662CAC9A7400CE26E1 /* RSGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RSGameView.swift; sourceTree = "<group>"; };
@@ -79,6 +90,8 @@
 		DB729E658F49B264DE746E15 /* NameThatSpectrumView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NameThatSpectrumView.swift; sourceTree = "<group>"; };
 		DE8B347FE84D514E86DCEBFA /* StereoCenters.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StereoCenters.swift; sourceTree = "<group>"; };
 		E85FAFB26F011A8BEB3C4564 /* GameCatalog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameCatalog.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000001 /* OrganicGamesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganicGamesUITests.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000003 /* Organic GamesUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Organic GamesUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -90,6 +103,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D1A7E5000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -97,6 +117,7 @@
 			isa = PBXGroup;
 			children = (
 				0B743B402C65BEB50036DF60 /* Organic Games */,
+				D1A7E5000000000000000004 /* Organic GamesUITests */,
 				0B743B3F2C65BEB50036DF60 /* Products */,
 				95040334F2328C94611A273C /* Pods */,
 			);
@@ -106,6 +127,7 @@
 			isa = PBXGroup;
 			children = (
 				0B743B3E2C65BEB50036DF60 /* Organic Games.app */,
+				D1A7E5000000000000000003 /* Organic GamesUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -207,6 +229,14 @@
 			path = Plus;
 			sourceTree = "<group>";
 		};
+		D1A7E5000000000000000004 /* Organic GamesUITests */ = {
+			isa = PBXGroup;
+			children = (
+				D1A7E5000000000000000001 /* OrganicGamesUITests.swift */,
+			);
+			path = "Organic GamesUITests";
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -230,6 +260,24 @@
 			productReference = 0B743B3E2C65BEB50036DF60 /* Organic Games.app */;
 			productType = "com.apple.product-type.application";
 		};
+		D1A7E500000000000000000A /* Organic GamesUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D1A7E500000000000000000D /* Build configuration list for PBXNativeTarget "Organic GamesUITests" */;
+			buildPhases = (
+				D1A7E5000000000000000005 /* Sources */,
+				D1A7E5000000000000000006 /* Frameworks */,
+				D1A7E5000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D1A7E5000000000000000009 /* PBXTargetDependency */,
+			);
+			name = "Organic GamesUITests";
+			productName = "Organic GamesUITests";
+			productReference = D1A7E5000000000000000003 /* Organic GamesUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -242,6 +290,10 @@
 				TargetAttributes = {
 					0B743B3D2C65BEB50036DF60 = {
 						CreatedOnToolsVersion = 15.4;
+					};
+					D1A7E500000000000000000A = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 0B743B3D2C65BEB50036DF60;
 					};
 				};
 			};
@@ -262,6 +314,7 @@
 			projectRoot = "";
 			targets = (
 				0B743B3D2C65BEB50036DF60 /* Organic Games */,
+				D1A7E500000000000000000A /* Organic GamesUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -274,6 +327,13 @@
 				0B743B492C65BEC00036DF60 /* Preview Assets.xcassets in Resources */,
 				0B743B462C65BEC00036DF60 /* Assets.xcassets in Resources */,
 				C2FAB0A435FA50F2738587D5 /* StudySets.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D1A7E5000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -317,7 +377,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D1A7E5000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D1A7E5000000000000000002 /* OrganicGamesUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D1A7E5000000000000000009 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0B743B3D2C65BEB50036DF60 /* Organic Games */;
+			targetProxy = D1A7E5000000000000000008 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		0B743B4A2C65BEC00036DF60 /* Debug */ = {
@@ -446,7 +522,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"Organic Games/Preview Content\"";
 				DEVELOPMENT_TEAM = YZ8ZVD6D26;
 				ENABLE_PREVIEWS = YES;
@@ -464,7 +540,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8;
+				MARKETING_VERSION = 1.8.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.Wallace.OrganicGames;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -481,7 +557,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"Organic Games/Preview Content\"";
 				DEVELOPMENT_TEAM = YZ8ZVD6D26;
 				ENABLE_PREVIEWS = YES;
@@ -499,13 +575,45 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8;
+				MARKETING_VERSION = 1.8.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.Wallace.OrganicGames;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		D1A7E500000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YZ8ZVD6D26;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Wallace.OrganicGamesUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Organic Games";
+			};
+			name = Debug;
+		};
+		D1A7E500000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YZ8ZVD6D26;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Wallace.OrganicGamesUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Organic Games";
 			};
 			name = Release;
 		};
@@ -526,6 +634,15 @@
 			buildConfigurations = (
 				0B743B4D2C65BEC00036DF60 /* Debug */,
 				0B743B4E2C65BEC00036DF60 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D1A7E500000000000000000D /* Build configuration list for PBXNativeTarget "Organic GamesUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D1A7E500000000000000000B /* Debug */,
+				D1A7E500000000000000000C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

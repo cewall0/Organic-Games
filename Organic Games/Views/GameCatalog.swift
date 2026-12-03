@@ -182,15 +182,17 @@ struct TextbookCard: View {
     }
 }
 
-/// A small PLUS or FREE tag
+/// A small PLUS, FREE or FREE + PLUS tag
 struct PriceTag: View {
     let plus: Bool
+    var mixed = false   // a topic with both free and Plus games
     var body: some View {
-        Text(plus ? "PLUS" : "FREE")
+        let orange = plus || mixed
+        Text(mixed ? "FREE + PLUS" : plus ? "PLUS" : "FREE")
             .font(.caption2.bold())
-            .foregroundStyle(plus ? .orange : .green)
+            .foregroundStyle(orange ? .orange : .green)
             .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(Capsule().fill((plus ? Color.orange : Color.green).opacity(0.15)))
+            .background(Capsule().fill((orange ? Color.orange : Color.green).opacity(0.15)))
     }
 }
 
@@ -206,7 +208,8 @@ struct TopicCard: View {
                 Spacer()
                 if !isPlus {
                     let plusGames = topic.games.filter(\.isPlus).count
-                    PriceTag(plus: plusGames == topic.games.count)
+                    PriceTag(plus: plusGames == topic.games.count,
+                             mixed: plusGames > 0 && plusGames < topic.games.count)
                 }
             }
             Text(topic.title).font(.headline).foregroundStyle(.primary)

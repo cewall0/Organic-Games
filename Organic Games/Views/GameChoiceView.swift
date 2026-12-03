@@ -13,6 +13,7 @@ struct GameChoiceView: View {
     @State var path = NavigationPath()
     private let plus = PlusStore.shared
     @AppStorage("lastGame") private var lastGame = ""
+    @State private var showPaywall = false
 
     func reset() {
         self.path = NavigationPath()
@@ -78,6 +79,11 @@ struct GameChoiceView: View {
                             }
                         }
 
+                        if !plus.isPlus && plus.canSell {
+                            Button { showPaywall = true } label: { PlusHomeCard() }
+                                .buttonStyle(.plain)
+                        }
+
                         TextbookCard()
                     }
                     .padding(.horizontal)
@@ -98,6 +104,11 @@ struct GameChoiceView: View {
                                 WallaceAds.start()
                             }
                         })
+
+            .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+            #if DEBUG
+            .onAppear { if CommandLine.arguments.contains("-openPaywall") { showPaywall = true } }   // screenshots
+            #endif
 
             .navigationDestination(for: GameTopic.self) { topic in
                 TopicView(topic: topic) { open($0, fromHome: false) }

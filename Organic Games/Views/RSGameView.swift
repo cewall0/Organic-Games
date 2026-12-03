@@ -55,7 +55,8 @@ struct RSGameView: View {
             // Main game view
             VStack {
                 if showResults {
-                    RSResultsView(incorrectGuesses: incorrectGuesses, roundScore: score, highScore: highScore) {
+                    RSResultsView(incorrectGuesses: incorrectGuesses, roundScore: score, highScore: highScore,
+                                  tryPlus: { path.append($0) }) {
                         resetGame()
                     }
                 } else {

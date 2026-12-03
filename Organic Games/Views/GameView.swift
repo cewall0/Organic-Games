@@ -94,6 +94,16 @@ struct GameView: View {
                         .foregroundColor(.white)
                         .cornerRadius(10)
                         .shadow(color: .gray, radius: 4, x: 0, y: 2)
+
+                        // Free game finished: invite them to a related Plus game's free round
+                        PlusCrossSell(from: gameType) { plusGame in
+                            viewModel.gameCompleted = false
+                            showFireworks = false
+                            pulseAnimation = false
+                            path.append(plusGame)
+                        }
+                        .padding(.horizontal)
+                        .padding(.bottom)
                     }
                     .background(Color.white.opacity(0.8))
                     .cornerRadius(20)

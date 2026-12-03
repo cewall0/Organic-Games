@@ -138,7 +138,7 @@ struct BenzeneRoadmapView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Benzene Roadmap")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "steps")) } }
         .onAppear { if round.isEmpty && !locked { startRound() } }
         .onChange(of: plus.isPlus) { _, isPlus in if isPlus && round.isEmpty { startRound() } }
     }
@@ -320,7 +320,7 @@ struct DirectorBlitzView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Director Blitz")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "groups")) } }
         .onAppear { if round.isEmpty && !locked { startRound() } }
         .onChange(of: plus.isPlus) { _, isPlus in if isPlus && round.isEmpty { startRound() } }
     }
@@ -435,14 +435,14 @@ struct PlusRoundSummary: View {
             if isPlus {
                 PlusWideButton(title: "Next round", action: next)
             } else {
-                Text("That was your free round. Organic Games Plus keeps the practice going and focuses on the \(things) you miss.")
-                    .multilineTextAlignment(.center).font(.subheadline)
+                FreeRoundPitch(correct: correct, total: total, things: things)
                 PlusWideButton(title: "See Plus plans", action: paywall)
             }
             Link(chapterLabel, destination: chapterURL).font(.subheadline)
             Button("Back to games", action: back).font(.subheadline)
         }
         .padding(.top, 30)
+        .rateAfterStrongRound(correct: correct, total: total)
     }
 }
 
