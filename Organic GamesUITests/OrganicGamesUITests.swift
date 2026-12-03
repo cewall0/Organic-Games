@@ -28,7 +28,7 @@ final class OrganicGamesUITests: XCTestCase {
         app.launchArguments = ["-upsellDemo",
                                "-freeRounds.ms-patterns", "0",
                                "-freeRounds.fischer-rs", "0",
-                               "-freeRounds.nmr-count", "0", "-freeRounds.nmr-shift", "0", "-freeRounds.nmr-dept", "0",
+                               "-freeRounds.nmr-count", "0", "-freeRounds.nmr-shift", "0", "-freeRounds.nmr-c13", "0", "-freeRounds.nmr-dept", "0",
                                "-completedGames", "1"] + extra
         app.launch()
         // The WallaceWay Software splash shows for ~2 s, then cross-fades into the home page
@@ -155,7 +155,7 @@ final class OrganicGamesUITests: XCTestCase {
 
     func test6_ChemicalShifts() {
         let app = launch()
-        openNMR(app, "Chemical Shifts")
+        openNMR(app, "¹H Chemical Shifts")
         let tile = app.images.containing(NSPredicate(format: "label CONTAINS 'circled'")).firstMatch
         let arrow = app.otherElements["shiftArrow"].exists ? app.otherElements["shiftArrow"] : app.descendants(matching: .any)["shiftArrow"]
         let target = app.buttons.containing(NSPredicate(format: "label BEGINSWITH '3–4.3 ppm'")).firstMatch
@@ -178,6 +178,22 @@ final class OrganicGamesUITests: XCTestCase {
         ch2.tap()
         sleep(1)
         shot(app, "16 DEPT, answered CH₂")
+    }
+
+    /// ¹³C Chemical Shifts: four bars on a 220–0 line; dragging the arrow onto one answers
+    func test9_CarbonShifts() {
+        let app = launch()
+        openNMR(app, "¹³C Chemical Shifts")
+        let arrow = app.descendants(matching: .any)["shiftArrow"]
+        let target = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'over 150 ppm'")).firstMatch
+        XCTAssertTrue(arrow.waitForExistence(timeout: 10)); XCTAssertTrue(target.exists)
+        XCTAssertEqual(app.buttons.containing(NSPredicate(format: "label ENDSWITH 'ppm bar'")).count, 4, "four ¹³C bars")
+        shot(app, "18 Carbon Shifts, question")
+        arrow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.3, thenDragTo: target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Right' OR label BEGINSWITH 'This carbon'")).firstMatch
+            .waitForExistence(timeout: 5), "dragging the arrow onto a bar should answer")
+        shot(app, "19 Carbon Shifts, dropped on over 150")
     }
 
     /// A Plus game whose free round was used: locked, and it says when the free round comes back
@@ -212,7 +228,7 @@ final class OrganicGamesUITests: XCTestCase {
         // ¹H Chemical Shifts, just after a right answer (butanal's aldehyde H on the 9–10 bar; the round moves on after 1.2 s)
         do {
             let t = button(app, containing: "Spectroscopy"); XCTAssertTrue(t.waitForExistence(timeout: 10)); t.tap()
-            let g = button(app, containing: "Chemical Shifts"); scrollTo(g, in: app); g.tap()
+            let g = button(app, containing: "¹H Chemical Shifts"); scrollTo(g, in: app); g.tap()
             let bar = app.buttons.containing(NSPredicate(format: "label BEGINSWITH '9–10 ppm'")).firstMatch
             XCTAssertTrue(bar.waitForExistence(timeout: 10)); Thread.sleep(forTimeInterval: 0.8)
             bar.tap(); Thread.sleep(forTimeInterval: 0.45)

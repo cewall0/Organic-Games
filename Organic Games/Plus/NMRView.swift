@@ -6,6 +6,7 @@
 //  - Count the Signals: how many ¹H and ¹³C signals for one of the book's molecules.
 //  - ¹H Chemical Shifts: drag the arrow from a molecule (the target H's carbon circled) onto the ppm bar where those H's appear.
 //    The bars are the book's Fig. 12.7 regions, unlabeled until answered; tapping a bar also answers.
+//  - ¹³C Chemical Shifts: the same game for one circled carbon on the book's four ¹³C regions (12.9.1, Problems 12.10, 12.14).
 //  - DEPT: one carbon's peak drawn in the regular ¹³C, DEPT-135, DEPT-90 and DEPT-45 rows (p. 347); is it C, CH,
 //    CH₂ or CH₃?
 //  Rounds of 10, weakest items first. Without Plus, the first round of each is a free preview.
@@ -27,9 +28,28 @@ struct NMRMolecule: Identifiable {
     static func byID(_ id: String) -> NMRMolecule? { all.first { $0.id == id } }
 }
 
-/// The ¹H regions of Fig. 12.7, widened to typical real values where the figure is narrower (checked with Chad)
+/// Which chemical shift game: ¹H on Fig. 12.7's regions, or ¹³C on the four regions of 12.9.1
+enum Nucleus {
+    case proton, carbon
+
+    var bars: [ShiftBar] { self == .proton ? [.cooh, .cho, .ar, .alkene, .xch, .co, .reg] : [.c150, .c100, .c50, .c0] }
+    var top: Double { self == .proton ? 12 : 220 }        // left end of the ppm line
+    var tick: Int { self == .proton ? 1 : 20 }             // a labeled tick every this many ppm
+    var slack: Double { self == .proton ? 0.15 : 2 }       // how far past a bar's end a drop still counts
+    var items: [ShiftItem] { self == .proton ? ShiftItem.all : ShiftItem.carbon }
+    var setID: String { self == .proton ? "nmr-shift" : "nmr-c13" }
+    var keys: [String] { items.map(\.id) }
+    var title: String { self == .proton ? "¹H Chemical Shifts" : "¹³C Chemical Shifts" }
+    var things: String { self == .proton ? "hydrogens" : "carbons" }
+    var prompt: String { self == .proton ? "Drag the arrow to the bar where the circled carbon's H's show up." : "Drag the arrow to the bar where the circled carbon shows up." }
+    var chapterURL: URL { URL(string: self == .proton ? "https://organicchemistryguide.com/1h-nmr-chemical-shifts/" : "https://organicchemistryguide.com/13c-nmr/")! }
+}
+
+/// The ¹H regions of Fig. 12.7, widened to typical real values where the figure is narrower (checked with Chad),
+/// and the four ¹³C regions of 12.9.1
 enum ShiftBar: String, CaseIterable {
     case cooh, cho, ar, alkene, xch, co, reg
+    case c150, c100, c50, c0
 
     var range: ClosedRange<Double> {
         switch self {
@@ -40,10 +60,15 @@ enum ShiftBar: String, CaseIterable {
         case .xch: return 3...4.3
         case .co: return 2...2.7
         case .reg: return 0.5...1.5
+        case .c150: return 150...220
+        case .c100: return 100...150
+        case .c50: return 50...100
+        case .c0: return 0...50
         }
     }
 
     var ppm: String {
+        if self == .c150 { return "over 150 ppm" }   // the book's ">150"
         func f(_ v: Double) -> String { v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v) }
         return "\(f(range.lowerBound))–\(f(range.upperBound)) ppm"
     }
@@ -57,6 +82,10 @@ enum ShiftBar: String, CaseIterable {
         case .xch: return "H on a C next to O, N or a halogen"
         case .co: return "H on a C next to C=O or C≡N"
         case .reg: return "Regular C–H"
+        case .c150: return "C=O carbons"
+        case .c100: return "Aromatic and C=C carbons"
+        case .c50: return "C bonded to O, N or a halogen"
+        case .c0: return "Regular sp³ carbons"
         }
     }
 
@@ -69,6 +98,10 @@ enum ShiftBar: String, CaseIterable {
         case .xch: return "O, N or a halogen on the same carbon pulls electron density away: about 3–4 ppm."
         case .co: return "A C=O on the next carbon is three bonds from the H and pulls it a little downfield: about 2–2.7 ppm."
         case .reg: return "Nothing special next door: regular, shielded C–H at about 0.5–1.5 ppm."
+        case .c150: return "A carbonyl carbon is sp² and bonded to an electronegative O: the most deshielded carbons, over 150 ppm."
+        case .c100: return "sp² carbons of a C=C or an aromatic ring show up at 100–150 ppm."
+        case .c50: return "An sp³ carbon bonded to O, N or a halogen is pulled downfield to 50–100 ppm."
+        case .c0: return "An sp³ carbon with no O, N or halogen on it shows up at 0–50 ppm."
         }
     }
 }
@@ -79,9 +112,9 @@ struct ShiftItem: Identifiable {
     let bar: ShiftBar
     let why: String?            // overrides the bar's explanation
 
-    var image: String { "nmr-shift-\(id.dropFirst())" }
+    var image: String { id.hasPrefix("k") ? "nmr-c13-\(id.dropFirst())" : "nmr-shift-\(id.dropFirst())" }
     var problem: String { molecule.contains(".") ? "Problem \(molecule)" : "Problem 12.\(molecule)" }
-    static func byID(_ id: String) -> ShiftItem? { all.first { $0.id == id } }
+    static func byID(_ id: String) -> ShiftItem? { (all + carbon).first { $0.id == id } }
 }
 
 enum DEPTType: String, CaseIterable {
@@ -312,16 +345,21 @@ struct CountSignalsView: View {
     }
 }
 
-// MARK: ¹H Chemical Shifts
+// MARK: ¹H and ¹³C Chemical Shifts
 
 struct ShiftDropView: View {
-    static let setID = "nmr-shift"
-    static var keys: [String] { ShiftItem.all.map(\.id) }
-    static let chapterURL = URL(string: "https://organicchemistryguide.com/1h-nmr-chemical-shifts/")!
+    let nucleus: Nucleus
     private let roundLength = 10
+    private var setID: String { nucleus.setID }
+    private var keys: [String] { nucleus.keys }
 
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("freeRounds.nmr-shift") private var freeRoundsUsed = 0
+    @AppStorage private var freeRoundsUsed: Int
+
+    init(nucleus: Nucleus = .proton) {
+        self.nucleus = nucleus
+        _freeRoundsUsed = AppStorage(wrappedValue: 0, "freeRounds." + nucleus.setID)
+    }
     private let plus = PlusStore.shared
     private let mastery = MasteryStore.shared
 
@@ -343,13 +381,13 @@ struct ShiftDropView: View {
         VStack(spacing: 14) {
             if round.isEmpty && locked {
                 ScrollView {
-                    PlusLockedCard(title: "¹H Chemical Shifts", things: "hydrogens", chapterLabel: nmrLinkLabel,
-                                   chapterURL: Self.chapterURL, freeKey: "freeRounds.nmr-shift") { showPaywall = true }
+                    PlusLockedCard(title: nucleus.title, things: nucleus.things, chapterLabel: nmrLinkLabel,
+                                   chapterURL: nucleus.chapterURL, freeKey: "freeRounds." + setID) { showPaywall = true }
                 }
             } else if roundDone {
                 ScrollView {
-                    PlusRoundSummary(correct: correctCount, total: round.count, setID: Self.setID, keys: Self.keys, things: "hydrogens",
-                                     isPlus: plus.isPlus, chapterLabel: nmrLinkLabel, chapterURL: Self.chapterURL,
+                    PlusRoundSummary(correct: correctCount, total: round.count, setID: setID, keys: keys, things: nucleus.things,
+                                     isPlus: plus.isPlus, chapterLabel: nmrLinkLabel, chapterURL: nucleus.chapterURL,
                                      next: startRound, paywall: { showPaywall = true }, back: { dismiss() })
                 }
             } else if index < round.count {
@@ -360,9 +398,9 @@ struct ShiftDropView: View {
         .frame(maxWidth: 700, maxHeight: .infinity, alignment: .top)
         .frame(maxWidth: .infinity)
         .background(Color(.systemGroupedBackground))
-        .navigationTitle("¹H Chemical Shifts")
+        .navigationTitle(nucleus.title)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "hydrogens")) } }
+        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: nucleus.things)) } }
         .onAppear { if round.isEmpty && !locked { startRound() } }
         .onChange(of: plus.isPlus) { _, isPlus in if isPlus && round.isEmpty { startRound() } }
     }
@@ -370,7 +408,7 @@ struct ShiftDropView: View {
     private func board(_ item: ShiftItem) -> some View {
         VStack(spacing: 14) {
             roundHeader(index, round.count, correctCount)
-            Text("Drag the arrow to the bar where the circled carbon's H's show up.")
+            Text(nucleus.prompt)
                 .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .opacity(picked == nil ? 1 : 0)
             StructureImage(name: item.image, scale: zoom(item.image), label: "\(item.problem) molecule, one carbon circled")
@@ -382,11 +420,11 @@ struct ShiftDropView: View {
             Text(hover?.ppm ?? hint ?? " ")   // the bar under the arrowhead (the finger hides it), or a hint
                 .font(hover == nil ? .subheadline.bold() : .headline.monospacedDigit()).foregroundStyle(.orange)
                 .frame(height: 24)
-            ShiftScale(answer: picked == nil ? nil : item.bar, picked: picked, hover: hover) { choose($0, item: item) }
+            ShiftScale(nucleus: nucleus, answer: picked == nil ? nil : item.bar, picked: picked, hover: hover) { choose($0, item: item) }
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("shiftBoard")) } action: { scaleFrame = $0 }
             if let picked {
                 let bar = item.bar
-                explanation(picked == bar ? "Right: \(bar.name), \(bar.ppm)" : "These H's go on the \(bar.ppm) bar: \(bar.name)",
+                explanation(picked == bar ? "Right: \(bar.name), \(bar.ppm)" : "\(nucleus == .proton ? "These H's go" : "This carbon goes") on the \(bar.ppm) bar: \(bar.name)",
                             ok: picked == bar, lines: [item.why ?? bar.why], source: item.problem)
                 if picked != bar {
                     PlusWideButton(title: index + 1 < round.count ? "Next" : "Finish round") { next() }
@@ -440,14 +478,15 @@ struct ShiftDropView: View {
     /// The bar under a point on or near the ppm line, a little forgiving at the ends of each bar
     private func bar(at p: CGPoint) -> ShiftBar? {
         guard scaleFrame.width > 0, scaleFrame.insetBy(dx: -12, dy: -50).contains(p) else { return nil }
-        let ppm = ShiftScale.ppm(atX: p.x - scaleFrame.minX, width: scaleFrame.width)
-        return ShiftBar.allCases.first { ($0.range.lowerBound - 0.15)...($0.range.upperBound + 0.15) ~= ppm }
+        let ppm = ShiftScale.ppm(atX: p.x - scaleFrame.minX, width: scaleFrame.width, top: nucleus.top)
+        let bars = nucleus.bars
+        return bars.first { $0.range ~= ppm } ?? bars.first { ($0.range.lowerBound - nucleus.slack)...($0.range.upperBound + nucleus.slack) ~= ppm }
     }
 
     /// The middle of a bar, where an answered arrow points
     private func center(of bar: ShiftBar) -> CGPoint {
         let mid = (bar.range.lowerBound + bar.range.upperBound) / 2
-        return CGPoint(x: scaleFrame.minX + ShiftScale.x(mid, width: scaleFrame.width), y: scaleFrame.minY + 22)
+        return CGPoint(x: scaleFrame.minX + ShiftScale.x(mid, width: scaleFrame.width, top: nucleus.top), y: scaleFrame.minY + 22)
     }
 
     /// Letting go on a bar answers. Letting go anywhere else isn't an answer: the arrow springs back with a hint.
@@ -470,7 +509,7 @@ struct ShiftDropView: View {
         hint = nil
         hover = nil
         let right = bar == item.bar
-        mastery.record(item.id, setID: Self.setID, firstTry: right)
+        mastery.record(item.id, setID: setID, firstTry: right)
         if right {
             correctCount += 1
             let current = index
@@ -479,10 +518,10 @@ struct ShiftDropView: View {
     }
 
     private func startRound() {
-        let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys).compactMap(ShiftItem.byID)
+        let order = mastery.practiceOrder(setID: setID, keys: keys).compactMap(ShiftItem.byID)
         // Every round visits every bar (the acid, aldehyde and alkene items are few): the neediest item of each
         // bar first, then the rest of the round from the top of the practice order
-        var picks = ShiftBar.allCases.compactMap { bar in order.first { $0.bar == bar } }
+        var picks = nucleus.bars.compactMap { bar in order.first { $0.bar == bar } }
         picks += order.filter { item in !picks.contains { $0.id == item.id } }.prefix(roundLength - picks.count)
         round = picks.shuffled()
         #if DEBUG   // App Store screenshots: -firstItem h04,16k puts h04 first
@@ -506,23 +545,24 @@ struct ShiftDropView: View {
     }
 }
 
-/// A 12–0 ppm line with the shift bars above it. Bars are unlabeled until answered; each is also a button.
+/// A 12–0 (¹H) or 220–0 (¹³C) ppm line with the shift bars above it. Bars are unlabeled until answered; each is also a button.
 struct ShiftScale: View {
+    var nucleus: Nucleus = .proton
     let answer: ShiftBar?
     let picked: ShiftBar?
     var hover: ShiftBar? = nil
     let choose: (ShiftBar) -> Void
 
-    static let top = 12.0
-    static func x(_ ppm: Double, width: CGFloat) -> CGFloat { CGFloat((top - ppm) / top) * width }
-    static func ppm(atX x: CGFloat, width: CGFloat) -> Double { top - Double(x / width) * top }
+    static func x(_ ppm: Double, width: CGFloat, top: Double) -> CGFloat { CGFloat((top - ppm) / top) * width }
+    static func ppm(atX x: CGFloat, width: CGFloat, top: Double) -> Double { top - Double(x / width) * top }
+    private var top: Double { nucleus.top }
 
     var body: some View {
         GeometryReader { g in
             let w = g.size.width
             ZStack(alignment: .topLeading) {
-                ForEach(ShiftBar.allCases, id: \.self) { bar in
-                    let x0 = Self.x(bar.range.upperBound, width: w), x1 = Self.x(bar.range.lowerBound, width: w)
+                ForEach(nucleus.bars, id: \.self) { bar in
+                    let x0 = Self.x(bar.range.upperBound, width: w, top: top) + (nucleus == .carbon ? 2 : 0), x1 = Self.x(bar.range.lowerBound, width: w, top: top) - (nucleus == .carbon ? 2 : 0)   // ¹³C bars touch: a small gap
                     Button { choose(bar) } label: {
                         RoundedRectangle(cornerRadius: 5)
                             .fill(fill(bar))
@@ -540,16 +580,16 @@ struct ShiftScale: View {
                 }
                 Path { p in
                     p.move(to: CGPoint(x: 0, y: 50)); p.addLine(to: CGPoint(x: w, y: 50))
-                    for v in 0...Int(Self.top) {
-                        let x = Self.x(Double(v), width: w)
+                    for v in stride(from: 0, through: Int(top), by: nucleus.tick) {
+                        let x = Self.x(Double(v), width: w, top: top)
                         p.move(to: CGPoint(x: x, y: 50)); p.addLine(to: CGPoint(x: x, y: 56))
                     }
                 }
                 .stroke(Color.secondary, lineWidth: 1)
                 .accessibilityHidden(true)
-                ForEach(0...Int(Self.top), id: \.self) { v in
+                ForEach(Array(stride(from: 0, through: Int(top), by: nucleus.tick)), id: \.self) { v in
                     Text("\(v)").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
-                        .position(x: Self.x(Double(v), width: w), y: 66)
+                        .position(x: Self.x(Double(v), width: w, top: top), y: 66)
                         .accessibilityHidden(true)
                 }
                 Text("ppm").font(.caption2).foregroundStyle(.secondary)

@@ -527,5 +527,265 @@
    "bar": "alkene",
    "why": "The =CH H is on the double bond: about 4.5–6 ppm (here about 5.9)."
   }
+ ],
+ "carbon": [
+  {
+   "id": "k01",
+   "mol": "n10b",
+   "fx": 0.843,
+   "fy": 0.851,
+   "bar": "c0"
+  },
+  {
+   "id": "k02",
+   "mol": "n10c",
+   "fx": 0.451,
+   "fy": 0.836,
+   "bar": "c0",
+   "why": "A CH₂ next to a C=O is still an sp³ carbon with no O, N or halogen on it: 0–50 ppm (about 45)."
+  },
+  {
+   "id": "k03",
+   "mol": "n10c",
+   "fx": 0.859,
+   "fy": 0.836,
+   "bar": "c0"
+  },
+  {
+   "id": "k04",
+   "mol": "n10d",
+   "fx": 0.04,
+   "fy": 0.6228,
+   "bar": "c0"
+  },
+  {
+   "id": "k05",
+   "mol": "n10d",
+   "fx": 0.3104,
+   "fy": 0.8741,
+   "bar": "c0",
+   "why": "A CH₂ next to a C=O is still an sp³ carbon with no O, N or halogen on it: 0–50 ppm (about 28)."
+  },
+  {
+   "id": "k06",
+   "mol": "n10e",
+   "fx": 0.6763,
+   "fy": 0.717,
+   "bar": "c0",
+   "why": "The middle CH₂ is one carbon away from the Cl, not bonded to it: 0–50 ppm."
+  },
+  {
+   "id": "k07",
+   "mol": "n10e",
+   "fx": 0.9634,
+   "fy": 0.1353,
+   "bar": "c0"
+  },
+  {
+   "id": "k08",
+   "mol": "n10f",
+   "fx": 0.9702,
+   "fy": 0.3645,
+   "bar": "c0"
+  },
+  {
+   "id": "k09",
+   "mol": "n14b",
+   "fx": 0.0484,
+   "fy": 0.8845,
+   "bar": "c0"
+  },
+  {
+   "id": "k10",
+   "mol": "n14h",
+   "fx": 0.5036,
+   "fy": 0.2867,
+   "bar": "c0",
+   "why": "Every carbon of ethylcyclohexane is a regular sp³ carbon: 0–50 ppm."
+  },
+  {
+   "id": "k11",
+   "mol": "n10a",
+   "fx": 0.285,
+   "fy": 0.054,
+   "bar": "c50"
+  },
+  {
+   "id": "k12",
+   "mol": "n14e",
+   "fx": 0.043,
+   "fy": 0.8932,
+   "bar": "c50"
+  },
+  {
+   "id": "k13",
+   "mol": "n14f",
+   "fx": 0.2696,
+   "fy": 0.8847,
+   "bar": "c50"
+  },
+  {
+   "id": "k14",
+   "mol": "n14g",
+   "fx": 0.3317,
+   "fy": 0.1395,
+   "bar": "c50"
+  },
+  {
+   "id": "k15",
+   "mol": "n16k",
+   "fx": 0.7282,
+   "fy": 0.6014,
+   "bar": "c50"
+  },
+  {
+   "id": "k16",
+   "mol": "n1b",
+   "fx": 0.45,
+   "fy": 0.593,
+   "bar": "c50"
+  },
+  {
+   "id": "k17",
+   "mol": "n1c",
+   "fx": 0.469,
+   "fy": 0.495,
+   "bar": "c50"
+  },
+  {
+   "id": "k18",
+   "mol": "n1f",
+   "fx": 0.645,
+   "fy": 0.211,
+   "bar": "c50"
+  },
+  {
+   "id": "k19",
+   "mol": "n16l",
+   "fx": 0.834,
+   "fy": 0.52,
+   "bar": "c50"
+  },
+  {
+   "id": "k20",
+   "mol": "n10a",
+   "fx": 0.7421,
+   "fy": 0.6738,
+   "bar": "c100"
+  },
+  {
+   "id": "k21",
+   "mol": "n10b",
+   "fx": 0.1763,
+   "fy": 0.4783,
+   "bar": "c100"
+  },
+  {
+   "id": "k22",
+   "mol": "n10f",
+   "fx": 0.1982,
+   "fy": 0.3646,
+   "bar": "c100"
+  },
+  {
+   "id": "k23",
+   "mol": "n14b",
+   "fx": 0.8212,
+   "fy": 0.1088,
+   "bar": "c100"
+  },
+  {
+   "id": "k24",
+   "mol": "n14b",
+   "fx": 0.4467,
+   "fy": 0.4884,
+   "bar": "c100",
+   "why": "The ring carbon holding the ethyl group is still an sp² ring carbon: 100–150 ppm."
+  },
+  {
+   "id": "k25",
+   "mol": "n14g",
+   "fx": 0.9598,
+   "fy": 0.6896,
+   "bar": "c100"
+  },
+  {
+   "id": "k26",
+   "mol": "n12c",
+   "fx": 0.3512,
+   "fy": 0.1193,
+   "bar": "c100"
+  },
+  {
+   "id": "k27",
+   "mol": "n14c",
+   "fx": 0.0637,
+   "fy": 0.7748,
+   "bar": "c100"
+  },
+  {
+   "id": "k28",
+   "mol": "n16l",
+   "fx": 0.2624,
+   "fy": 0.4962,
+   "bar": "c100",
+   "why": "A ring carbon is sp²: 100–150 ppm, even with the Cl on it."
+  },
+  {
+   "id": "k29",
+   "mol": "n10c",
+   "fx": 0.2426,
+   "fy": 0.5928,
+   "bar": "c150"
+  },
+  {
+   "id": "k30",
+   "mol": "n10d",
+   "fx": 0.5806,
+   "fy": 0.6204,
+   "bar": "c150"
+  },
+  {
+   "id": "k31",
+   "mol": "n16h",
+   "fx": 0.5013,
+   "fy": 0.6724,
+   "bar": "c150"
+  },
+  {
+   "id": "k32",
+   "mol": "n16k",
+   "fx": 0.2744,
+   "fy": 0.6018,
+   "bar": "c150"
+  },
+  {
+   "id": "k33",
+   "mol": "n16.14f",
+   "fx": 0.2587,
+   "fy": 0.5873,
+   "bar": "c150"
+  },
+  {
+   "id": "k34",
+   "mol": "n16.14b",
+   "fx": 0.7554,
+   "fy": 0.548,
+   "bar": "c150"
+  },
+  {
+   "id": "k35",
+   "mol": "n16.10c",
+   "fx": 0.764,
+   "fy": 0.146,
+   "bar": "c150"
+  },
+  {
+   "id": "k36",
+   "mol": "n3c",
+   "fx": 0.239,
+   "fy": 0.5839,
+   "bar": "c150"
+  }
  ]
 }

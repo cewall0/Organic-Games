@@ -162,7 +162,9 @@ struct GameChoiceView: View {
                 case .nmrCount:
                     CountSignalsView()
                 case .nmrShift:
-                    ShiftDropView()
+                    ShiftDropView(nucleus: .proton)
+                case .nmrC13:
+                    ShiftDropView(nucleus: .carbon)
                 case .nmrDEPT:
                     DEPTView()
                 case .rxn9Predict:
