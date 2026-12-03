@@ -157,13 +157,15 @@ final class OrganicGamesUITests: XCTestCase {
         let app = launch()
         openNMR(app, "Chemical Shifts")
         let tile = app.images.containing(NSPredicate(format: "label CONTAINS 'circled'")).firstMatch
+        let arrow = app.otherElements["shiftArrow"].exists ? app.otherElements["shiftArrow"] : app.descendants(matching: .any)["shiftArrow"]
         let target = app.buttons.containing(NSPredicate(format: "label BEGINSWITH '3–4.3 ppm'")).firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 10)); XCTAssertTrue(target.exists)
         shot(app, "13 Chemical Shifts, question")
-        tile.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        XCTAssertTrue(arrow.exists, "the arrow handle should be there")
+        arrow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             .press(forDuration: 0.3, thenDragTo: target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Right' OR label BEGINSWITH 'These H'")).firstMatch
-            .waitForExistence(timeout: 5), "dropping on a bar should answer")
+            .waitForExistence(timeout: 5), "dragging the arrow onto a bar should answer")
         shot(app, "14 Chemical Shifts, dropped on 3–4.3")
     }
 

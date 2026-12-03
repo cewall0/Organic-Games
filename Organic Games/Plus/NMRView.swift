@@ -4,7 +4,7 @@
 //
 //  Organic Games Plus, Ch. 12 NMR:
 //  - Count the Signals: how many ¹H and ¹³C signals for one of the book's molecules.
-//  - ¹H Chemical Shifts: drag a molecule tile (the target H's carbon circled) onto the ppm bar where those H's appear.
+//  - ¹H Chemical Shifts: drag the arrow from a molecule (the target H's carbon circled) onto the ppm bar where those H's appear.
 //    The bars are the book's Fig. 12.7 regions, unlabeled until answered; tapping a bar also answers.
 //  - DEPT: one carbon's peak drawn in the regular ¹³C, DEPT-135, DEPT-90 and DEPT-45 rows (p. 347); is it C, CH,
 //    CH₂ or CH₃?
@@ -150,7 +150,7 @@ private func explanation(_ title: String, ok: Bool, lines: [String], source: Str
     VStack(alignment: .leading, spacing: 6) {
         Label(title, systemImage: ok ? "checkmark.circle.fill" : "xmark.circle.fill")
             .font(.headline).foregroundStyle(ok ? .green : .red)
-        ForEach(lines, id: \.self) { Text($0).font(.subheadline) }
+        ForEach(lines, id: \.self) { Text($0).font(.subheadline).fixedSize(horizontal: false, vertical: true) }
         if let source { Text(source).font(.caption).foregroundStyle(.secondary) }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -328,9 +328,11 @@ struct ShiftDropView: View {
     @State private var round: [ShiftItem] = []
     @State private var index = 0
     @State private var picked: ShiftBar?
-    @State private var drag: CGSize = .zero
+    @State private var arrowEnd: CGPoint?        // nil: the arrow rests just under the molecule
+    @State private var hover: ShiftBar?          // the bar under the arrowhead while dragging
     @State private var hint: String?
     @State private var scaleFrame: CGRect = .zero
+    @State private var cardFrame: CGRect = .zero
     @State private var correctCount = 0
     @State private var showPaywall = false
 
@@ -358,7 +360,6 @@ struct ShiftDropView: View {
         .frame(maxWidth: 700, maxHeight: .infinity, alignment: .top)
         .frame(maxWidth: .infinity)
         .background(Color(.systemGroupedBackground))
-        .coordinateSpace(.named("shiftBoard"))
         .navigationTitle("¹H Chemical Shifts")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "hydrogens")) } }
@@ -369,21 +370,19 @@ struct ShiftDropView: View {
     private func board(_ item: ShiftItem) -> some View {
         VStack(spacing: 14) {
             roundHeader(index, round.count, correctCount)
-            Text(picked == nil ? "Drag the molecule to where the circled carbon's H's show up." : " ")
+            Text("Drag the arrow to the bar where the circled carbon's H's show up.")
                 .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .opacity(picked == nil ? 1 : 0)
             StructureImage(name: item.image, scale: zoom(item.image), label: "\(item.problem) molecule, one carbon circled")
                 .frame(maxWidth: 320, minHeight: 120)
                 .paperCard(highlight: picked.map { $0 == item.bar ? Color.green : Color.red })
-                .shadow(color: .black.opacity(drag == .zero ? 0.08 : 0.25), radius: drag == .zero ? 4 : 10, y: 2)
-                .offset(drag)
-                .zIndex(1)
-                .gesture(DragGesture(coordinateSpace: .named("shiftBoard"))
-                    .onChanged { v in if picked == nil { drag = v.translation; hint = nil } }
-                    .onEnded { v in drop(at: v.location, item: item) })
-                .accessibilityHint("Or choose a bar on the ppm line below")
-            if let hint { Text(hint).font(.subheadline.bold()).foregroundStyle(.orange) }
-            Spacer(minLength: 20)
-            ShiftScale(answer: picked == nil ? nil : item.bar, picked: picked) { choose($0, item: item) }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("shiftBoard")) } action: { cardFrame = $0 }
+            // Fixed layout so nothing above the explanation moves when it appears
+            Color.clear.frame(height: 56)   // room for the resting arrow
+            Text(hover?.ppm ?? hint ?? " ")   // the bar under the arrowhead (the finger hides it), or a hint
+                .font(hover == nil ? .subheadline.bold() : .headline.monospacedDigit()).foregroundStyle(.orange)
+                .frame(height: 24)
+            ShiftScale(answer: picked == nil ? nil : item.bar, picked: picked, hover: hover) { choose($0, item: item) }
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("shiftBoard")) } action: { scaleFrame = $0 }
             if let picked {
                 let bar = item.bar
@@ -395,33 +394,81 @@ struct ShiftDropView: View {
             }
             Spacer(minLength: 0)
         }
+        .coordinateSpace(.named("shiftBoard"))
+        .overlay(alignment: .topLeading) { arrow(item) }
+        .sensoryFeedback(.selection, trigger: hover) { _, new in new != nil }
+        .sensoryFeedback(trigger: picked) { _, new in new.map { $0 == item.bar ? .success : .error } }
+    }
+
+    /// The arrow from the molecule. Its head is the handle: drag it onto a bar and let go to answer.
+    @ViewBuilder private func arrow(_ item: ShiftItem) -> some View {
+        if cardFrame.width > 0 {
+            let start = CGPoint(x: cardFrame.midX, y: cardFrame.maxY + 4)
+            // answered: aim at the chosen bar wherever it now sits (the explanation below moves things)
+            let end = picked.map(center(of:)) ?? arrowEnd ?? CGPoint(x: start.x, y: start.y + 48)
+            let tint: Color = picked.map { $0 == item.bar ? .green : .red } ?? .orange
+            ZStack(alignment: .topLeading) {
+                ArrowShape(from: start, to: end)
+                    .stroke(tint, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                    .allowsHitTesting(false)
+                Circle()
+                    .fill(tint.opacity(arrowEnd == nil ? 0.18 : 0.1))
+                    .overlay(Circle().stroke(tint.opacity(0.5), lineWidth: 1.5))
+                    .frame(width: 48, height: 48)
+                    .scaleEffect(arrowEnd == nil && picked == nil ? 1 : 0.8)
+                    .contentShape(Circle().inset(by: -10))
+                    .position(end)
+                    .opacity(picked == nil ? 1 : 0)
+                    .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("shiftBoard"))
+                        .onChanged { v in
+                            guard picked == nil else { return }
+                            arrowEnd = v.location; hint = nil
+                            hover = bar(at: v.location)
+                        }
+                        .onEnded { v in drop(at: v.location, item: item) })
+                    .accessibilityIdentifier("shiftArrow")
+                    .accessibilityLabel("Arrow")
+                    .accessibilityHint("Drag onto a bar on the ppm line, or choose a bar below")
+            }
+        }
     }
 
     private func zoom(_ image: String) -> CGFloat {
         min(1.8, 130 / (UIImage(named: image)?.size.height ?? 130))
     }
 
-    /// A drop on or near the line answers with the bar under the finger. A drop between bars, or away from the
-    /// line, isn't an answer: the tile slides back with a hint.
+    /// The bar under a point on or near the ppm line, a little forgiving at the ends of each bar
+    private func bar(at p: CGPoint) -> ShiftBar? {
+        guard scaleFrame.width > 0, scaleFrame.insetBy(dx: -12, dy: -50).contains(p) else { return nil }
+        let ppm = ShiftScale.ppm(atX: p.x - scaleFrame.minX, width: scaleFrame.width)
+        return ShiftBar.allCases.first { ($0.range.lowerBound - 0.15)...($0.range.upperBound + 0.15) ~= ppm }
+    }
+
+    /// The middle of a bar, where an answered arrow points
+    private func center(of bar: ShiftBar) -> CGPoint {
+        let mid = (bar.range.lowerBound + bar.range.upperBound) / 2
+        return CGPoint(x: scaleFrame.minX + ShiftScale.x(mid, width: scaleFrame.width), y: scaleFrame.minY + 22)
+    }
+
+    /// Letting go on a bar answers. Letting go anywhere else isn't an answer: the arrow springs back with a hint.
     private func drop(at p: CGPoint, item: ShiftItem) {
         guard picked == nil else { return }
-        defer { withAnimation(.spring(duration: 0.35)) { drag = .zero } }
-        guard scaleFrame.width > 0, scaleFrame.insetBy(dx: -12, dy: -60).contains(p) else {
-            hint = "Drop it on the ppm line."
-            return
+        hover = nil
+        if let bar = bar(at: p) {
+            choose(bar, item: item)
+        } else {
+            withAnimation(.spring(duration: 0.35)) { arrowEnd = nil }
+            if hypot(p.x - cardFrame.midX, p.y - cardFrame.maxY) > 70 {
+                hint = scaleFrame.insetBy(dx: -12, dy: -50).contains(p) ? "That's between bars. Let go on a bar." : "Drag the arrow down to a bar."
+            }
         }
-        let ppm = ShiftScale.ppm(atX: p.x - scaleFrame.minX, width: scaleFrame.width)
-        guard let bar = ShiftBar.allCases.first(where: { ($0.range.lowerBound - 0.15)...($0.range.upperBound + 0.15) ~= ppm }) else {
-            hint = "That's between bars. Drop it on a bar."
-            return
-        }
-        choose(bar, item: item)
     }
 
     private func choose(_ bar: ShiftBar, item: ShiftItem) {
         guard picked == nil else { return }
         picked = bar
         hint = nil
+        hover = nil
         let right = bar == item.bar
         mastery.record(item.id, setID: Self.setID, firstTry: right)
         if right {
@@ -440,13 +487,15 @@ struct ShiftDropView: View {
         index = 0
         correctCount = 0
         picked = nil
-        drag = .zero
+        arrowEnd = nil
+        hover = nil
         hint = nil
     }
 
     private func next() {
         picked = nil
-        drag = .zero
+        arrowEnd = nil
+        hover = nil
         hint = nil
         index += 1
         if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
@@ -457,6 +506,7 @@ struct ShiftDropView: View {
 struct ShiftScale: View {
     let answer: ShiftBar?
     let picked: ShiftBar?
+    var hover: ShiftBar? = nil
     let choose: (ShiftBar) -> Void
 
     static let top = 12.0
@@ -474,6 +524,8 @@ struct ShiftScale: View {
                             .fill(fill(bar))
                             .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.orange.opacity(0.9), lineWidth: 1))
                             .frame(width: max(8, x1 - x0), height: 30)
+                            .scaleEffect(bar == hover ? 1.25 : 1)
+                            .animation(.spring(duration: 0.2), value: hover)
                             .frame(width: max(24, x1 - x0), height: 44)   // a comfortable touch target
                             .contentShape(Rectangle())
                     }
@@ -507,7 +559,24 @@ struct ShiftScale: View {
     private func fill(_ bar: ShiftBar) -> Color {
         if bar == answer { return .green }
         if bar == picked { return .red }
+        if bar == hover { return Color.orange.opacity(0.75) }
         return Color.orange.opacity(0.28)
+    }
+}
+
+/// A straight arrow with an open head at `to`
+struct ArrowShape: Shape {
+    let from: CGPoint, to: CGPoint
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: from); p.addLine(to: to)
+        let angle = atan2(to.y - from.y, to.x - from.x), head: CGFloat = 14
+        guard hypot(to.x - from.x, to.y - from.y) > 4 else { return p }
+        for side in [-1.0, 1.0] {
+            let a = angle + .pi + side * .pi / 6
+            p.move(to: to); p.addLine(to: CGPoint(x: to.x + head * cos(a), y: to.y + head * sin(a)))
+        }
+        return p
     }
 }
 
