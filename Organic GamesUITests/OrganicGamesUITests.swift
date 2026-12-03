@@ -187,6 +187,44 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "17 Locked game, next free round date")
     }
 
+    // MARK: App Store screenshots
+
+    /// Raw screens for the App Store listing, as a subscriber (no ads, no locks). Runs only when asked:
+    /// TEST_RUNNER_SHOT_SET=appstore TEST_RUNNER_SHOT_DIR=... xcodebuild test -only-testing:.../testZ_AppStoreScreens
+    func testZ_AppStoreScreens() throws {
+        guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore" else { throw XCTSkip("App Store screenshots only on request") }
+        let app = XCUIApplication()
+        app.launchArguments = ["-plusDemo", "-completedGames", "1", "-firstItem", ProcessInfo.processInfo.environment["FIRST_ITEM"] ?? ""]
+        app.launch()
+        Thread.sleep(forTimeInterval: 3.5)
+        shot(app, "as1 home")
+        func open(_ topic: String, _ game: String, _ name: String, ready: XCUIElement) {
+            let t = button(app, containing: topic); XCTAssertTrue(t.waitForExistence(timeout: 10)); t.tap()
+            let g = button(app, containing: game); XCTAssertTrue(g.waitForExistence(timeout: 5)); scrollTo(g, in: app); g.tap()
+            _ = ready.waitForExistence(timeout: 10)
+            Thread.sleep(forTimeInterval: 1)
+            shot(app, name)
+            app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.6)   // back to the topic
+            app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.6)   // back home
+        }
+        // ¹H Chemical Shifts, just after a right answer (butanal's aldehyde H on the 9–10 bar; the round moves on after 1.2 s)
+        do {
+            let t = button(app, containing: "Spectroscopy"); XCTAssertTrue(t.waitForExistence(timeout: 10)); t.tap()
+            let g = button(app, containing: "Chemical Shifts"); scrollTo(g, in: app); g.tap()
+            let bar = app.buttons.containing(NSPredicate(format: "label BEGINSWITH '9–10 ppm'")).firstMatch
+            XCTAssertTrue(bar.waitForExistence(timeout: 10)); Thread.sleep(forTimeInterval: 0.8)
+            bar.tap(); Thread.sleep(forTimeInterval: 0.45)
+            shot(app, "as2 chemical shifts")
+            app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.6)
+            app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.6)
+        }
+        open("Spectroscopy", "Count the Signals", "as3 count the signals", ready: app.buttons["2 signals"])
+        open("Spectroscopy", "DEPT", "as4 dept", ready: app.buttons["CH₂"])
+        open("Reactions", "Which Mechanism?", "as5 which mechanism", ready: app.staticTexts["1 of 10"])
+        open("Stereochemistry", "Chiral or Achiral?", "as6 chiral", ready: app.buttons["Chiral"])
+        open("Spectroscopy", "Name That Spectrum", "as7 ir", ready: app.staticTexts["1 of 10"])
+    }
+
     /// The free R and S game ends (30 s timer) and offers the free round of Fischer R and S, which opens.
     func test4_FreeGameCrossSell() {
         let app = launch()

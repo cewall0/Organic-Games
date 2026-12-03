@@ -277,6 +277,9 @@ struct CountSignalsView: View {
     private func startRound() {
         let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys).compactMap(NMRMolecule.byID)
         round = Array(order.prefix(roundLength)).shuffled()
+        #if DEBUG   // App Store screenshots: -firstItem h04,16k puts 16k first
+        if let first = debugFirstItems().lazy.compactMap(NMRMolecule.byID).first { round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength)) }
+        #endif
         index = 0
         correctCount = 0
         pickedH = nil
@@ -431,6 +434,9 @@ struct ShiftDropView: View {
     private func startRound() {
         let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys).compactMap(ShiftItem.byID)
         round = Array(order.prefix(roundLength)).shuffled()
+        #if DEBUG   // App Store screenshots: -firstItem h04,16k puts h04 first
+        if let first = debugFirstItems().lazy.compactMap(ShiftItem.byID).first { round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength)) }
+        #endif
         index = 0
         correctCount = 0
         picked = nil
@@ -676,6 +682,16 @@ struct DEPTSpectrum: View {
         return zip(rows, words).map { "\($0): \($1)" }.joined(separator: ". ") + ". Near \(Int(question.ppm)) ppm."
     }
 }
+
+#if DEBUG
+/// The ids after -firstItem on the launch command line, comma-separated (App Store screenshots); each game uses
+/// the one it knows
+func debugFirstItems() -> [String] {
+    let a = CommandLine.arguments
+    guard let i = a.firstIndex(of: "-firstItem"), i + 1 < a.count else { return [] }
+    return a[i + 1].split(separator: ",").map(String.init)
+}
+#endif
 
 /// Repeatable baseline noise, so a spectrum doesn't change while it is on screen
 private struct SeededNoise {
