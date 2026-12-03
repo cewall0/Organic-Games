@@ -29,7 +29,7 @@ final class OrganicGamesUITests: XCTestCase {
                                "-freeRounds.ms-patterns", "0",
                                "-freeRounds.fischer-rs", "0",
                                "-freeRounds.nmr-count", "0", "-freeRounds.nmr-shift", "0", "-freeRounds.nmr-c13", "0", "-freeRounds.nmr-dept", "0",
-                               "-completedGames", "1"] + extra
+                               "-completedGames", "1", "-rsIntroSeen", "0"] + extra
         app.launch()
         // The WallaceWay Software splash shows for ~2 s, then cross-fades into the home page
         Thread.sleep(forTimeInterval: 3.5)
@@ -250,6 +250,12 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(topic.waitForExistence(timeout: 10))
         topic.tap()
         button(app, containing: "R & S Stereochemistry").tap()
+
+        // First game: the how-to-play card, then Let's begin starts the countdown
+        let begin = app.buttons["Let's begin"]
+        XCTAssertTrue(begin.waitForExistence(timeout: 10), "the first R and S game should explain how to play")
+        shot(app, "07a R and S how to play")
+        begin.tap()
 
         let timesUp = app.alerts.buttons["View Incorrect Guesses"]
         XCTAssertTrue(timesUp.waitForExistence(timeout: 60), "the timed round should end")
