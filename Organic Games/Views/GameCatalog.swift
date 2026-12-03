@@ -105,7 +105,7 @@ struct GameTopic: Identifiable, Hashable {
                                   mastery: [(FischerRSView.setID, FischerRSView.keys)]),
                     ], link: textbook("r-and-s-nomenclature")),
                   ]),
-        GameTopic(id: "spectroscopy", title: "Spectroscopy", subtitle: "IR and mass spec",
+        GameTopic(id: "spectroscopy", title: "Spectroscopy", subtitle: "IR, mass spec and NMR",
                   icon: "waveform.path.ecg", tint: .blue, sections: [
                     Section(title: "Ch. 3 IR spectroscopy", games: [
                         GameEntry(title: "Name That Spectrum", type: .irSpectra, style: .quiz, isPlus: true,
@@ -119,6 +119,14 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Mass Spec Tile Match", type: .msTiles, style: .tiles, isPlus: true,
                                   mastery: [("ms-tiles", studySetKeys("ms-tiles"))]),
                     ], link: textbook("mass-spectrometry")),
+                    Section(title: "Ch. 12 NMR", games: [
+                        GameEntry(title: "Count the Signals", type: .nmrCount, style: .quiz, isPlus: true,
+                                  mastery: [(CountSignalsView.setID, CountSignalsView.keys)]),
+                        GameEntry(title: "¹H Chemical Shifts", type: .nmrShift, style: .quiz, isPlus: true,
+                                  mastery: [(ShiftDropView.setID, ShiftDropView.keys)]),
+                        GameEntry(title: "DEPT", type: .nmrDEPT, style: .blitz, isPlus: true,
+                                  mastery: [(DEPTView.setID, DEPTView.keys)]),
+                    ], link: textbook("nmr-introduction")),
                   ]),
         GameTopic(id: "reactions", title: "Reactions", subtitle: "Alkyl halides, alkenes, alkynes and aromatics",
                   icon: "arrow.right.circle", tint: .orange, sections: [

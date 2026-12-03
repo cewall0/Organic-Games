@@ -26,4 +26,5 @@ enum GameType: String {   // raw value: remembering the last game played
     case chiralBlitz, spotStereocenters   // Organic Games Plus: Ch. 7 Chiral or Achiral?, Spot the Stereocenters
     case isomerMatch // Organic Games Plus: Ch. 7 Isomer Match
     case fischerRS   // Organic Games Plus: Ch. 7 Fischer R and S
+    case nmrCount, nmrShift, nmrDEPT   // Organic Games Plus: Ch. 12 Count the Signals, ¹H Chemical Shifts, DEPT
 }

@@ -158,6 +158,12 @@ struct GameChoiceView: View {
                     IsomerMatchView()
                 case .fischerRS:
                     FischerRSView()
+                case .nmrCount:
+                    CountSignalsView()
+                case .nmrShift:
+                    ShiftDropView()
+                case .nmrDEPT:
+                    DEPTView()
                 case .rxn9Predict:
                     ReactionQuizView(mode: .product, chapter: .ch9)
                 case .rxn9Reagents:

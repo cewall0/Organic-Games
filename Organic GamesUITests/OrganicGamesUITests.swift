@@ -28,6 +28,7 @@ final class OrganicGamesUITests: XCTestCase {
         app.launchArguments = ["-upsellDemo",
                                "-freeRounds.ms-patterns", "0",
                                "-freeRounds.fischer-rs", "0",
+                               "-freeRounds.nmr-count", "0", "-freeRounds.nmr-shift", "0", "-freeRounds.nmr-dept", "0",
                                "-completedGames", "1"] + extra
         app.launch()
         // The WallaceWay Software splash shows for ~2 s, then cross-fades into the home page
@@ -120,6 +121,61 @@ final class OrganicGamesUITests: XCTestCase {
         plans.tap()
         XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10))
         shot(app, "07 Paywall after the free round")
+    }
+
+    // MARK: Ch. 12 NMR
+
+    private func openNMR(_ app: XCUIApplication, _ game: String) {
+        let topic = button(app, containing: "Spectroscopy")
+        XCTAssertTrue(topic.waitForExistence(timeout: 10))
+        topic.tap()
+        let row = button(app, containing: game)
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app)
+        row.tap()
+    }
+
+    func test5_CountTheSignals() {
+        let app = launch()
+        let topic = button(app, containing: "Spectroscopy"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Count the Signals"); XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app)
+        shot(app, "10 Spectroscopy with the NMR games")
+        row.tap()
+        XCTAssertTrue(app.staticTexts["How many ¹³C NMR signals?"].waitForExistence(timeout: 10)
+                      || app.staticTexts["How many ¹H NMR signals?"].exists)
+        shot(app, "11 Count the Signals, question")
+        // Answer 2 (often wrong) to see the explanation
+        if app.staticTexts["How many ¹H NMR signals?"].exists { app.buttons["2 signals"].firstMatch.tap() }
+        let twos = app.buttons.matching(identifier: "2 signals")
+        twos.element(boundBy: twos.count - 1).tap()
+        sleep(1)
+        shot(app, "12 Count the Signals, answered")
+    }
+
+    func test6_ChemicalShifts() {
+        let app = launch()
+        openNMR(app, "Chemical Shifts")
+        let tile = app.images.containing(NSPredicate(format: "label CONTAINS 'circled'")).firstMatch
+        let target = app.buttons.containing(NSPredicate(format: "label BEGINSWITH '3–4.3 ppm'")).firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 10)); XCTAssertTrue(target.exists)
+        shot(app, "13 Chemical Shifts, question")
+        tile.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.3, thenDragTo: target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Right' OR label BEGINSWITH 'These H'")).firstMatch
+            .waitForExistence(timeout: 5), "dropping on a bar should answer")
+        shot(app, "14 Chemical Shifts, dropped on 3–4.3")
+    }
+
+    func test7_DEPT() {
+        let app = launch()
+        openNMR(app, "DEPT")
+        let ch2 = app.buttons["CH₂"]
+        XCTAssertTrue(ch2.waitForExistence(timeout: 10))
+        shot(app, "15 DEPT, question")
+        ch2.tap()
+        sleep(1)
+        shot(app, "16 DEPT, answered CH₂")
     }
 
     /// The free R and S game ends (30 s timer) and offers the free round of Fischer R and S, which opens.
