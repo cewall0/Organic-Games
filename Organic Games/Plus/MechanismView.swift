@@ -4,7 +4,8 @@
 //
 //  Organic Games Plus: Which Mechanism? The book's problems 9.75 a–l (label SN1, SN2, E1 or E2) and 9.23 a–d
 //  (E1, E2 or neither), each shown as Chad's whole drawn reaction. Step 1: pick the mechanism. Step 2: which
-//  clue decided it (substrate, nucleophile/base, solvent or conditions, product stereochemistry, leaving group).
+//  clue decided it (substrate, strong or weak nucleophile/base, solvent or conditions, product stereochemistry,
+//  leaving group).
 //  Several clues can decide one reaction; any of them counts, and all are shown after answering. Mastery
 //  follows the mechanism answer. Rounds of 10, weakest first. Without Plus, the first round is free.
 //
@@ -27,12 +28,13 @@ enum Mechanism: String, CaseIterable {
 }
 
 enum MechanismClue: String, CaseIterable {
-    case substrate, nucleophile, conditions, stereo, leavingGroup
+    case substrate, strongNu, weakNu, conditions, stereo, leavingGroup
 
     var label: String {
         switch self {
         case .substrate: return "Substrate (1°, 2°, 3°)"
-        case .nucleophile: return "Nucleophile or base"
+        case .strongNu: return "Strong nucleophile or base"
+        case .weakNu: return "Weak nucleophile or base"
         case .conditions: return "Solvent or conditions"
         case .stereo: return "Product stereochemistry"
         case .leavingGroup: return "Leaving group"
@@ -53,35 +55,35 @@ struct MechanismQuestion: Identifiable {
     static func byID(_ id: String) -> MechanismQuestion? { all.first { $0.id == id } }
 
     static let all: [MechanismQuestion] = [
-        MechanismQuestion(id: "9.75a", image: "mech-m75a", answer: .e2, clues: [.nucleophile, .stereo],
+        MechanismQuestion(id: "9.75a", image: "mech-m75a", answer: .e2, clues: [.strongNu, .stereo],
                           why: "NaOEt is a strong base, and only one alkene isomer forms: the one set by the anti-coplanar H and Br. Strong base plus a stereospecific alkene means E2."),
         MechanismQuestion(id: "9.75b", image: "mech-m75b", answer: .sn1, clues: [.substrate, .stereo],
                           why: "The 3° benzylic carbon gives a stable carbocation, and the product is racemic because acetate adds to both faces of the flat cation. That's SN1."),
-        MechanismQuestion(id: "9.75c", image: "mech-m75c", answer: .e2, clues: [.nucleophile, .stereo],
+        MechanismQuestion(id: "9.75c", image: "mech-m75c", answer: .e2, clues: [.strongNu, .stereo],
                           why: "ᵗBuOK is a strong, bulky base, and only the alkene from the anti-coplanar H and I forms. That's E2."),
-        MechanismQuestion(id: "9.75d", image: "mech-m75d", answer: .sn2, clues: [.nucleophile, .conditions, .stereo],
+        MechanismQuestion(id: "9.75d", image: "mech-m75d", answer: .sn2, clues: [.strongNu, .conditions, .stereo, .leavingGroup],
                           why: "Cyanide is a strong nucleophile in a polar aprotic solvent (Me₂SO), tosylate is a great leaving group, and the product is inverted. That's SN2."),
-        MechanismQuestion(id: "9.75e", image: "mech-m75e", answer: .e1, clues: [.conditions],
-                          why: "H₂SO₄ protonates the OH so it leaves as water, giving a carbocation; losing H⁺ gives the alkene. Acid with no good nucleophile means E1."),
-        MechanismQuestion(id: "9.75f", image: "mech-m75f", answer: .e1, clues: [.conditions, .nucleophile],
+        MechanismQuestion(id: "9.75e", image: "mech-m75e", answer: .e1, clues: [.conditions, .weakNu, .substrate],
+                          why: "H₂SO₄ protonates the OH so it leaves as water, giving a carbocation; losing H⁺ gives the alkene. The only bases left (water, HSO₄⁻) are weak, so the 3° cation loses H⁺: E1."),
+        MechanismQuestion(id: "9.75f", image: "mech-m75f", answer: .e1, clues: [.conditions, .weakNu],
                           why: "Methanol is only a weak base. With heat the bromide ionizes, and the carbocation loses H⁺ to give the more substituted alkene (Saytzeff). That's E1."),
-        MechanismQuestion(id: "9.75g", image: "mech-m75g", answer: .e2, clues: [.nucleophile, .substrate],
+        MechanismQuestion(id: "9.75g", image: "mech-m75g", answer: .e2, clues: [.strongNu, .substrate],
                           why: "NaOEt is a strong base, and the 3° bromide is too crowded for SN2. Strong base on a 3° halide means E2."),
-        MechanismQuestion(id: "9.75h", image: "mech-m75h", answer: .sn1, clues: [.substrate, .conditions],
+        MechanismQuestion(id: "9.75h", image: "mech-m75h", answer: .sn1, clues: [.substrate, .conditions, .weakNu],
                           why: "The 3° bromide ionizes to a stable carbocation, and methanol, the solvent and a weak nucleophile, attacks it. That's SN1."),
-        MechanismQuestion(id: "9.75i", image: "mech-m75i", answer: .e1, clues: [.conditions],
-                          why: "Acid protonates the OH; water leaves to give an allylic carbocation, which loses H⁺ to form the new C=C. That's E1."),
-        MechanismQuestion(id: "9.75j", image: "mech-m75j", answer: .sn2, clues: [.stereo, .nucleophile],
+        MechanismQuestion(id: "9.75i", image: "mech-m75i", answer: .e1, clues: [.conditions, .weakNu, .substrate],
+                          why: "Acid protonates the OH; water leaves to give an allylic carbocation, and a weak base (water) removes H⁺ to form the new C=C. That's E1."),
+        MechanismQuestion(id: "9.75j", image: "mech-m75j", answer: .sn2, clues: [.stereo, .strongNu],
                           why: "Hydroxide attacks from the back side, so the OH ends up on the opposite face from the Br (inversion, the only product). That's SN2."),
-        MechanismQuestion(id: "9.75k", image: "mech-m75k", answer: .sn2, clues: [.substrate, .nucleophile],
+        MechanismQuestion(id: "9.75k", image: "mech-m75k", answer: .sn2, clues: [.substrate, .strongNu],
                           why: "Sulfide is a strong nucleophile and both carbons are 1°. Two SN2 reactions close the ring."),
-        MechanismQuestion(id: "9.75l", image: "mech-m75l", answer: .sn1, clues: [.stereo, .conditions],
+        MechanismQuestion(id: "9.75l", image: "mech-m75l", answer: .sn1, clues: [.stereo, .conditions, .weakNu],
                           why: "Methanol is a weak nucleophile; the chloride ionizes to a flat carbocation, so the ether forms as a racemate. That's SN1."),
-        MechanismQuestion(id: "9.23a", image: "mech-m23a", answer: .e2, clues: [.nucleophile, .substrate],
+        MechanismQuestion(id: "9.23a", image: "mech-m23a", answer: .e2, clues: [.strongNu, .substrate],
                           why: "Methoxide is a strong base, and a 3° chloride can't do SN2. That's E2."),
-        MechanismQuestion(id: "9.23b", image: "mech-m23b", answer: .e1, clues: [.conditions, .substrate],
+        MechanismQuestion(id: "9.23b", image: "mech-m23b", answer: .e1, clues: [.conditions, .substrate, .weakNu],
                           why: "Water is only a weak base, so the 3° bromide must ionize to a carbocation first. That's E1 (with SN1 competing)."),
-        MechanismQuestion(id: "9.23c", image: "mech-m23c", answer: .e1, clues: [.leavingGroup, .conditions],
+        MechanismQuestion(id: "9.23c", image: "mech-m23c", answer: .e1, clues: [.leavingGroup, .conditions, .substrate, .weakNu],
                           why: "The OH is already protonated, so water leaves easily to give a 3° carbocation, and water is only a weak base. That's E1."),
         MechanismQuestion(id: "9.23d", image: "mech-m23d", answer: .neither, clues: [.leavingGroup],
                           why: "Methoxide (CH₃O⁻) is a poor leaving group, and nothing here protonates it, so there's no reaction."),

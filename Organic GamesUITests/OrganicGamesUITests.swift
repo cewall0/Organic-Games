@@ -196,6 +196,21 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "19 Carbon Shifts, dropped on over 150")
     }
 
+    /// Which Mechanism?: after the mechanism, six clue buttons, with strong and weak nucleophile/base separate
+    func test10_MechanismClues() {
+        let app = launch(["-freeRounds.mechanism", "0"])
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let game = button(app, containing: "Which Mechanism?"); XCTAssertTrue(game.waitForExistence(timeout: 5)); scrollTo(game, in: app); game.tap()
+        let e1 = app.buttons["E1"]; XCTAssertTrue(e1.waitForExistence(timeout: 10)); e1.tap()
+        let weak = button(app, containing: "Weak nucleophile or base")
+        XCTAssertTrue(weak.waitForExistence(timeout: 5), "weak base should be its own clue")
+        XCTAssertTrue(button(app, containing: "Strong nucleophile or base").exists)
+        shot(app, "20 Which Mechanism, clue buttons")
+        weak.tap()
+        sleep(1)
+        shot(app, "21 Which Mechanism, clue answered")
+    }
+
     /// A Plus game whose free round was used: locked, and it says when the free round comes back
     func test8_LockedSaysWhenFreeRoundReturns() {
         let app = launch(["-freeRounds.ir-spectra", "1"])
