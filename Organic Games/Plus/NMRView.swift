@@ -670,10 +670,28 @@ struct DEPTView: View {
                 picks.append(DEPTQuestion(type: t, ppm: Double.random(in: r)))
             }
         }
-        round = picks.shuffled()
+        round = Self.noTwoInARow(picks)
         index = 0
         correctCount = 0
         picked = nil
+    }
+
+    /// Shuffles so the same kind of carbon never comes up twice in a row. Builds the order one question at a time,
+    /// always from a different type than the last; whichever type has the most left goes first when it has to
+    /// (so the round can't paint itself into a corner), otherwise the pick is random.
+    static func noTwoInARow(_ questions: [DEPTQuestion]) -> [DEPTQuestion] {
+        var left = Dictionary(grouping: questions.shuffled(), by: \.type)
+        var out: [DEPTQuestion] = []
+        while !left.isEmpty {
+            let remaining = left.values.reduce(0) { $0 + $1.count }
+            let options = left.keys.filter { $0 != out.last?.type }
+            guard !options.isEmpty else { out += left.values.flatMap { $0 }; break }   // only one type left: unavoidable
+            let most = options.max { left[$0]!.count < left[$1]!.count }!
+            let type = left[most]!.count * 2 >= remaining ? most : options.randomElement()!
+            out.append(left[type]!.removeLast())
+            if left[type]!.isEmpty { left[type] = nil }
+        }
+        return out
     }
 
     private func pick(_ t: DEPTType, for q: DEPTQuestion) {
