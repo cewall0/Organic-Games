@@ -250,8 +250,8 @@
   {
    "id": "h07",
    "mol": "n3d",
-   "fx": 0.8864,
-   "fy": 0.864,
+   "fx": 0.934,
+   "fy": 0.869,
    "bar": "cooh"
   },
   {
@@ -436,6 +436,96 @@
    "fx": 0.8944,
    "fy": 0.5106,
    "bar": "co"
+  },
+  {
+   "id": "h34",
+   "mol": "n16.10b",
+   "fx": 0.871,
+   "fy": 0.148,
+   "bar": "cho"
+  },
+  {
+   "id": "h35",
+   "mol": "n16.14b",
+   "fx": 0.7554,
+   "fy": 0.548,
+   "bar": "cho"
+  },
+  {
+   "id": "h36",
+   "mol": "n16.14d",
+   "fx": 0.5449,
+   "fy": 0.224,
+   "bar": "cho",
+   "why": "An aldehyde H sits on the C=O: about 9–10 ppm, even with the C=C next to it (propenal's is at 9.5)."
+  },
+  {
+   "id": "h37",
+   "mol": "n16.14f",
+   "fx": 0.6934,
+   "fy": 0.608,
+   "bar": "cho",
+   "why": "The aldehyde H on the C=O end is at 9–10 ppm; the ketone on the other end has no H on its C=O."
+  },
+  {
+   "id": "h38",
+   "mol": "n16.10c",
+   "fx": 0.949,
+   "fy": 0.146,
+   "bar": "cooh"
+  },
+  {
+   "id": "h39",
+   "mol": "n16.13d",
+   "fx": 0.925,
+   "fy": 0.819,
+   "bar": "cooh"
+  },
+  {
+   "id": "h40",
+   "mol": "n16.14c",
+   "fx": 0.917,
+   "fy": 0.841,
+   "bar": "cooh"
+  },
+  {
+   "id": "h41",
+   "mol": "n16.14e",
+   "fx": 0.257,
+   "fy": 0.164,
+   "bar": "cooh"
+  },
+  {
+   "id": "h42",
+   "mol": "n12c",
+   "fx": 0.0643,
+   "fy": 0.3974,
+   "bar": "alkene",
+   "why": "The =CH₂ H's are on the double bond: about 4.5–6 ppm (here about 4.9)."
+  },
+  {
+   "id": "h43",
+   "mol": "n12c",
+   "fx": 0.3512,
+   "fy": 0.1193,
+   "bar": "alkene",
+   "why": "The =CH H is on the double bond: about 4.5–6 ppm (here about 5.8)."
+  },
+  {
+   "id": "h44",
+   "mol": "n14c",
+   "fx": 0.0637,
+   "fy": 0.7748,
+   "bar": "alkene",
+   "why": "The =CH₂ H's are on the double bond: about 4.5–6 ppm (here about 5.0)."
+  },
+  {
+   "id": "h45",
+   "mol": "n14c",
+   "fx": 0.3513,
+   "fy": 0.2178,
+   "bar": "alkene",
+   "why": "The =CH H is on the double bond: about 4.5–6 ppm (here about 5.9)."
   }
  ]
 }

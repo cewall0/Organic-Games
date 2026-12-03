@@ -75,12 +75,12 @@ enum ShiftBar: String, CaseIterable {
 
 struct ShiftItem: Identifiable {
     let id: String              // "h01"
-    let molecule: String        // book problem, as in NMRMolecule.id
+    let molecule: String        // book problem, as in NMRMolecule.id ("12f" is 12.12f); later chapters spell it out ("16.10b")
     let bar: ShiftBar
     let why: String?            // overrides the bar's explanation
 
     var image: String { "nmr-shift-\(id.dropFirst())" }
-    var problem: String { "Problem 12.\(molecule)" }
+    var problem: String { molecule.contains(".") ? "Problem \(molecule)" : "Problem 12.\(molecule)" }
     static func byID(_ id: String) -> ShiftItem? { all.first { $0.id == id } }
 }
 
@@ -480,7 +480,11 @@ struct ShiftDropView: View {
 
     private func startRound() {
         let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys).compactMap(ShiftItem.byID)
-        round = Array(order.prefix(roundLength)).shuffled()
+        // Every round visits every bar (the acid, aldehyde and alkene items are few): the neediest item of each
+        // bar first, then the rest of the round from the top of the practice order
+        var picks = ShiftBar.allCases.compactMap { bar in order.first { $0.bar == bar } }
+        picks += order.filter { item in !picks.contains { $0.id == item.id } }.prefix(roundLength - picks.count)
+        round = picks.shuffled()
         #if DEBUG   // App Store screenshots: -firstItem h04,16k puts h04 first
         if let first = debugFirstItems().lazy.compactMap(ShiftItem.byID).first { round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength)) }
         #endif

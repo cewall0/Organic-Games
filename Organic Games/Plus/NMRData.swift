@@ -81,5 +81,17 @@ extension ShiftItem {
         ShiftItem(id: "h31", molecule: "14b", bar: .reg, why: nil),
         ShiftItem(id: "h32", molecule: "2", bar: .reg, why: nil),
         ShiftItem(id: "h33", molecule: "2", bar: .co, why: nil),
+        ShiftItem(id: "h34", molecule: "16.10b", bar: .cho, why: nil),
+        ShiftItem(id: "h35", molecule: "16.14b", bar: .cho, why: nil),
+        ShiftItem(id: "h36", molecule: "16.14d", bar: .cho, why: "An aldehyde H sits on the C=O: about 9–10 ppm, even with the C=C next to it (propenal's is at 9.5)."),
+        ShiftItem(id: "h37", molecule: "16.14f", bar: .cho, why: "The aldehyde H on the C=O end is at 9–10 ppm; the ketone on the other end has no H on its C=O."),
+        ShiftItem(id: "h38", molecule: "16.10c", bar: .cooh, why: nil),
+        ShiftItem(id: "h39", molecule: "16.13d", bar: .cooh, why: nil),
+        ShiftItem(id: "h40", molecule: "16.14c", bar: .cooh, why: nil),
+        ShiftItem(id: "h41", molecule: "16.14e", bar: .cooh, why: nil),
+        ShiftItem(id: "h42", molecule: "12c", bar: .alkene, why: "The =CH₂ H's are on the double bond: about 4.5–6 ppm (here about 4.9)."),
+        ShiftItem(id: "h43", molecule: "12c", bar: .alkene, why: "The =CH H is on the double bond: about 4.5–6 ppm (here about 5.8)."),
+        ShiftItem(id: "h44", molecule: "14c", bar: .alkene, why: "The =CH₂ H's are on the double bond: about 4.5–6 ppm (here about 5.0)."),
+        ShiftItem(id: "h45", molecule: "14c", bar: .alkene, why: "The =CH H is on the double bond: about 4.5–6 ppm (here about 5.9)."),
     ]
 }
