@@ -169,7 +169,11 @@ struct GameTopic: Identifiable, Hashable {
                   ]),
         GameTopic(id: "biochem", title: "Biochemistry", subtitle: "Amino acids",
                   icon: "leaf", tint: .green, sections: [
-                    Section(title: nil, games: [GameEntry(title: "Amino Acids", type: .game6, style: .tiles)]),
+                    Section(title: nil, games: [
+                        GameEntry(title: "Amino Acids", type: .game6, style: .tiles),
+                        GameEntry(title: "Side-Chain Classes", type: .aaClasses, style: .blitz, isPlus: true,
+                                  mastery: [(SideChainView.setID, SideChainView.keys)]),
+                    ]),
                   ]),
     ]
 }

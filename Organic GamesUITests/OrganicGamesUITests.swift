@@ -458,4 +458,24 @@ final class OrganicGamesUITests: XCTestCase {
                       || app.staticTexts["Fischer R and S"].waitForExistence(timeout: 2))
         shot(app, "09 Fischer R and S free round")
     }
+
+    /// Side-Chain Classes: Tyr answered "Polar" shows the aromatic answer and the other-texts note
+    func test18_SideChainClasses() {
+        let app = launch(["-freeRounds.aa-classes", "0", "-firstItem", "Tyr"])
+        let topic = button(app, containing: "Biochemistry"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Side-Chain Classes"); XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app)
+        shot(app, "52 Biochemistry topic")
+        row.tap()
+        let polar = app.buttons["Polar, no charge"]
+        XCTAssertTrue(polar.waitForExistence(timeout: 10))
+        shot(app, "53 Side-chain question")
+        polar.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'some texts list Tyr as polar'")).firstMatch
+            .waitForExistence(timeout: 3))
+        shot(app, "54 Side-chain miss explained")
+        app.buttons["Next"].tap()
+        XCTAssertTrue(app.staticTexts["2 of 10"].waitForExistence(timeout: 3))
+        shot(app, "55 Side-chain question 2")
+    }
 }

@@ -419,7 +419,7 @@ struct PlusRoundSummary: View {
     let things: String
     let isPlus: Bool
     let chapterLabel: String
-    let chapterURL: URL
+    let chapterURL: URL?   // nil: no textbook chapter (amino acids)
     let next: () -> Void
     let paywall: () -> Void
     let back: () -> Void
@@ -438,7 +438,7 @@ struct PlusRoundSummary: View {
                 FreeRoundPitch(correct: correct, total: total, things: things)
                 PlusWideButton(title: "See Plus plans", action: paywall)
             }
-            Link(chapterLabel, destination: chapterURL).font(.subheadline)
+            if let chapterURL { Link(chapterLabel, destination: chapterURL).font(.subheadline) }
             Button("Back to games", action: back).font(.subheadline)
         }
         .padding(.top, 30)
@@ -450,7 +450,7 @@ struct PlusLockedCard: View {
     let title: String
     let things: String
     var chapterLabel = "Review Ch. 21 in the free textbook"
-    let chapterURL: URL
+    let chapterURL: URL?
     var freeKey: String? = nil   // the game's "freeRounds.<set>" counter, to say when the free round returns
     let paywall: () -> Void
 
@@ -462,7 +462,7 @@ struct PlusLockedCard: View {
                 .multilineTextAlignment(.center).font(.subheadline)
             if let freeKey { FreeRoundReturn(key: freeKey) }
             PlusWideButton(title: "See Plus plans", action: paywall)
-            Link(chapterLabel, destination: chapterURL).font(.subheadline)
+            if let chapterURL { Link(chapterLabel, destination: chapterURL).font(.subheadline) }
         }
         .padding(.top, 40)
     }
