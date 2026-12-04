@@ -169,6 +169,8 @@ struct GameChoiceView: View {
                     DEPTView()
                 case .rxnBuild:
                     BuildProductView()
+                case .rxnBuildAlkyne:
+                    AlkyneBuildView()
                 case .rxn9Predict:
                     ReactionQuizView(mode: .product, chapter: .ch9)
                 case .rxn9Reagents:

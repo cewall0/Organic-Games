@@ -358,6 +358,79 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "41 Build, acid correct")
     }
 
+    private func openAlkynes(_ app: XCUIApplication) {
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Build the Product: Alkynes"); XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app); row.tap()
+    }
+
+    /// Alkynes (HgSO₄ hydration): the enol gets the tautomer hint; the ketone (single bond, =O on the left carbon) is right
+    func test15_AlkyneEnol() {
+        let app = launch(["-freeRounds.build-alkyne", "0", "-firstItem", "r26"])
+        openAlkynes(app)
+        let double = app.buttons["double bond"]
+        XCTAssertTrue(double.waitForExistence(timeout: 10))
+        shot(app, "42 Alkynes, hydration question")
+        double.tap()
+        app.buttons["O H"].press(forDuration: 0.2, thenDragTo: app.buttons["left carbon, down: empty"])
+        XCTAssertTrue(app.buttons["left carbon, down: O H"].waitForExistence(timeout: 3))
+        shot(app, "43 Alkynes, enol built")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'tautomerize'")).firstMatch
+            .waitForExistence(timeout: 3), "the enol should get the tautomer hint")
+        shot(app, "44 Alkynes, enol hint")
+        app.buttons["Try again"].tap()
+        app.buttons["single bond"].tap()
+        app.buttons["double-bonded O"].press(forDuration: 0.2, thenDragTo: app.buttons["left carbon, up: empty"])
+        shot(app, "45 Alkynes, ketone built")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch
+            .waitForExistence(timeout: 3))
+        shot(app, "46 Alkynes, ketone correct")
+    }
+
+    /// Alkynes (Na, NH₃): cis gets the cis/trans hint; flipping the CH₃ down (trans) is right
+    func test16_AlkyneTrans() {
+        let app = launch(["-freeRounds.build-alkyne", "0", "-firstItem", "r31", "-methylUp"])
+        openAlkynes(app)
+        let double = app.buttons["double bond"]
+        XCTAssertTrue(double.waitForExistence(timeout: 10))
+        double.tap()
+        XCTAssertTrue(app.buttons["CH₃ up"].waitForExistence(timeout: 3))
+        shot(app, "47 Alkynes, cis alkene")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'cis or trans'")).firstMatch
+            .waitForExistence(timeout: 3), "cis for Na/NH3 should get the cis/trans hint")
+        shot(app, "48 Alkynes, cis-trans hint")
+        app.buttons["Try again"].tap()
+        app.buttons["CH₃ up"].tap()
+        XCTAssertTrue(app.buttons["CH₃ down"].waitForExistence(timeout: 3))
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch
+            .waitForExistence(timeout: 3))
+        shot(app, "49 Alkynes, trans correct")
+    }
+
+    /// Alkynes: leaving the triple bond for ozonolysis gets the "breaks the bond" hint; Show answer draws two acids.
+    /// Then the sodium acetylide answer (C:⁻ Na⁺).
+    func test17_AlkyneCutAndAcetylide() {
+        var app = launch(["-freeRounds.build-alkyne", "0", "-firstItem", "r34"])
+        openAlkynes(app)
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'breaks the bond'")).firstMatch
+            .waitForExistence(timeout: 3))
+        app.buttons["Show answer"].tap(); sleep(1)
+        shot(app, "50 Alkynes, ozonolysis answer")
+        app.terminate()
+        app = launch(["-freeRounds.build-alkyne", "0", "-firstItem", "r35a"])
+        openAlkynes(app)
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        app.buttons["Check"].tap()
+        app.buttons["Show answer"].tap(); sleep(1)
+        shot(app, "51 Alkynes, sodium acetylide answer")
+    }
+
     func test4_FreeGameCrossSell() {
         let app = launch()
         let topic = button(app, containing: "Stereochemistry")

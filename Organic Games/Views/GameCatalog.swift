@@ -147,8 +147,10 @@ struct GameTopic: Identifiable, Hashable {
                     Section(title: "Ch. 11 Alkenes & Alkynes", games: [
                         GameEntry(title: "Predict the Product", type: .rxnPredict, style: .quiz, isPlus: true,
                                   mastery: [(ReactionQuizView.Mode.product.setID(.ch11), ReactionQuizView.Mode.product.reactions(.ch11).map(\.id))]),
-                        GameEntry(title: "Build the Product", type: .rxnBuild, style: .build, isPlus: true,
+                        GameEntry(title: "Build the Product: Alkenes", type: .rxnBuild, style: .build, isPlus: true,
                                   mastery: [(BuildProductView.setID, BuildProductView.keys)]),
+                        GameEntry(title: "Build the Product: Alkynes", type: .rxnBuildAlkyne, style: .build, isPlus: true,
+                                  mastery: [(AlkyneBuildView.setID, AlkyneBuildView.keys)]),
                         GameEntry(title: "Name the Reagents", type: .rxnReagents, style: .quiz, isPlus: true,
                                   mastery: [(ReactionQuizView.Mode.reagents.setID(.ch11), ReactionQuizView.Mode.reagents.reactions(.ch11).map(\.id))]),
                         GameEntry(title: "Reaction Tiles", type: .rxnTiles, style: .tiles, isPlus: true,
