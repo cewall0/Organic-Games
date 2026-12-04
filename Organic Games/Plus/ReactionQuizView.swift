@@ -76,7 +76,7 @@ struct ReactionQuizView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle(mode.title)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "reactions")) } }
         .onAppear { if round.isEmpty && !locked { startRound() } }
         .onChange(of: plus.isPlus) { _, isPlus in if isPlus && round.isEmpty { startRound() } }
     }
@@ -166,22 +166,23 @@ struct ReactionQuizView: View {
             if plus.isPlus {
                 wideButton("Next round") { startRound() }
             } else {
-                Text("That was your free round. Organic Games Plus keeps the practice going and focuses on the reactions you miss.")
-                    .multilineTextAlignment(.center).font(.subheadline)
+                FreeRoundPitch(correct: correctCount, total: round.count, things: "reactions")
                 wideButton("See Plus plans") { showPaywall = true }
             }
             Link("Review the \(chapter == .ch9 ? "Ch. 9–10" : "Ch. 11") summary in the free textbook", destination: chapter.url).font(.subheadline)
             Button("Back to games") { dismiss() }.font(.subheadline)
         }
         .padding(.top, 30)
+        .rateAfterStrongRound(correct: correctCount, total: round.count)
     }
 
     private var lockedCard: some View {
         VStack(spacing: 16) {
             Image(systemName: "lock.circle.fill").font(.system(size: 56)).foregroundStyle(.orange)
             Text("Keep practicing with Plus").font(.title2.bold())
-            Text("You've used your free round of \(mode.title). Plus unlocks every round, tracks what you've mastered and drills the reactions you miss.")
+            Text("You've used this week's free round of \(mode.title). Plus unlocks every round, tracks what you've mastered and drills the reactions you miss.")
                 .multilineTextAlignment(.center).font(.subheadline)
+            FreeRoundReturn(key: "freeRounds.\(setID)")
             wideButton("See Plus plans") { showPaywall = true }
             Link("Review the \(chapter == .ch9 ? "Ch. 9–10" : "Ch. 11") summary in the free textbook", destination: chapter.url).font(.subheadline)
         }
@@ -220,12 +221,12 @@ struct ReactionQuizView: View {
         let right = isRight(c, for: r)
         if right { correctCount += 1 }
         mastery.record(r.id, setID: setID, firstTry: right)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
     }
 
     private func next() {
         picked = nil
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
         makeChoices()
     }
 }

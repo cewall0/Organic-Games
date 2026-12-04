@@ -1,0 +1,304 @@
+//
+//  OrganicGamesUITests.swift
+//  Organic GamesUITests
+//
+//  Taps through the Plus upsells the way a free student would and saves a screenshot at each step.
+//  Run in Xcode with ⌘U, or from Terminal (screenshots go to SHOT_DIR):
+//    TEST_RUNNER_SHOT_DIR=~/Downloads/shots xcodebuild test -scheme "Organic Games" \
+//      -destination 'platform=iOS Simulator,name=iPhone 17'
+//
+//  Launch arguments used (DEBUG builds only, see PlusStore and GameChoiceView):
+//    -upsellDemo       show the upsells even where StoreKit can't confirm Plus is on sale
+//    -openPaywall      open the paywall on launch
+//    -<key> <value>    pins a saved setting for this run (e.g. a game's free round as unused)
+//
+
+import XCTest
+
+final class OrganicGamesUITests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    // MARK: Helpers
+
+    /// A fresh launch as a free student, with every free round we test still unused and no rating prompt due.
+    private func launch(_ extra: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-upsellDemo",
+                               "-freeRounds.ms-patterns", "0",
+                               "-freeRounds.fischer-rs", "0",
+                               "-freeRounds.nmr-count", "0", "-freeRounds.nmr-shift", "0", "-freeRounds.nmr-c13", "0", "-freeRounds.nmr-dept", "0",
+                               "-completedGames", "1", "-rsIntroSeen", "0"] + extra
+        app.launch()
+        // The WallaceWay Software splash shows for ~2 s, then cross-fades into the home page
+        Thread.sleep(forTimeInterval: 3.5)
+        return app
+    }
+
+    /// Saves the screen to the test report, and to SHOT_DIR as a PNG when it's set.
+    private func shot(_ app: XCUIApplication, _ name: String) {
+        let screenshot = app.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        if let dir = ProcessInfo.processInfo.environment["SHOT_DIR"], !dir.isEmpty {
+            let folder = URL(fileURLWithPath: (dir as NSString).expandingTildeInPath)
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try? screenshot.pngRepresentation.write(to: folder.appendingPathComponent("\(name).png"))
+        }
+    }
+
+    private func button(_ app: XCUIApplication, containing text: String) -> XCUIElement {
+        app.buttons.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication, tries: Int = 6) {
+        var n = 0
+        while !element.isHittable && n < tries { app.swipeUp(); n += 1 }
+    }
+
+    // MARK: Tests
+
+    /// The paywall from top to bottom: yearly first with the per-month line, the game list, Redeem a Code.
+    func test1_PaywallTopToBottom() {
+        let app = launch(["-openPaywall"])
+        XCTAssertTrue(app.staticTexts["Organic Games Plus"].waitForExistence(timeout: 10))
+        // Plans come from the App Store; give them a moment
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Best value'")).firstMatch
+            .waitForExistence(timeout: 20), "the yearly plan should show its Best value line")
+        shot(app, "01 Paywall, top")
+
+        let list = button(app, containing: "Plus games")
+        scrollTo(list, in: app)
+        list.tap()
+        app.swipeUp()
+        shot(app, "02 Paywall, all Plus games opened")
+
+        let redeem = app.buttons["Redeem a Code"]
+        scrollTo(redeem, in: app)
+        XCTAssertTrue(redeem.exists)
+        XCTAssertTrue(app.buttons["Restore Purchases"].exists)
+        shot(app, "03 Paywall, bottom")
+    }
+
+    /// The new home card opens the paywall.
+    func test2_HomeCardOpensPaywall() {
+        let app = launch()
+        let card = button(app, containing: "Organic Games Plus")
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "home card missing")
+        scrollTo(card, in: app)
+        shot(app, "04 Home, Plus card")
+        card.tap()
+        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10))
+        shot(app, "05 Home card, paywall")
+    }
+
+    /// A whole free round of Name That Pattern, then the end-of-round pitch and the paywall that speaks to the score.
+    func test3_FreeRoundThenPaywall() {
+        let app = launch()
+        let topic = button(app, containing: "Spectroscopy")
+        XCTAssertTrue(topic.waitForExistence(timeout: 10))
+        topic.tap()
+        button(app, containing: "Name That Pattern").tap()
+
+        for _ in 0..<10 {
+            let choice = app.buttons["Cl"]
+            XCTAssertTrue(choice.waitForExistence(timeout: 10))
+            choice.tap()
+            let next = app.buttons["Next"].exists ? app.buttons["Next"] : app.buttons["Finish round"]
+            XCTAssertTrue(next.waitForExistence(timeout: 5))
+            next.tap()
+        }
+
+        let plans = app.buttons["See Plus plans"]
+        XCTAssertTrue(plans.waitForExistence(timeout: 10), "free round summary should offer Plus")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'That was this week'"))
+            .firstMatch.exists)
+        shot(app, "06 Free round over, pitch")
+
+        plans.tap()
+        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10))
+        shot(app, "07 Paywall after the free round")
+    }
+
+    // MARK: Ch. 12 NMR
+
+    private func openNMR(_ app: XCUIApplication, _ game: String) {
+        let topic = button(app, containing: "Spectroscopy")
+        XCTAssertTrue(topic.waitForExistence(timeout: 10))
+        topic.tap()
+        let row = button(app, containing: game)
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app)
+        row.tap()
+    }
+
+    func test5_CountTheSignals() {
+        let app = launch()
+        let topic = button(app, containing: "Spectroscopy"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Count the Signals"); XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app)
+        shot(app, "10 Spectroscopy with the NMR games")
+        row.tap()
+        XCTAssertTrue(app.staticTexts["How many ¹³C NMR signals?"].waitForExistence(timeout: 10)
+                      || app.staticTexts["How many ¹H NMR signals?"].exists)
+        shot(app, "11 Count the Signals, question")
+        // Answer 2 (often wrong) to see the explanation
+        if app.staticTexts["How many ¹H NMR signals?"].exists { app.buttons["2 signals"].firstMatch.tap() }
+        let twos = app.buttons.matching(identifier: "2 signals")
+        twos.element(boundBy: twos.count - 1).tap()
+        sleep(1)
+        shot(app, "12 Count the Signals, answered")
+    }
+
+    func test6_ChemicalShifts() {
+        let app = launch()
+        openNMR(app, "¹H Chemical Shifts")
+        let tile = app.images.containing(NSPredicate(format: "label CONTAINS 'circled'")).firstMatch
+        let arrow = app.otherElements["shiftArrow"].exists ? app.otherElements["shiftArrow"] : app.descendants(matching: .any)["shiftArrow"]
+        let target = app.buttons.containing(NSPredicate(format: "label BEGINSWITH '3–4.3 ppm'")).firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 10)); XCTAssertTrue(target.exists)
+        shot(app, "13 Chemical Shifts, question")
+        XCTAssertTrue(arrow.exists, "the arrow handle should be there")
+        arrow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.3, thenDragTo: target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Right' OR label BEGINSWITH 'These H'")).firstMatch
+            .waitForExistence(timeout: 5), "dragging the arrow onto a bar should answer")
+        shot(app, "14 Chemical Shifts, dropped on 3–4.3")
+    }
+
+    func test7_DEPT() {
+        let app = launch()
+        openNMR(app, "DEPT")
+        let ch2 = app.buttons["CH₂"]
+        XCTAssertTrue(ch2.waitForExistence(timeout: 10))
+        shot(app, "15 DEPT, question")
+        ch2.tap()
+        sleep(1)
+        shot(app, "16 DEPT, answered CH₂")
+    }
+
+    /// ¹³C Chemical Shifts: four bars on a 220–0 line; dragging the arrow onto one answers
+    func test9_CarbonShifts() {
+        let app = launch()
+        openNMR(app, "¹³C Chemical Shifts")
+        let arrow = app.descendants(matching: .any)["shiftArrow"]
+        let target = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'over 150 ppm'")).firstMatch
+        XCTAssertTrue(arrow.waitForExistence(timeout: 10)); XCTAssertTrue(target.exists)
+        XCTAssertEqual(app.buttons.containing(NSPredicate(format: "label ENDSWITH 'ppm bar'")).count, 4, "four ¹³C bars")
+        shot(app, "18 Carbon Shifts, question")
+        arrow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.3, thenDragTo: target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Right' OR label BEGINSWITH 'This carbon'")).firstMatch
+            .waitForExistence(timeout: 5), "dragging the arrow onto a bar should answer")
+        shot(app, "19 Carbon Shifts, dropped on over 150")
+    }
+
+    /// Which Mechanism?: after the mechanism, six clue buttons, with strong and weak nucleophile/base separate
+    func test10_MechanismClues() {
+        let app = launch(["-freeRounds.mechanism", "0"])
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let game = button(app, containing: "Which Mechanism?"); XCTAssertTrue(game.waitForExistence(timeout: 5)); scrollTo(game, in: app); game.tap()
+        let e1 = app.buttons["E1"]; XCTAssertTrue(e1.waitForExistence(timeout: 10)); e1.tap()
+        let weak = button(app, containing: "Weak nucleophile or base")
+        XCTAssertTrue(weak.waitForExistence(timeout: 5), "weak base should be its own clue")
+        XCTAssertTrue(button(app, containing: "Strong nucleophile or base").exists)
+        shot(app, "20 Which Mechanism, clue buttons")
+        weak.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Also deciding' OR label BEGINSWITH 'Deciding clues'")).firstMatch
+            .waitForExistence(timeout: 5), "the other deciding clues should be listed")
+        shot(app, "21 Which Mechanism, clue answered")
+    }
+
+    /// Leaving partway doesn't save the free round: one answer, back out, and the game is locked on return
+    func test11_LeavingEarlyUsesFreeRound() {
+        let app = launch(["-clearFreeRound", "mechanism"])
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let game = button(app, containing: "Which Mechanism?"); XCTAssertTrue(game.waitForExistence(timeout: 5)); scrollTo(game, in: app); game.tap()
+        let e1 = app.buttons["E1"]; XCTAssertTrue(e1.waitForExistence(timeout: 10), "a fresh free round should start"); e1.tap()
+        XCTAssertTrue(app.staticTexts["Which clue decided it?"].waitForExistence(timeout: 5), "the answer should register")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(game.waitForExistence(timeout: 5)); game.tap()
+        let back = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Your next free round:'")).firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 10), "one answer should use the week's free round")
+        shot(app, "22 Left early, locked")
+    }
+
+    /// A Plus game whose free round was used: locked, and it says when the free round comes back
+    func test8_LockedSaysWhenFreeRoundReturns() {
+        let app = launch(["-freeRounds.ir-spectra", "1"])
+        openNMR(app, "Name That Spectrum")
+        let back = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Your next free round:'")).firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 10), "a locked game should say when its free round returns")
+        shot(app, "17 Locked game, next free round date")
+    }
+
+    // MARK: App Store screenshots
+
+    /// Raw screens for the App Store listing, as a subscriber (no ads, no locks). Runs only when asked:
+    /// TEST_RUNNER_SHOT_SET=appstore TEST_RUNNER_SHOT_DIR=... xcodebuild test -only-testing:.../testZ_AppStoreScreens
+    func testZ_AppStoreScreens() throws {
+        guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore" else { throw XCTSkip("App Store screenshots only on request") }
+        let app = XCUIApplication()
+        app.launchArguments = ["-plusDemo", "-completedGames", "1", "-firstItem", ProcessInfo.processInfo.environment["FIRST_ITEM"] ?? ""]
+        app.launch()
+        Thread.sleep(forTimeInterval: 3.5)
+        shot(app, "as1 home")
+        func open(_ topic: String, _ game: String, _ name: String, ready: XCUIElement) {
+            let t = button(app, containing: topic); XCTAssertTrue(t.waitForExistence(timeout: 10)); t.tap()
+            let g = button(app, containing: game); XCTAssertTrue(g.waitForExistence(timeout: 5)); scrollTo(g, in: app); g.tap()
+            _ = ready.waitForExistence(timeout: 10)
+            Thread.sleep(forTimeInterval: 1)
+            shot(app, name)
+            app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.6)   // back to the topic
+            app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.6)   // back home
+        }
+        // ¹H Chemical Shifts, just after a right answer (butanal's aldehyde H on the 9–10 bar; the round moves on after 1.2 s)
+        do {
+            let t = button(app, containing: "Spectroscopy"); XCTAssertTrue(t.waitForExistence(timeout: 10)); t.tap()
+            let g = button(app, containing: "¹H Chemical Shifts"); scrollTo(g, in: app); g.tap()
+            let bar = app.buttons.containing(NSPredicate(format: "label BEGINSWITH '9–10 ppm'")).firstMatch
+            XCTAssertTrue(bar.waitForExistence(timeout: 10)); Thread.sleep(forTimeInterval: 0.8)
+            bar.tap(); Thread.sleep(forTimeInterval: 0.45)
+            shot(app, "as2 chemical shifts")
+            app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.6)
+            app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.6)
+        }
+        open("Spectroscopy", "Count the Signals", "as3 count the signals", ready: app.buttons["2 signals"])
+        open("Spectroscopy", "DEPT", "as4 dept", ready: app.buttons["CH₂"])
+        open("Reactions", "Which Mechanism?", "as5 which mechanism", ready: app.staticTexts["1 of 10"])
+        open("Stereochemistry", "Chiral or Achiral?", "as6 chiral", ready: app.buttons["Chiral"])
+        open("Spectroscopy", "Name That Spectrum", "as7 ir", ready: app.staticTexts["1 of 10"])
+    }
+
+    /// The free R and S game ends (30 s timer) and offers the free round of Fischer R and S, which opens.
+    func test4_FreeGameCrossSell() {
+        let app = launch()
+        let topic = button(app, containing: "Stereochemistry")
+        XCTAssertTrue(topic.waitForExistence(timeout: 10))
+        topic.tap()
+        button(app, containing: "R & S Stereochemistry").tap()
+
+        // First game: the how-to-play card, then Let's begin starts the countdown
+        let begin = app.buttons["Let's begin"]
+        XCTAssertTrue(begin.waitForExistence(timeout: 10), "the first R and S game should explain how to play")
+        shot(app, "07a R and S how to play")
+        begin.tap()
+
+        let timesUp = app.alerts.buttons["View Incorrect Guesses"]
+        XCTAssertTrue(timesUp.waitForExistence(timeout: 60), "the timed round should end")
+        timesUp.tap()
+
+        let crossSell = button(app, containing: "Try a free round of Fischer R and S")
+        XCTAssertTrue(crossSell.waitForExistence(timeout: 10), "results should invite a free Plus round")
+        scrollTo(crossSell, in: app, tries: 2)
+        shot(app, "08 R and S results, cross-sell")
+
+        crossSell.tap()
+        XCTAssertTrue(app.navigationBars.staticTexts["Fischer R and S"].waitForExistence(timeout: 10)
+                      || app.staticTexts["Fischer R and S"].waitForExistence(timeout: 2))
+        shot(app, "09 Fischer R and S free round")
+    }
+}

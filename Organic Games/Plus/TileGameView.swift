@@ -150,12 +150,13 @@ struct TileGameView: View {
             }
             if !plus.isPlus {
                 BannerAdView()
+                    .padding(.top, 16) // clear of the buttons above, against accidental taps
             }
         }
         .background(Color(.systemBackground))
         .navigationTitle(pile.title)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: pairsCleared - missed.count, total: pairsCleared, things: "pairs")) } }
         .onAppear { if !started && !locked { startRound() } }
         .onChange(of: plus.isPlus) { _, isPlus in if isPlus && !started { startRound() } }
     }
@@ -239,8 +240,7 @@ struct TileGameView: View {
             if plus.isPlus {
                 wideButton("Next round") { startRound() }
             } else {
-                Text("That was your free round. Organic Games Plus keeps the practice going and brings back the pairs you miss.")
-                    .multilineTextAlignment(.center).font(.subheadline)
+                FreeRoundPitch(correct: pairsCleared - missed.count, total: pairsCleared, things: "pairs")
                 wideButton("See Plus plans") { showPaywall = true }
             }
             Link("Review \(pile.chapter) in the free textbook", destination: pile.chapterURL).font(.subheadline)
@@ -248,14 +248,16 @@ struct TileGameView: View {
             Spacer(minLength: 0)
         }
         .padding(.top, 30)
+        .rateAfterStrongRound(correct: pairsCleared - missed.count, total: pairsCleared)
     }
 
     private var lockedCard: some View {
         VStack(spacing: 16) {
             Image(systemName: "lock.circle.fill").font(.system(size: 56)).foregroundStyle(.orange)
             Text("Keep practicing with Plus").font(.title2.bold())
-            Text("You've used your free round of \(pile.title). Plus unlocks every round, tracks what you've mastered and brings back the pairs you miss.")
+            Text("You've used this week's free round of \(pile.title). Plus unlocks every round, tracks what you've mastered and brings back the pairs you miss.")
                 .multilineTextAlignment(.center).font(.subheadline)
+            FreeRoundReturn(key: "freeRounds.\(pile.id)")
             wideButton("See Plus plans") { showPaywall = true }
             Link("Review \(pile.chapter) in the free textbook", destination: pile.chapterURL).font(.subheadline)
             Spacer(minLength: 0)
@@ -325,6 +327,7 @@ struct TileGameView: View {
         selected.append(tile)
         guard selected.count == 2 else { return }
         let (t1, t2) = (selected[0], selected[1])
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first pair tried, so leaving early doesn't save it
         if t1.pairKey == t2.pairKey {
             mastery.record(t1.pairKey, setID: pile.id, firstTry: !missed.contains(t1.pairKey))
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
@@ -333,7 +336,6 @@ struct TileGameView: View {
                 pairsCleared += 1
                 if tiles.isEmpty {
                     roundDone = true
-                    if !plus.isPlus { freeRoundsUsed += 1 }
                 }
             }
         } else {

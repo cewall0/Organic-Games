@@ -200,7 +200,7 @@ struct SynthesisView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Synthesis Steps")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "steps")) } }
         .onAppear { if round.isEmpty && !locked { startRound() } }
         .onChange(of: plus.isPlus) { _, isPlus in if isPlus && round.isEmpty { startRound() } }
     }
@@ -296,22 +296,23 @@ struct SynthesisView: View {
             if plus.isPlus {
                 wideButton("Next round") { startRound() }
             } else {
-                Text("That was your free round. Organic Games Plus keeps the practice going and focuses on the steps you miss.")
-                    .multilineTextAlignment(.center).font(.subheadline)
+                FreeRoundPitch(correct: correctCount, total: round.count, things: "steps")
                 wideButton("See Plus plans") { showPaywall = true }
             }
             Link("Review the Ch. 11 summary in the free textbook", destination: ReactionChapter.ch11.url).font(.subheadline)
             Button("Back to games") { dismiss() }.font(.subheadline)
         }
         .padding(.top, 30)
+        .rateAfterStrongRound(correct: correctCount, total: round.count)
     }
 
     private var lockedCard: some View {
         VStack(spacing: 16) {
             Image(systemName: "lock.circle.fill").font(.system(size: 56)).foregroundStyle(.orange)
             Text("Keep practicing with Plus").font(.title2.bold())
-            Text("You've used your free round of Synthesis Steps. Plus unlocks every round, tracks what you've mastered and drills the steps you miss.")
+            Text("You've used this week's free round of Synthesis Steps. Plus unlocks every round, tracks what you've mastered and drills the steps you miss.")
                 .multilineTextAlignment(.center).font(.subheadline)
+            FreeRoundReturn(key: "freeRounds.synthesis")
             wideButton("See Plus plans") { showPaywall = true }
             Link("Review the Ch. 11 summary in the free textbook", destination: ReactionChapter.ch11.url).font(.subheadline)
         }
@@ -349,12 +350,12 @@ struct SynthesisView: View {
         let right = c == q.step.reagents
         if right { correctCount += 1 }
         mastery.record(q.id, setID: Self.setID, firstTry: right)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
     }
 
     private func next() {
         picked = nil
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
         makeChoices()
     }
 }

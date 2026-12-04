@@ -45,7 +45,7 @@ struct NameThatPatternView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Name That Pattern")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall() } }
+        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "patterns")) } }
         .onAppear { if round.isEmpty && !locked { startRound() } }
         .onChange(of: plus.isPlus) { _, isPlus in if isPlus && round.isEmpty { startRound() } }
     }
@@ -127,8 +127,7 @@ struct NameThatPatternView: View {
             if plus.isPlus {
                 wideButton("Next round") { startRound() }
             } else {
-                Text("That was your free round. Organic Games Plus keeps the practice going and focuses on the patterns you miss.")
-                    .multilineTextAlignment(.center).font(.subheadline)
+                FreeRoundPitch(correct: correctCount, total: round.count, things: "patterns")
                 wideButton("See Plus plans") { showPaywall = true }
             }
             Link("Review mass spec (Ch. 3) in the free textbook", destination: Self.chapterURL).font(.subheadline)
@@ -136,14 +135,16 @@ struct NameThatPatternView: View {
             Spacer(minLength: 0)
         }
         .padding(.top, 30)
+        .rateAfterStrongRound(correct: correctCount, total: round.count)
     }
 
     private var lockedCard: some View {
         VStack(spacing: 16) {
             Image(systemName: "lock.circle.fill").font(.system(size: 56)).foregroundStyle(.orange)
             Text("Keep practicing with Plus").font(.title2.bold())
-            Text("You've used your free round of Name That Pattern. Plus unlocks every round, tracks what you've mastered and drills the patterns you miss.")
+            Text("You've used this week's free round of Name That Pattern. Plus unlocks every round, tracks what you've mastered and drills the patterns you miss.")
                 .multilineTextAlignment(.center).font(.subheadline)
+            FreeRoundReturn(key: "freeRounds.ms-patterns")
             wideButton("See Plus plans") { showPaywall = true }
             Link("Review mass spec (Ch. 3) in the free textbook", destination: Self.chapterURL).font(.subheadline)
             Spacer(minLength: 0)
@@ -183,11 +184,11 @@ struct NameThatPatternView: View {
         picked = atom
         if atom == c.atom { correctCount += 1 }
         mastery.record(c.atom.rawValue, setID: Self.setID, firstTry: atom == c.atom)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
     }
 
     private func next() {
         picked = nil
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
     }
 }

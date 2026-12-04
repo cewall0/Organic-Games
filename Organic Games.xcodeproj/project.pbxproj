@@ -22,20 +22,39 @@
 		0B743B5D2C65BFFD0036DF60 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B743B5C2C65BFFD0036DF60 /* GameView.swift */; };
 		18C47AFFAED020D979BA24E2 /* GameCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E85FAFB26F011A8BEB3C4564 /* GameCatalog.swift */; };
 		1A6A74F6A38D8304BADE6DBF /* NameThatPatternView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A96D92106A098CB2E09B35 /* NameThatPatternView.swift */; };
+		21EECB1BA4E5749A75EC8370 /* MechanismView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C5568F145ECB6545A8A6A67 /* MechanismView.swift */; };
+		3F14A4FB1E65B8C79570F77F /* StereoCenters.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE8B347FE84D514E86DCEBFA /* StereoCenters.swift */; };
+		5824388C2C6041413C03022D /* AromaticView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11674F166BF103AF7035BA3F /* AromaticView.swift */; };
 		5B2E517A5D4BF718103EA16D /* TileGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FD2A20793F087AF143C6E54 /* TileGameView.swift */; };
 		75B10A6DA98D3D531BD6D01B /* SynthesisView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A9F45E08A4440F64CFD1ED3 /* SynthesisView.swift */; };
 		7893DAAC0C9FC394BEA51D29 /* ReactionQuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD1AA80EE3DBC68AE5385E38 /* ReactionQuizView.swift */; };
+		7CF39D7958998F1E8EBB99A3 /* FischerRSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 665D503B3E062D10E08B5032 /* FischerRSView.swift */; };
 		A8C0880316DF112FAF504DDB /* StudySet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81360021A864D733CEBC75DA /* StudySet.swift */; };
 		AEA4546DC1C764520E40357E /* MassSpectrumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D04EF7D16C165F80C62E2FE /* MassSpectrumView.swift */; };
 		B25CDFEB89595667651053A0 /* SpectrumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D44CA148FAAA567743129CE /* SpectrumView.swift */; };
 		C1224C811FF1646A7C892BF8 /* PlusStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84E13A3A55D1160A0571CB0 /* PlusStore.swift */; };
 		C2FAB0A435FA50F2738587D5 /* StudySets.json in Resources */ = {isa = PBXBuildFile; fileRef = 6C7C5B3D8C21452DFBF675D6 /* StudySets.json */; };
 		D320DDCE596FE3F915127574 /* MassSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = B258028E35DD11F140BE76AB /* MassSpec.swift */; };
+		D480E1BD18C1F884EF2070AD /* IsomerMatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7DD8A0D8AC8A96D824C1BF3 /* IsomerMatchView.swift */; };
 		D93E264DE76BB204BCA320A3 /* Reactions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4BC7499CBF58E2561385D76 /* Reactions.swift */; };
 		DDC6A952F7B31E93B06B6366 /* NameThatSpectrumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB729E658F49B264DE746E15 /* NameThatSpectrumView.swift */; };
 		EC48F11CD11F27D821B1DD0D /* IRSpectra.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76B8B7B48526813B6DCF53B /* IRSpectra.swift */; };
+		F3989430E47ABA451EF9DABB /* StereoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0C497C4234B45C632A9AFD /* StereoView.swift */; };
 		FBA0CC6FB4A1EB009264C3C0 /* WallaceAds in Frameworks */ = {isa = PBXBuildFile; productRef = B6F7EA17334B2FB78BFFD0E7 /* WallaceAds */; };
+		D1A7E5000000000000000002 /* OrganicGamesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000001 /* OrganicGamesUITests.swift */; };
+		D1A7E5000000000000000102 /* NMRView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000101 /* NMRView.swift */; };
+		D1A7E5000000000000000104 /* NMRData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000103 /* NMRData.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D1A7E5000000000000000008 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0B743B362C65BEB50036DF60 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0B743B3D2C65BEB50036DF60;
+			remoteInfo = "Organic Games";
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		0B0371662CAC9A7400CE26E1 /* RSGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RSGameView.swift; sourceTree = "<group>"; };
@@ -53,20 +72,30 @@
 		0B743B5A2C65BFEB0036DF60 /* GameChoiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameChoiceView.swift; sourceTree = "<group>"; };
 		0B743B5C2C65BFFD0036DF60 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
 		0BBF98C52CA39A32003EEF9E /* Organic-Games-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Organic-Games-Info.plist"; sourceTree = "<group>"; };
+		11674F166BF103AF7035BA3F /* AromaticView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AromaticView.swift; sourceTree = "<group>"; };
 		21A96D92106A098CB2E09B35 /* NameThatPatternView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NameThatPatternView.swift; sourceTree = "<group>"; };
 		2A9F45E08A4440F64CFD1ED3 /* SynthesisView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SynthesisView.swift; sourceTree = "<group>"; };
 		2D04EF7D16C165F80C62E2FE /* MassSpectrumView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MassSpectrumView.swift; sourceTree = "<group>"; };
 		3D44CA148FAAA567743129CE /* SpectrumView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpectrumView.swift; sourceTree = "<group>"; };
+		665D503B3E062D10E08B5032 /* FischerRSView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FischerRSView.swift; sourceTree = "<group>"; };
 		6C7C5B3D8C21452DFBF675D6 /* StudySets.json */ = {isa = PBXFileReference; includeInIndex = 1; path = StudySets.json; sourceTree = "<group>"; };
 		81360021A864D733CEBC75DA /* StudySet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StudySet.swift; sourceTree = "<group>"; };
+		8C5568F145ECB6545A8A6A67 /* MechanismView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MechanismView.swift; sourceTree = "<group>"; };
 		9FD2A20793F087AF143C6E54 /* TileGameView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TileGameView.swift; sourceTree = "<group>"; };
 		A84E13A3A55D1160A0571CB0 /* PlusStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlusStore.swift; sourceTree = "<group>"; };
+		AC0C497C4234B45C632A9AFD /* StereoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StereoView.swift; sourceTree = "<group>"; };
 		B258028E35DD11F140BE76AB /* MassSpec.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MassSpec.swift; sourceTree = "<group>"; };
+		B7DD8A0D8AC8A96D824C1BF3 /* IsomerMatchView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = IsomerMatchView.swift; sourceTree = "<group>"; };
 		C4BC7499CBF58E2561385D76 /* Reactions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Reactions.swift; sourceTree = "<group>"; };
 		C76B8B7B48526813B6DCF53B /* IRSpectra.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = IRSpectra.swift; sourceTree = "<group>"; };
 		CD1AA80EE3DBC68AE5385E38 /* ReactionQuizView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReactionQuizView.swift; sourceTree = "<group>"; };
 		DB729E658F49B264DE746E15 /* NameThatSpectrumView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NameThatSpectrumView.swift; sourceTree = "<group>"; };
+		DE8B347FE84D514E86DCEBFA /* StereoCenters.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StereoCenters.swift; sourceTree = "<group>"; };
 		E85FAFB26F011A8BEB3C4564 /* GameCatalog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameCatalog.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000001 /* OrganicGamesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganicGamesUITests.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000003 /* Organic GamesUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Organic GamesUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D1A7E5000000000000000101 /* NMRView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NMRView.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000103 /* NMRData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NMRData.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -78,6 +107,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D1A7E5000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -85,6 +121,7 @@
 			isa = PBXGroup;
 			children = (
 				0B743B402C65BEB50036DF60 /* Organic Games */,
+				D1A7E5000000000000000004 /* Organic GamesUITests */,
 				0B743B3F2C65BEB50036DF60 /* Products */,
 				95040334F2328C94611A273C /* Pods */,
 			);
@@ -94,6 +131,7 @@
 			isa = PBXGroup;
 			children = (
 				0B743B3E2C65BEB50036DF60 /* Organic Games.app */,
+				D1A7E5000000000000000003 /* Organic GamesUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -172,6 +210,8 @@
 			isa = PBXGroup;
 			children = (
 				81360021A864D733CEBC75DA /* StudySet.swift */,
+				D1A7E5000000000000000103 /* NMRData.swift */,
+				D1A7E5000000000000000101 /* NMRView.swift */,
 				A84E13A3A55D1160A0571CB0 /* PlusStore.swift */,
 				C76B8B7B48526813B6DCF53B /* IRSpectra.swift */,
 				3D44CA148FAAA567743129CE /* SpectrumView.swift */,
@@ -184,9 +224,23 @@
 				C4BC7499CBF58E2561385D76 /* Reactions.swift */,
 				CD1AA80EE3DBC68AE5385E38 /* ReactionQuizView.swift */,
 				2A9F45E08A4440F64CFD1ED3 /* SynthesisView.swift */,
+				8C5568F145ECB6545A8A6A67 /* MechanismView.swift */,
+				11674F166BF103AF7035BA3F /* AromaticView.swift */,
+				AC0C497C4234B45C632A9AFD /* StereoView.swift */,
+				DE8B347FE84D514E86DCEBFA /* StereoCenters.swift */,
+				B7DD8A0D8AC8A96D824C1BF3 /* IsomerMatchView.swift */,
+				665D503B3E062D10E08B5032 /* FischerRSView.swift */,
 			);
 			name = Plus;
 			path = Plus;
+			sourceTree = "<group>";
+		};
+		D1A7E5000000000000000004 /* Organic GamesUITests */ = {
+			isa = PBXGroup;
+			children = (
+				D1A7E5000000000000000001 /* OrganicGamesUITests.swift */,
+			);
+			path = "Organic GamesUITests";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -212,6 +266,24 @@
 			productReference = 0B743B3E2C65BEB50036DF60 /* Organic Games.app */;
 			productType = "com.apple.product-type.application";
 		};
+		D1A7E500000000000000000A /* Organic GamesUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D1A7E500000000000000000D /* Build configuration list for PBXNativeTarget "Organic GamesUITests" */;
+			buildPhases = (
+				D1A7E5000000000000000005 /* Sources */,
+				D1A7E5000000000000000006 /* Frameworks */,
+				D1A7E5000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D1A7E5000000000000000009 /* PBXTargetDependency */,
+			);
+			name = "Organic GamesUITests";
+			productName = "Organic GamesUITests";
+			productReference = D1A7E5000000000000000003 /* Organic GamesUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -224,6 +296,10 @@
 				TargetAttributes = {
 					0B743B3D2C65BEB50036DF60 = {
 						CreatedOnToolsVersion = 15.4;
+					};
+					D1A7E500000000000000000A = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 0B743B3D2C65BEB50036DF60;
 					};
 				};
 			};
@@ -244,6 +320,7 @@
 			projectRoot = "";
 			targets = (
 				0B743B3D2C65BEB50036DF60 /* Organic Games */,
+				D1A7E500000000000000000A /* Organic GamesUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -256,6 +333,13 @@
 				0B743B492C65BEC00036DF60 /* Preview Assets.xcassets in Resources */,
 				0B743B462C65BEC00036DF60 /* Assets.xcassets in Resources */,
 				C2FAB0A435FA50F2738587D5 /* StudySets.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D1A7E5000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -278,6 +362,8 @@
 				0B743B592C65BFDE0036DF60 /* SplashScreenView.swift in Sources */,
 				0B546F4B2C94DB9E00861005 /* AminoAcidChoiceView.swift in Sources */,
 				A8C0880316DF112FAF504DDB /* StudySet.swift in Sources */,
+				D1A7E5000000000000000104 /* NMRData.swift in Sources */,
+				D1A7E5000000000000000102 /* NMRView.swift in Sources */,
 				C1224C811FF1646A7C892BF8 /* PlusStore.swift in Sources */,
 				EC48F11CD11F27D821B1DD0D /* IRSpectra.swift in Sources */,
 				B25CDFEB89595667651053A0 /* SpectrumView.swift in Sources */,
@@ -290,10 +376,32 @@
 				7893DAAC0C9FC394BEA51D29 /* ReactionQuizView.swift in Sources */,
 				18C47AFFAED020D979BA24E2 /* GameCatalog.swift in Sources */,
 				75B10A6DA98D3D531BD6D01B /* SynthesisView.swift in Sources */,
+				21EECB1BA4E5749A75EC8370 /* MechanismView.swift in Sources */,
+				5824388C2C6041413C03022D /* AromaticView.swift in Sources */,
+				F3989430E47ABA451EF9DABB /* StereoView.swift in Sources */,
+				3F14A4FB1E65B8C79570F77F /* StereoCenters.swift in Sources */,
+				D480E1BD18C1F884EF2070AD /* IsomerMatchView.swift in Sources */,
+				7CF39D7958998F1E8EBB99A3 /* FischerRSView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D1A7E5000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D1A7E5000000000000000002 /* OrganicGamesUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D1A7E5000000000000000009 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0B743B3D2C65BEB50036DF60 /* Organic Games */;
+			targetProxy = D1A7E5000000000000000008 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		0B743B4A2C65BEC00036DF60 /* Debug */ = {
@@ -422,7 +530,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_ASSET_PATHS = "\"Organic Games/Preview Content\"";
 				DEVELOPMENT_TEAM = YZ8ZVD6D26;
 				ENABLE_PREVIEWS = YES;
@@ -440,7 +548,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.Wallace.OrganicGames;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -457,7 +565,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_ASSET_PATHS = "\"Organic Games/Preview Content\"";
 				DEVELOPMENT_TEAM = YZ8ZVD6D26;
 				ENABLE_PREVIEWS = YES;
@@ -475,13 +583,45 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.Wallace.OrganicGames;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		D1A7E500000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YZ8ZVD6D26;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Wallace.OrganicGamesUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Organic Games";
+			};
+			name = Debug;
+		};
+		D1A7E500000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YZ8ZVD6D26;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Wallace.OrganicGamesUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Organic Games";
 			};
 			name = Release;
 		};
@@ -502,6 +642,15 @@
 			buildConfigurations = (
 				0B743B4D2C65BEC00036DF60 /* Debug */,
 				0B743B4E2C65BEC00036DF60 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D1A7E500000000000000000D /* Build configuration list for PBXNativeTarget "Organic GamesUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D1A7E500000000000000000B /* Debug */,
+				D1A7E500000000000000000C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

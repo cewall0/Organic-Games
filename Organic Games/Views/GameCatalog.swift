@@ -89,12 +89,23 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Alkyl Groups", type: .game5, style: .tiles),
                     ]),
                   ]),
-        GameTopic(id: "stereo", title: "Stereochemistry", subtitle: "R and S",
+        GameTopic(id: "stereo", title: "Stereochemistry", subtitle: "Chirality, isomers, R and S",
                   icon: "arrow.triangle.2.circlepath", tint: .purple, sections: [
-                    Section(title: "Ch. 7 R and S", games: [GameEntry(title: "R & S Stereochemistry", type: .game7, style: .blitz)],
-                            link: textbook("r-and-s-nomenclature")),
+                    Section(title: "Ch. 7 Chirality and Isomers", games: [
+                        GameEntry(title: "Chiral or Achiral?", type: .chiralBlitz, style: .blitz, isPlus: true,
+                                  mastery: [(ChiralBlitzView.setID, ChiralBlitzView.keys)]),
+                        GameEntry(title: "Spot the Stereocenters", type: .spotStereocenters, style: .quiz, isPlus: true,
+                                  mastery: [(SpotStereocentersView.setID, SpotStereocentersView.keys)]),
+                        GameEntry(title: "Isomer Match", type: .isomerMatch, style: .quiz, isPlus: true,
+                                  mastery: [(IsomerMatchView.setID, IsomerMatchView.keys)]),
+                    ], link: textbook("stereochemistry-introduction")),
+                    Section(title: "Ch. 7 R and S", games: [
+                        GameEntry(title: "R & S Stereochemistry", type: .game7, style: .blitz),
+                        GameEntry(title: "Fischer R and S", type: .fischerRS, style: .quiz, isPlus: true,
+                                  mastery: [(FischerRSView.setID, FischerRSView.keys)]),
+                    ], link: textbook("r-and-s-nomenclature")),
                   ]),
-        GameTopic(id: "spectroscopy", title: "Spectroscopy", subtitle: "IR and mass spec",
+        GameTopic(id: "spectroscopy", title: "Spectroscopy", subtitle: "IR, mass spec and NMR",
                   icon: "waveform.path.ecg", tint: .blue, sections: [
                     Section(title: "Ch. 3 IR spectroscopy", games: [
                         GameEntry(title: "Name That Spectrum", type: .irSpectra, style: .quiz, isPlus: true,
@@ -108,12 +119,24 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Mass Spec Tile Match", type: .msTiles, style: .tiles, isPlus: true,
                                   mastery: [("ms-tiles", studySetKeys("ms-tiles"))]),
                     ], link: textbook("mass-spectrometry")),
+                    Section(title: "Ch. 12 NMR", games: [
+                        GameEntry(title: "Count the Signals", type: .nmrCount, style: .quiz, isPlus: true,
+                                  mastery: [(CountSignalsView.setID, CountSignalsView.keys)]),
+                        GameEntry(title: "¹H Chemical Shifts", type: .nmrShift, style: .quiz, isPlus: true,
+                                  mastery: [(Nucleus.proton.setID, Nucleus.proton.keys)]),
+                        GameEntry(title: "¹³C Chemical Shifts", type: .nmrC13, style: .quiz, isPlus: true,
+                                  mastery: [(Nucleus.carbon.setID, Nucleus.carbon.keys)]),
+                        GameEntry(title: "DEPT", type: .nmrDEPT, style: .blitz, isPlus: true,
+                                  mastery: [(DEPTView.setID, DEPTView.keys)]),
+                    ], link: textbook("nmr-introduction")),
                   ]),
-        GameTopic(id: "reactions", title: "Reactions", subtitle: "Alkyl halides, alkenes and alkynes",
+        GameTopic(id: "reactions", title: "Reactions", subtitle: "Alkyl halides, alkenes, alkynes and aromatics",
                   icon: "arrow.right.circle", tint: .orange, sections: [
                     // No Predict the Product here: the summary's wrong products differ only by halogen or skeleton,
                     // so they were too easy. Product questions for Ch. 9 belong in a mechanism game (SN1/SN2/E1/E2).
                     Section(title: "Ch. 9–10 Alkyl Halides & Eliminations", games: [
+                        GameEntry(title: "Which Mechanism?", type: .mechanism, style: .quiz, isPlus: true,
+                                  mastery: [(MechanismView.setID, MechanismQuestion.all.map(\.id))]),
                         GameEntry(title: "Name the Reagents", type: .rxn9Reagents, style: .quiz, isPlus: true,
                                   mastery: [(ReactionQuizView.Mode.reagents.setID(.ch9), ReactionQuizView.Mode.reagents.reactions(.ch9).map(\.id))]),
                         GameEntry(title: "Reaction Tiles", type: .rxn9Tiles, style: .tiles, isPlus: true,
@@ -127,6 +150,12 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Reaction Tiles", type: .rxnTiles, style: .tiles, isPlus: true,
                                   mastery: [ReactionGroup.alkene, .propyne, .butyne].map { ("rxn-tiles-\($0.rawValue)", reactionKeys($0)) }),
                     ], link: textbook("electrophilic-attack")),
+                    Section(title: "Ch. 21 Aromatic Reactions", games: [
+                        GameEntry(title: "Benzene Roadmap", type: .aromaticRoadmap, style: .quiz, isPlus: true,
+                                  mastery: [(BenzeneRoadmapView.setID, RoadmapQuestion.all.map(\.id))]),
+                        GameEntry(title: "Director Blitz", type: .aromaticDirectors, style: .blitz, isPlus: true,
+                                  mastery: [(DirectorBlitzView.setID, DirectorQuestion.all.map(\.id))]),
+                    ], link: textbook("aromatic-reactions-introduction")),
                     Section(title: "Synthesis (Ch. 9–11)", games: [
                         GameEntry(title: "Synthesis Steps", type: .synthesis, style: .quiz, isPlus: true,
                                   mastery: [(SynthesisView.setID, SynthesisGap.all.map(\.id))]),
@@ -163,15 +192,17 @@ struct TextbookCard: View {
     }
 }
 
-/// A small PLUS or FREE tag
+/// A small PLUS, FREE or FREE + PLUS tag
 struct PriceTag: View {
     let plus: Bool
+    var mixed = false   // a topic with both free and Plus games
     var body: some View {
-        Text(plus ? "PLUS" : "FREE")
+        let orange = plus || mixed
+        Text(mixed ? "FREE + PLUS" : plus ? "PLUS" : "FREE")
             .font(.caption2.bold())
-            .foregroundStyle(plus ? .orange : .green)
+            .foregroundStyle(orange ? .orange : .green)
             .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(Capsule().fill((plus ? Color.orange : Color.green).opacity(0.15)))
+            .background(Capsule().fill((orange ? Color.orange : Color.green).opacity(0.15)))
     }
 }
 
@@ -187,7 +218,8 @@ struct TopicCard: View {
                 Spacer()
                 if !isPlus {
                     let plusGames = topic.games.filter(\.isPlus).count
-                    PriceTag(plus: plusGames == topic.games.count)
+                    PriceTag(plus: plusGames == topic.games.count,
+                             mixed: plusGames > 0 && plusGames < topic.games.count)
                 }
             }
             Text(topic.title).font(.headline).foregroundStyle(.primary)
@@ -266,5 +298,6 @@ struct TopicView: View {
             }
         }
         .navigationTitle(topic.title)
+        .onAppear { FreeRounds.refresh() }   // back from a game: note a free round just used
     }
 }

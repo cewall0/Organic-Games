@@ -24,6 +24,7 @@ struct RSGameView: View {
     @State private var currentImage = ""
     @State private var score = 0
     @AppStorage("rsHighScore") private var highScore = 0 // kept between launches
+    @AppStorage("rsIntroSeen") private var introSeen = false   // the how-to-play card shows once, before the first game
     @State private var timeRemaining = 30
     @State private var gameOver = false
     @State private var countdown = 3
@@ -55,7 +56,8 @@ struct RSGameView: View {
             // Main game view
             VStack {
                 if showResults {
-                    RSResultsView(incorrectGuesses: incorrectGuesses, roundScore: score, highScore: highScore) {
+                    RSResultsView(incorrectGuesses: incorrectGuesses, roundScore: score, highScore: highScore,
+                                  tryPlus: { path.append($0) }) {
                         resetGame()
                     }
                 } else {
@@ -201,7 +203,7 @@ struct RSGameView: View {
                         }
                         .padding()
                     }
-                    .onAppear(perform: startCountdown)
+                    .onAppear { if introSeen { startCountdown() } }
                     .alert(isPresented: $gameOver) {
                         Alert(
                             title: Text("Time's Up!")
@@ -217,12 +219,22 @@ struct RSGameView: View {
                 }
                 if !PlusStore.shared.isPlus {
                     BannerAdView()
+                        .padding(.top, 16) // clear of the buttons above, against accidental taps
                         .padding(.bottom, 10)
                 }
             }
 
+            // First time only: how to play, then the countdown
+            if !introSeen {
+                RSHowToPlay {
+                    introSeen = true
+                    startCountdown()
+                }
+                .transition(.opacity)
+            }
+
             // Countdown overlay
-            if showCountdown {
+            else if showCountdown {
                 Color.white
                     .edgesIgnoringSafeArea(.all)
                     .overlay(
@@ -358,5 +370,49 @@ struct RSGameView: View {
             // Exit relaxed mode and reset the game with the timer
             startCountdown() // Restart the countdown and timer if relaxed mode is turned off
         }
+    }
+}
+
+/// The first-game explanation for R & S Stereochemistry: what to look at, the buttons, the clock and the scoring
+private struct RSHowToPlay: View {
+    let begin: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color(.systemGroupedBackground).ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 20) {
+                    Text("How to play").font(.largeTitle.bold())
+                    Image("G7_1_R")
+                        .resizable().scaledToFit()
+                        .frame(maxWidth: 160)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .accessibilityLabel("Example molecule with one stereocenter")
+                    VStack(alignment: .leading, spacing: 14) {
+                        step("hand.tap.fill", "Each molecule has one stereocenter. Decide if it is **R** or **S**, then tap the **R** or **S** button.")
+                        step("timer", "You have **30 seconds**. Answer as many as you can before time runs out.")
+                        step("plusminus.circle.fill", "A right answer scores **+1** and a wrong answer **−1**, so think before you tap.")
+                        step("list.bullet.clipboard", "When time is up, you'll see the ones you missed and the right answers.")
+                        step("tortoise.fill", "Want to practice without the clock? Turn on **Relaxed Mode** at the top.")
+                    }
+                    .frame(maxWidth: 460, alignment: .leading)
+                    Button(action: begin) {
+                        Text("Let's begin").font(.title3.bold()).frame(maxWidth: 320).padding(.vertical, 14)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.blue)
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private func step(_ icon: String, _ text: LocalizedStringKey) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: icon).foregroundStyle(.blue).frame(width: 26)
+            Text(text).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.body)
     }
 }

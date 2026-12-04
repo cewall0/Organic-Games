@@ -1,0 +1,791 @@
+{
+ "count": [
+  {
+   "id": "n1a",
+   "h": 4,
+   "c": 3,
+   "hWhy": "CH₃, CH₂, CH₂ next to O, and OH",
+   "cWhy": "three different carbons"
+  },
+  {
+   "id": "n1b",
+   "h": 3,
+   "c": 2,
+   "hWhy": "the two CH₃ (same), CH, and OH",
+   "cWhy": "the two CH₃ (same) and the CH"
+  },
+  {
+   "id": "n1c",
+   "h": 2,
+   "c": 2,
+   "hWhy": "the three CH₃ (all the same) and OH",
+   "cWhy": "the three CH₃ and the central C"
+  },
+  {
+   "id": "n1d",
+   "h": 5,
+   "c": 4,
+   "hWhy": "CH₃ on the CH, CH, OH, CH₂, and the end CH₃",
+   "cWhy": "four different carbons"
+  },
+  {
+   "id": "n1f",
+   "h": 5,
+   "c": 4,
+   "hWhy": "CH₃, CH₂, CH₂, CH₂ next to O, and OH",
+   "cWhy": "four different carbons"
+  },
+  {
+   "id": "n3c",
+   "h": 4,
+   "c": 4,
+   "hWhy": "CHO, CH₂ next to C=O, CH₂, and CH₃",
+   "cWhy": "four different carbons"
+  },
+  {
+   "id": "n3d",
+   "h": 3,
+   "c": 3,
+   "hWhy": "CO₂H, CH₂, and CH₃",
+   "cWhy": "three different carbons"
+  },
+  {
+   "id": "n3e",
+   "h": 3,
+   "c": 3,
+   "hWhy": "CH₂Cl, CH₂, and CH₃",
+   "cWhy": "three different carbons"
+  },
+  {
+   "id": "n12a",
+   "h": null,
+   "c": 6,
+   "hWhy": null,
+   "cWhy": "ethyl CH₃ ×2, ethyl CH₂ ×2, ring CH ×2, the ring CH₂ between them, the two ring CH₂ beside them, and the far ring CH₂"
+  },
+  {
+   "id": "n12b",
+   "h": null,
+   "c": 5,
+   "hWhy": null,
+   "cWhy": "≡CH, ≡C, ring CH, the two ring CH₂ beside it (same), and the far ring CH₂"
+  },
+  {
+   "id": "n12c",
+   "h": null,
+   "c": 4,
+   "hWhy": null,
+   "cWhy": "=CH₂, =CH, CH, and the two CH₃ (same)"
+  },
+  {
+   "id": "n12d",
+   "h": null,
+   "c": 8,
+   "hWhy": null,
+   "cWhy": "the two isopropyl CH₃ (counted as one), the isopropyl CH, and the six ring carbons, all different"
+  },
+  {
+   "id": "n12e",
+   "h": 1,
+   "c": 1,
+   "hWhy": "all eight H are the same",
+   "cWhy": "all four CH₂ are the same"
+  },
+  {
+   "id": "n12f",
+   "h": 3,
+   "c": 4,
+   "hWhy": "the two CH₃ (same) and two kinds of ring H",
+   "cWhy": "CH₃, the ring C holding CH₃, and two kinds of ring CH"
+  },
+  {
+   "id": "n12g",
+   "h": 6,
+   "c": 7,
+   "hWhy": "CH₃, OH, and four different ring H",
+   "cWhy": "CH₃ and all six ring carbons (no symmetry)"
+  },
+  {
+   "id": "n12h",
+   "h": 2,
+   "c": 3,
+   "hWhy": "the two CH₃ (same) and the four ring H (same)",
+   "cWhy": "CH₃, the ring C holding CH₃, and the ring CH"
+  },
+  {
+   "id": "n12i",
+   "h": 3,
+   "c": 5,
+   "hWhy": "CH₃ and two kinds of ring H",
+   "cWhy": "CH₃, C–CH₃, two kinds of ring CH, and C–Br"
+  },
+  {
+   "id": "n14b",
+   "h": 5,
+   "c": 6,
+   "hWhy": "CH₃, CH₂, and ortho, meta, para ring H",
+   "cWhy": "CH₃, CH₂, and the ipso, ortho, meta, para ring carbons"
+  },
+  {
+   "id": "n14c",
+   "h": null,
+   "c": 4,
+   "hWhy": null,
+   "cWhy": "=CH₂, =CH, CH₂, and CH₃"
+  },
+  {
+   "id": "n14e",
+   "h": 4,
+   "c": 5,
+   "hWhy": "OCH₃ and ortho, meta, para ring H",
+   "cWhy": "OCH₃ and the ipso, ortho, meta, para ring carbons"
+  },
+  {
+   "id": "n14f",
+   "h": 3,
+   "c": 2,
+   "hWhy": "CH₃ (both), CH₂ (both), and NH",
+   "cWhy": "CH₃ and CH₂"
+  },
+  {
+   "id": "n14g",
+   "h": null,
+   "c": 4,
+   "hWhy": null,
+   "cWhy": "=CH₂, =CH, CH₂, and CH₂Cl"
+  },
+  {
+   "id": "n14h",
+   "h": null,
+   "c": 6,
+   "hWhy": null,
+   "cWhy": "CH₃, ethyl CH₂, ring CH, ring C2/C6, ring C3/C5, and ring C4"
+  },
+  {
+   "id": "n16h",
+   "h": 1,
+   "c": 2,
+   "hWhy": "both CH₃ are the same",
+   "cWhy": "CH₃ (both) and C=O"
+  },
+  {
+   "id": "n16j",
+   "h": 2,
+   "c": 2,
+   "hWhy": "CH₃ (both) and CH₂ (both)",
+   "cWhy": "CH₃ and CH₂"
+  },
+  {
+   "id": "n16k",
+   "h": 3,
+   "c": 4,
+   "hWhy": "CH₃ next to C=O, OCH₂, and CH₃",
+   "cWhy": "CH₃, C=O, OCH₂, and CH₃"
+  },
+  {
+   "id": "n16l",
+   "h": 3,
+   "c": 5,
+   "hWhy": "OCH₃ and two kinds of ring H",
+   "cWhy": "OCH₃, C–O, two kinds of ring CH, and C–Cl"
+  },
+  {
+   "id": "n16m",
+   "h": 1,
+   "c": 1,
+   "hWhy": "all six H are the same",
+   "cWhy": "all six carbons are the same"
+  },
+  {
+   "id": "n16n",
+   "h": 2,
+   "c": 3,
+   "hWhy": "the CH₂ next to C=O (both) and the other CH₂ (both)",
+   "cWhy": "C=O, the CH₂ next to it, and the other CH₂"
+  }
+ ],
+ "shift": [
+  {
+   "id": "h01",
+   "mol": "n3a",
+   "fx": 0.1494,
+   "fy": 0.0594,
+   "bar": "xch"
+  },
+  {
+   "id": "h02",
+   "mol": "n3a",
+   "fx": 0.9043,
+   "fy": 0.7375,
+   "bar": "ar"
+  },
+  {
+   "id": "h03",
+   "mol": "n3b",
+   "fx": 0.0598,
+   "fy": 0.1077,
+   "bar": "alkene"
+  },
+  {
+   "id": "h04",
+   "mol": "n3c",
+   "fx": 0.0484,
+   "fy": 0.8149,
+   "bar": "cho"
+  },
+  {
+   "id": "h05",
+   "mol": "n3c",
+   "fx": 0.5596,
+   "fy": 0.8928,
+   "bar": "co"
+  },
+  {
+   "id": "h06",
+   "mol": "n3c",
+   "fx": 0.8758,
+   "fy": 0.8157,
+   "bar": "reg"
+  },
+  {
+   "id": "h07",
+   "mol": "n3d",
+   "fx": 0.934,
+   "fy": 0.869,
+   "bar": "cooh"
+  },
+  {
+   "id": "h08",
+   "mol": "n3d",
+   "fx": 0.3019,
+   "fy": 0.8707,
+   "bar": "co"
+  },
+  {
+   "id": "h09",
+   "mol": "n3d",
+   "fx": 0.0351,
+   "fy": 0.6208,
+   "bar": "reg"
+  },
+  {
+   "id": "h10",
+   "mol": "n3e",
+   "fx": 0.3964,
+   "fy": 0.1224,
+   "bar": "xch"
+  },
+  {
+   "id": "h11",
+   "mol": "n3e",
+   "fx": 0.9657,
+   "fy": 0.1285,
+   "bar": "reg"
+  },
+  {
+   "id": "h12",
+   "mol": "n3f",
+   "fx": 0.4006,
+   "fy": 0.0706,
+   "bar": "ar"
+  },
+  {
+   "id": "h13",
+   "mol": "n3f",
+   "fx": 0.7763,
+   "fy": 0.2359,
+   "bar": "co",
+   "why": "A CH₂ next to a benzene ring (benzylic) sits about 2.6 ppm, in the same region as H next to C=O."
+  },
+  {
+   "id": "h14",
+   "mol": "n16h",
+   "fx": 0.9261,
+   "fy": 0.9248,
+   "bar": "co"
+  },
+  {
+   "id": "h15",
+   "mol": "n16i",
+   "fx": 0.2265,
+   "fy": 0.0776,
+   "bar": "reg"
+  },
+  {
+   "id": "h16",
+   "mol": "n16j",
+   "fx": 0.271,
+   "fy": 0.8354,
+   "bar": "xch"
+  },
+  {
+   "id": "h17",
+   "mol": "n16j",
+   "fx": 0.0421,
+   "fy": 0.3584,
+   "bar": "reg"
+  },
+  {
+   "id": "h18",
+   "mol": "n16k",
+   "fx": 0.0473,
+   "fy": 0.8233,
+   "bar": "co"
+  },
+  {
+   "id": "h19",
+   "mol": "n16k",
+   "fx": 0.7282,
+   "fy": 0.6014,
+   "bar": "xch"
+  },
+  {
+   "id": "h20",
+   "mol": "n16k",
+   "fx": 0.9558,
+   "fy": 0.8226,
+   "bar": "reg"
+  },
+  {
+   "id": "h21",
+   "mol": "n16l",
+   "fx": 0.8666,
+   "fy": 0.5133,
+   "bar": "xch"
+  },
+  {
+   "id": "h22",
+   "mol": "n16l",
+   "fx": 0.3469,
+   "fy": 0.111,
+   "bar": "ar"
+  },
+  {
+   "id": "h23",
+   "mol": "n16m",
+   "fx": 0.4978,
+   "fy": 0.0919,
+   "bar": "ar"
+  },
+  {
+   "id": "h24",
+   "mol": "n16n",
+   "fx": 0.3622,
+   "fy": 0.9148,
+   "bar": "co"
+  },
+  {
+   "id": "h25",
+   "mol": "n12e",
+   "fx": 0.0946,
+   "fy": 0.3028,
+   "bar": "xch"
+  },
+  {
+   "id": "h26",
+   "mol": "n1a",
+   "fx": 0.3572,
+   "fy": 0.6733,
+   "bar": "xch"
+  },
+  {
+   "id": "h27",
+   "mol": "n1a",
+   "fx": 0.862,
+   "fy": 0.6733,
+   "bar": "reg"
+  },
+  {
+   "id": "h28",
+   "mol": "n14e",
+   "fx": 0.043,
+   "fy": 0.8932,
+   "bar": "xch"
+  },
+  {
+   "id": "h29",
+   "mol": "n14g",
+   "fx": 0.9598,
+   "fy": 0.6896,
+   "bar": "alkene"
+  },
+  {
+   "id": "h30",
+   "mol": "n14g",
+   "fx": 0.3317,
+   "fy": 0.1395,
+   "bar": "xch"
+  },
+  {
+   "id": "h31",
+   "mol": "n14b",
+   "fx": 0.0484,
+   "fy": 0.8845,
+   "bar": "reg"
+  },
+  {
+   "id": "h32",
+   "mol": "n2",
+   "fx": 0.1359,
+   "fy": 0.2274,
+   "bar": "reg"
+  },
+  {
+   "id": "h33",
+   "mol": "n2",
+   "fx": 0.8944,
+   "fy": 0.5106,
+   "bar": "co"
+  },
+  {
+   "id": "h34",
+   "mol": "n16.10b",
+   "fx": 0.871,
+   "fy": 0.148,
+   "bar": "cho"
+  },
+  {
+   "id": "h35",
+   "mol": "n16.14b",
+   "fx": 0.7554,
+   "fy": 0.548,
+   "bar": "cho"
+  },
+  {
+   "id": "h36",
+   "mol": "n16.14d",
+   "fx": 0.5449,
+   "fy": 0.224,
+   "bar": "cho",
+   "why": "An aldehyde H sits on the C=O: about 9–10 ppm, even with the C=C next to it (propenal's is at 9.5)."
+  },
+  {
+   "id": "h37",
+   "mol": "n16.14f",
+   "fx": 0.6934,
+   "fy": 0.608,
+   "bar": "cho",
+   "why": "The aldehyde H on the C=O end is at 9–10 ppm; the ketone on the other end has no H on its C=O."
+  },
+  {
+   "id": "h38",
+   "mol": "n16.10c",
+   "fx": 0.949,
+   "fy": 0.146,
+   "bar": "cooh"
+  },
+  {
+   "id": "h39",
+   "mol": "n16.13d",
+   "fx": 0.925,
+   "fy": 0.819,
+   "bar": "cooh"
+  },
+  {
+   "id": "h40",
+   "mol": "n16.14c",
+   "fx": 0.917,
+   "fy": 0.841,
+   "bar": "cooh"
+  },
+  {
+   "id": "h41",
+   "mol": "n16.14e",
+   "fx": 0.257,
+   "fy": 0.164,
+   "bar": "cooh"
+  },
+  {
+   "id": "h42",
+   "mol": "n12c",
+   "fx": 0.0643,
+   "fy": 0.3974,
+   "bar": "alkene",
+   "why": "The =CH₂ H's are on the double bond: about 4.5–6 ppm (here about 4.9)."
+  },
+  {
+   "id": "h43",
+   "mol": "n12c",
+   "fx": 0.3512,
+   "fy": 0.1193,
+   "bar": "alkene",
+   "why": "The =CH H is on the double bond: about 4.5–6 ppm (here about 5.8)."
+  },
+  {
+   "id": "h44",
+   "mol": "n14c",
+   "fx": 0.0637,
+   "fy": 0.7748,
+   "bar": "alkene",
+   "why": "The =CH₂ H's are on the double bond: about 4.5–6 ppm (here about 5.0)."
+  },
+  {
+   "id": "h45",
+   "mol": "n14c",
+   "fx": 0.3513,
+   "fy": 0.2178,
+   "bar": "alkene",
+   "why": "The =CH H is on the double bond: about 4.5–6 ppm (here about 5.9)."
+  }
+ ],
+ "carbon": [
+  {
+   "id": "k01",
+   "mol": "n10b",
+   "fx": 0.843,
+   "fy": 0.851,
+   "bar": "c0"
+  },
+  {
+   "id": "k02",
+   "mol": "n10c",
+   "fx": 0.451,
+   "fy": 0.836,
+   "bar": "c0",
+   "why": "A CH₂ next to a C=O is still an sp³ carbon with no O, N or halogen on it: 0–50 ppm (about 45)."
+  },
+  {
+   "id": "k03",
+   "mol": "n10c",
+   "fx": 0.859,
+   "fy": 0.836,
+   "bar": "c0"
+  },
+  {
+   "id": "k04",
+   "mol": "n10d",
+   "fx": 0.04,
+   "fy": 0.6228,
+   "bar": "c0"
+  },
+  {
+   "id": "k05",
+   "mol": "n10d",
+   "fx": 0.3104,
+   "fy": 0.8741,
+   "bar": "c0",
+   "why": "A CH₂ next to a C=O is still an sp³ carbon with no O, N or halogen on it: 0–50 ppm (about 28)."
+  },
+  {
+   "id": "k06",
+   "mol": "n10e",
+   "fx": 0.6763,
+   "fy": 0.717,
+   "bar": "c0",
+   "why": "The middle CH₂ is one carbon away from the Cl, not bonded to it: 0–50 ppm."
+  },
+  {
+   "id": "k07",
+   "mol": "n10e",
+   "fx": 0.9634,
+   "fy": 0.1353,
+   "bar": "c0"
+  },
+  {
+   "id": "k08",
+   "mol": "n10f",
+   "fx": 0.9702,
+   "fy": 0.3645,
+   "bar": "c0"
+  },
+  {
+   "id": "k09",
+   "mol": "n14b",
+   "fx": 0.0484,
+   "fy": 0.8845,
+   "bar": "c0"
+  },
+  {
+   "id": "k10",
+   "mol": "n14h",
+   "fx": 0.5036,
+   "fy": 0.2867,
+   "bar": "c0",
+   "why": "Every carbon of ethylcyclohexane is a regular sp³ carbon: 0–50 ppm."
+  },
+  {
+   "id": "k11",
+   "mol": "n10a",
+   "fx": 0.285,
+   "fy": 0.054,
+   "bar": "c50"
+  },
+  {
+   "id": "k12",
+   "mol": "n14e",
+   "fx": 0.043,
+   "fy": 0.8932,
+   "bar": "c50"
+  },
+  {
+   "id": "k13",
+   "mol": "n14f",
+   "fx": 0.2696,
+   "fy": 0.8847,
+   "bar": "c50"
+  },
+  {
+   "id": "k14",
+   "mol": "n14g",
+   "fx": 0.3317,
+   "fy": 0.1395,
+   "bar": "c50"
+  },
+  {
+   "id": "k15",
+   "mol": "n16k",
+   "fx": 0.7282,
+   "fy": 0.6014,
+   "bar": "c50"
+  },
+  {
+   "id": "k16",
+   "mol": "n1b",
+   "fx": 0.45,
+   "fy": 0.593,
+   "bar": "c50"
+  },
+  {
+   "id": "k17",
+   "mol": "n1c",
+   "fx": 0.469,
+   "fy": 0.495,
+   "bar": "c50"
+  },
+  {
+   "id": "k18",
+   "mol": "n1f",
+   "fx": 0.645,
+   "fy": 0.211,
+   "bar": "c50"
+  },
+  {
+   "id": "k19",
+   "mol": "n16l",
+   "fx": 0.834,
+   "fy": 0.52,
+   "bar": "c50"
+  },
+  {
+   "id": "k20",
+   "mol": "n10a",
+   "fx": 0.7421,
+   "fy": 0.6738,
+   "bar": "c100"
+  },
+  {
+   "id": "k21",
+   "mol": "n10b",
+   "fx": 0.1763,
+   "fy": 0.4783,
+   "bar": "c100"
+  },
+  {
+   "id": "k22",
+   "mol": "n10f",
+   "fx": 0.1982,
+   "fy": 0.3646,
+   "bar": "c100"
+  },
+  {
+   "id": "k23",
+   "mol": "n14b",
+   "fx": 0.8212,
+   "fy": 0.1088,
+   "bar": "c100"
+  },
+  {
+   "id": "k24",
+   "mol": "n14b",
+   "fx": 0.4467,
+   "fy": 0.4884,
+   "bar": "c100",
+   "why": "The ring carbon holding the ethyl group is still an sp² ring carbon: 100–150 ppm."
+  },
+  {
+   "id": "k25",
+   "mol": "n14g",
+   "fx": 0.9598,
+   "fy": 0.6896,
+   "bar": "c100"
+  },
+  {
+   "id": "k26",
+   "mol": "n12c",
+   "fx": 0.3512,
+   "fy": 0.1193,
+   "bar": "c100"
+  },
+  {
+   "id": "k27",
+   "mol": "n14c",
+   "fx": 0.0637,
+   "fy": 0.7748,
+   "bar": "c100"
+  },
+  {
+   "id": "k28",
+   "mol": "n16l",
+   "fx": 0.2624,
+   "fy": 0.4962,
+   "bar": "c100",
+   "why": "A ring carbon is sp²: 100–150 ppm, even with the Cl on it."
+  },
+  {
+   "id": "k29",
+   "mol": "n10c",
+   "fx": 0.2426,
+   "fy": 0.5928,
+   "bar": "c150"
+  },
+  {
+   "id": "k30",
+   "mol": "n10d",
+   "fx": 0.5806,
+   "fy": 0.6204,
+   "bar": "c150"
+  },
+  {
+   "id": "k31",
+   "mol": "n16h",
+   "fx": 0.5013,
+   "fy": 0.6724,
+   "bar": "c150"
+  },
+  {
+   "id": "k32",
+   "mol": "n16k",
+   "fx": 0.2744,
+   "fy": 0.6018,
+   "bar": "c150"
+  },
+  {
+   "id": "k33",
+   "mol": "n16.14f",
+   "fx": 0.2587,
+   "fy": 0.5873,
+   "bar": "c150"
+  },
+  {
+   "id": "k34",
+   "mol": "n16.14b",
+   "fx": 0.7554,
+   "fy": 0.548,
+   "bar": "c150"
+  },
+  {
+   "id": "k35",
+   "mol": "n16.10c",
+   "fx": 0.764,
+   "fy": 0.146,
+   "bar": "c150"
+  },
+  {
+   "id": "k36",
+   "mol": "n3c",
+   "fx": 0.239,
+   "fy": 0.5839,
+   "bar": "c150"
+  }
+ ]
+}
