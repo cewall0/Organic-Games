@@ -207,7 +207,8 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(button(app, containing: "Strong nucleophile or base").exists)
         shot(app, "20 Which Mechanism, clue buttons")
         weak.tap()
-        sleep(1)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Also deciding' OR label BEGINSWITH 'Deciding clues'")).firstMatch
+            .waitForExistence(timeout: 5), "the other deciding clues should be listed")
         shot(app, "21 Which Mechanism, clue answered")
     }
 

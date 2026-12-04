@@ -190,6 +190,12 @@ struct MechanismView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Label(good ? "Good clue" : "Not the deciding clue here", systemImage: good ? "checkmark.circle.fill" : "xmark.circle.fill")
                             .font(.headline).foregroundStyle(good ? .green : .orange)
+                        let others = MechanismClue.allCases.filter { q.clues.contains($0) && $0 != pickedClue }
+                        if !others.isEmpty {
+                            (Text(good ? "Also deciding: " : "Deciding clues: ").bold()
+                             + Text(others.map { $0.label.prefix(1).lowercased() + $0.label.dropFirst() }.joined(separator: "; ")))
+                                .font(.subheadline)
+                        }
                         Text(q.why).font(.subheadline)
                         Text("Problem \(q.id)").font(.caption).foregroundStyle(.secondary)
                     }
