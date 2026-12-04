@@ -530,4 +530,71 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["2 of 10"].waitForExistence(timeout: 3))
         shot(app, "64 Splitting question 2")
     }
+
+    private func openCarbonyls(_ app: XCUIApplication, _ first: String) {
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Build the Product: Carbonyls")
+        var n = 0
+        while !(row.exists && row.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+        XCTAssertTrue(row.waitForExistence(timeout: 5)); row.tap()
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10), "question for \(first)")
+    }
+
+    /// Carbonyls: an ester with CH₃MgBr. Leaving the OEt on gets the leaving-group hint; swapping it for a second CH₃ is right.
+    /// Then the acetal: the hemiacetal gets its own hint. Then NaOH: leaving the OH gets the base hint. Then the imine answer.
+    func test22_CarbonylBuild() {
+        var app = launch(["-freeRounds.build-carbonyl", "0", "-firstItem", "co-u"])
+        openCarbonyls(app, "co-u")
+        shot(app, "65 Carbonyls, ester + Grignard question")
+        app.buttons["two single bonds"].tap()
+        app.buttons["O H"].press(forDuration: 0.2, thenDragTo: app.buttons["top spot: empty"])
+        app.buttons["C H 3"].press(forDuration: 0.2, thenDragTo: app.buttons["bottom spot: empty"])
+        XCTAssertTrue(app.buttons["bottom spot: C H 3"].waitForExistence(timeout: 3))
+        shot(app, "66 Carbonyls, OEt left on")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'leaving group'")).firstMatch
+            .waitForExistence(timeout: 3), "the OEt left on should get the leaving-group hint")
+        shot(app, "67 Carbonyls, leaving-group hint")
+        app.buttons["Try again"].tap()
+        app.buttons["C H 3"].press(forDuration: 0.2, thenDragTo: app.buttons["right spot: O ethyl"])
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch
+            .waitForExistence(timeout: 3))
+        shot(app, "68 Carbonyls, 3° alcohol correct")
+        app.terminate()
+
+        app = launch(["-freeRounds.build-carbonyl", "0", "-firstItem", "co-c"])
+        openCarbonyls(app, "co-c")
+        app.buttons["two single bonds"].tap()
+        app.buttons["O H"].press(forDuration: 0.2, thenDragTo: app.buttons["top spot: empty"])
+        app.buttons["O R prime"].press(forDuration: 0.2, thenDragTo: app.buttons["bottom spot: empty"])
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'hemiacetal'")).firstMatch
+            .waitForExistence(timeout: 3))
+        shot(app, "69 Carbonyls, hemiacetal hint")
+        app.buttons["Show answer"].tap(); sleep(1)
+        shot(app, "70 Carbonyls, acetal answer")
+        app.terminate()
+
+        app = launch(["-freeRounds.build-carbonyl", "0", "-firstItem", "co-f"])
+        openCarbonyls(app, "co-f")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'NaOH is a base'")).firstMatch
+            .waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        app.buttons["O minus, N A plus"].press(forDuration: 0.2, thenDragTo: app.buttons["right spot: O H"])
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch
+            .waitForExistence(timeout: 3))
+        shot(app, "71 Carbonyls, acid salt correct")
+        app.terminate()
+
+        app = launch(["-freeRounds.build-carbonyl", "0", "-firstItem", "co-a1"])
+        openCarbonyls(app, "co-a1")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'imine'")).firstMatch
+            .waitForExistence(timeout: 3))
+        app.buttons["Show answer"].tap(); sleep(1)
+        shot(app, "72 Carbonyls, imine answer")
+    }
 }

@@ -33,4 +33,5 @@ enum GameType: String {   // raw value: remembering the last game played
     case aaLookAlikes   // Organic Games Plus: amino acid Look-Alikes
     case aaCharge   // Organic Games Plus: amino acid Charge at pH 7
     case nmrSplit   // Organic Games Plus: Ch. 12 ¹H Splitting
+    case rxnBuildCarbonyl   // Organic Games Plus: Ch. 17 Build the Product: Carbonyls
 }
