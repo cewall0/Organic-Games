@@ -109,6 +109,7 @@ struct AlkAnswer {
     var methylUp: Bool? = nil   // set for the 2-butyne alkenes
     var eitherFace = false      // anti-Markovnikov HBr: E and Z both count
     var note: String? = nil
+    var hints: [Verdict: String] = [:]   // this reaction's own wording, in place of the general hint
 
     enum Verdict {
         case right, enol, tooFar, notFarEnough, keepTriple, notTriple, shouldCut, shouldNotCut
@@ -166,14 +167,18 @@ struct AlkAnswer {
     /// Propyne (r24–r29), the acetylide steps (r35–r37, a and b) and 2-butyne (r30–r34)
     static let all: [String: AlkAnswer] = [
         "r24": AlkAnswer(bond: .single, pieces: [.lUp: .br, .lDown: .br],
-                         note: "Both Br atoms on the same carbon (a geminal dibromide)."),
+                         note: "Both Br atoms on the same carbon (a geminal dibromide).",
+                         hints: [.notFarEnough: "Not far enough. Two HBr add, all the way to a single bond."]),
         "r25": AlkAnswer(bond: .double, pieces: [.rUp: .br], eitherFace: true,
-                         note: "Up or down both count: the book shows both the E and Z alkenes."),
+                         note: "Up or down both count: the book shows both the E and Z alkenes.",
+                         hints: [.tooFar: "Too far. Only one HBr adds here, so it stops at the alkene."]),
         "r26": AlkAnswer(bond: .single, pieces: [.lUp: .oxo]),
         "r27": AlkAnswer(bond: .single, pieces: [.rUp: .oxo]),
         "r28": AlkAnswer(bond: .single,
-                         note: "Every empty spot is H: propane."),
-        "r29": AlkAnswer(bond: .single, pieces: [.lUp: .br, .lDown: .br, .rUp: .br, .rDown: .br]),
+                         note: "Every empty spot is H: propane.",
+                         hints: [.notFarEnough: "Not far enough. Two H₂ add, all the way to a single bond."]),
+        "r29": AlkAnswer(bond: .single, pieces: [.lUp: .br, .lDown: .br, .rUp: .br, .rDown: .br],
+                         hints: [.notFarEnough: "Not far enough. Two Br₂ add, all the way to a single bond."]),
         "r35a": AlkAnswer(bond: .triple, pieces: [.rEnd: .na]),
         "r36a": AlkAnswer(bond: .triple, pieces: [.rEnd: .ag]),
         "r37a": AlkAnswer(bond: .triple, pieces: [.rEnd: .cu]),
@@ -182,8 +187,10 @@ struct AlkAnswer {
                           note: "Nothing goes on the end: the empty spot is the H that comes back."),
         "r37b": AlkAnswer(bond: .triple,
                           note: "Nothing goes on the end: the empty spot is the H that comes back."),
-        "r30": AlkAnswer(bond: .double, methylUp: true),
-        "r31": AlkAnswer(bond: .double, methylUp: false),
+        "r30": AlkAnswer(bond: .double, methylUp: true,
+                         hints: [.tooFar: "Too far. The Lindlar catalyst is poisoned, so it stops at the alkene."]),
+        "r31": AlkAnswer(bond: .double, methylUp: false,
+                         hints: [.tooFar: "Too far. Na in NH₃ stops at the alkene."]),
         "r32": AlkAnswer(bond: .cut, pieces: [.lUp: .oxo, .lSide: .oh, .rUp: .oxo, .rSide: .oh]),
         "r33": AlkAnswer(bond: .single, pieces: [.lUp: .oxo, .rUp: .oxo]),
         "r34": AlkAnswer(bond: .cut, pieces: [.lUp: .oxo, .lSide: .oh, .rUp: .oxo, .rSide: .oh]),
@@ -529,8 +536,10 @@ struct AlkyneBuildView: View {
                     bondPicker
                 }
                 Text(molecule == .butyne && state.bond == .double
-                     ? "2. Add pieces. Tap the arrow to move the CH₃ up or down."
-                     : "2. Drag pieces onto the spots. An empty spot is H.")
+                     ? "2. Drag a piece onto an H to replace it. Tap the arrow to move the CH₃ up or down."
+                     : state.bond == .cut
+                        ? "2. Drag pieces onto the spots."
+                        : "2. Drag a piece onto an H to replace it.")
                     .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
 
@@ -548,7 +557,7 @@ struct AlkyneBuildView: View {
                     PlusWideButton(title: "Check") { check(r, answer) }
                 }
             case .wrong(let verdict):
-                result(title: "Not quite", ok: false, lines: [AlkAnswer.hint[verdict] ?? ""], product: nil)
+                result(title: "Not quite", ok: false, lines: [answer.hints[verdict] ?? AlkAnswer.hint[verdict] ?? ""], product: nil)
                 HStack(spacing: 10) {
                     Button { phase = .build } label: {
                         Text("Try again").font(.headline).frame(maxWidth: .infinity, minHeight: 48)
