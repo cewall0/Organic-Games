@@ -513,4 +513,21 @@ final class OrganicGamesUITests: XCTestCase {
         app.buttons["Next"].tap()
         XCTAssertTrue(app.staticTexts["2 of 10"].waitForExistence(timeout: 3))
     }
+
+    /// ¹H Splitting: 2-chloropropane's CH answered "Sextet" shows septet and 6 + 1 = 7
+    func test21_Splitting() {
+        let app = launch(["-freeRounds.nmr-split", "0", "-firstItem", "p33"])
+        let topic = button(app, containing: "Spectroscopy"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "¹H Splitting"); XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app); row.tap()
+        let sextet = app.buttons["Sextet"]
+        XCTAssertTrue(sextet.waitForExistence(timeout: 10))
+        shot(app, "62 Splitting question")
+        sextet.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '6 + 1 = 7'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "63 Splitting miss explained")
+        app.buttons["Next"].tap()
+        XCTAssertTrue(app.staticTexts["2 of 10"].waitForExistence(timeout: 3))
+        shot(app, "64 Splitting question 2")
+    }
 }

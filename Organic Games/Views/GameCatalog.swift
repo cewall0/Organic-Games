@@ -126,6 +126,8 @@ struct GameTopic: Identifiable, Hashable {
                                   mastery: [(CountSignalsView.setID, CountSignalsView.keys)]),
                         GameEntry(title: "¹H Chemical Shifts", type: .nmrShift, style: .quiz, isPlus: true,
                                   mastery: [(Nucleus.proton.setID, Nucleus.proton.keys)]),
+                        GameEntry(title: "¹H Splitting", type: .nmrSplit, style: .quiz, isPlus: true,
+                                  mastery: [(SplitView.setID, SplitView.keys)]),
                         GameEntry(title: "¹³C Chemical Shifts", type: .nmrC13, style: .quiz, isPlus: true,
                                   mastery: [(Nucleus.carbon.setID, Nucleus.carbon.keys)]),
                         GameEntry(title: "DEPT", type: .nmrDEPT, style: .blitz, isPlus: true,

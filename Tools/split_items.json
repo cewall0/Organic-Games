@@ -1,0 +1,258 @@
+[
+ {
+  "id": "p01",
+  "shift": "h01",
+  "m": "singlet",
+  "why": "The O has no H, so the CH₃ has 0 neighbors: 0 + 1 = 1."
+ },
+ {
+  "id": "p02",
+  "shift": "h02",
+  "m": "multiplet",
+  "why": "An H on a benzene ring is split by ring H's that aren't all the same: a multiplet."
+ },
+ {
+  "id": "p03",
+  "shift": "h04",
+  "m": "triplet",
+  "why": "The CHO H's neighbor is the CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p04",
+  "shift": "h06",
+  "m": "triplet",
+  "why": "The CH₃'s neighbor is a CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p06",
+  "shift": "h08",
+  "m": "quartet",
+  "why": "The CH₂'s neighbor is the CH₃ (the C=O has no H): 3 + 1 = 4."
+ },
+ {
+  "id": "p07",
+  "shift": "h09",
+  "m": "triplet",
+  "why": "The CH₃'s neighbor is the CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p08",
+  "shift": "h10",
+  "m": "triplet",
+  "why": "The CH₂Cl's neighbor is a CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p09",
+  "shift": "h11",
+  "m": "triplet",
+  "why": "The CH₃'s neighbor is a CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p10",
+  "shift": "h12",
+  "m": "multiplet",
+  "why": "An H on a benzene ring is split by ring H's that aren't all the same: a multiplet."
+ },
+ {
+  "id": "p11",
+  "shift": "h13",
+  "m": "quartet",
+  "why": "The CH₂'s neighbor is the CH₃ (the ring carbon has no H): 3 + 1 = 4."
+ },
+ {
+  "id": "p12",
+  "shift": "h14",
+  "m": "singlet",
+  "why": "The C=O carbon has no H, so the CH₃ has 0 neighbors: a singlet."
+ },
+ {
+  "id": "p13",
+  "shift": "h15",
+  "m": "singlet",
+  "why": "The central carbon has no H, so each CH₃ has 0 neighbors: a singlet."
+ },
+ {
+  "id": "p14",
+  "shift": "h16",
+  "m": "quartet",
+  "why": "The CH₂'s neighbor is the CH₃ (the O has no H): 3 + 1 = 4."
+ },
+ {
+  "id": "p15",
+  "shift": "h17",
+  "m": "triplet",
+  "why": "The CH₃'s neighbor is the CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p16",
+  "shift": "h18",
+  "m": "singlet",
+  "why": "The C=O carbon has no H, so the CH₃ has 0 neighbors: a singlet."
+ },
+ {
+  "id": "p17",
+  "shift": "h19",
+  "m": "quartet",
+  "why": "The OCH₂'s neighbor is the CH₃ (the O has no H): 3 + 1 = 4."
+ },
+ {
+  "id": "p18",
+  "shift": "h20",
+  "m": "triplet",
+  "why": "The CH₃'s neighbor is the CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p19",
+  "shift": "h21",
+  "m": "singlet",
+  "why": "The O has no H, so the CH₃ has 0 neighbors: a singlet."
+ },
+ {
+  "id": "p20",
+  "shift": "h25",
+  "m": "singlet",
+  "why": "All 8 H's are the same, and the same H's don't split each other: a singlet."
+ },
+ {
+  "id": "p22",
+  "shift": "h27",
+  "m": "triplet",
+  "why": "The CH₃'s neighbor is a CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p23",
+  "shift": "h28",
+  "m": "singlet",
+  "why": "The O has no H, so the CH₃ has 0 neighbors: a singlet."
+ },
+ {
+  "id": "p24",
+  "shift": "h30",
+  "m": "triplet",
+  "why": "The CH₂Cl's neighbor is a CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p25",
+  "shift": "h31",
+  "m": "triplet",
+  "why": "The CH₃'s neighbor is the CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p26",
+  "shift": "h32",
+  "m": "singlet",
+  "why": "The central carbon has no H, so each CH₃ has 0 neighbors: a singlet."
+ },
+ {
+  "id": "p27",
+  "shift": "h33",
+  "m": "singlet",
+  "why": "The C=O carbon has no H, so the CH₃ has 0 neighbors: a singlet."
+ },
+ {
+  "id": "p28",
+  "shift": "h34",
+  "m": "triplet",
+  "why": "The CHO H's neighbor is the CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p29",
+  "shift": "h35",
+  "m": "doublet",
+  "why": "The CHO H's neighbor is the ring CH: 1 + 1 = 2."
+ },
+ {
+  "id": "p30",
+  "shift": "h37",
+  "m": "triplet",
+  "why": "The CHO H's neighbor is the CH₂: 2 + 1 = 3."
+ },
+ {
+  "id": "p32",
+  "mol": "n1a",
+  "fx": 0.632,
+  "fy": 0.232,
+  "m": "sextet",
+  "why": "The middle CH₂'s neighbors are the CH₃ and the other CH₂: 3 + 2 = 5, and 5 + 1 = 6."
+ },
+ {
+  "id": "p33",
+  "mol": "n2cp",
+  "fx": 0.501,
+  "fy": 0.599,
+  "m": "septet",
+  "why": "The CH's neighbors are the two CH₃'s: 6 + 1 = 7. The Cl has no H."
+ },
+ {
+  "id": "p34",
+  "mol": "n2cp",
+  "fx": 0.108,
+  "fy": 0.851,
+  "m": "doublet",
+  "why": "The CH₃'s neighbor is the CH: 1 + 1 = 2."
+ },
+ {
+  "id": "p35",
+  "mol": "n1f",
+  "fx": 0.294,
+  "fy": 0.23,
+  "m": "sextet",
+  "why": "This CH₂'s neighbors are the CH₃ and a CH₂: 3 + 2 = 5, and 5 + 1 = 6."
+ },
+ {
+  "id": "p36",
+  "mol": "n1f",
+  "fx": 0.496,
+  "fy": 0.71,
+  "m": "quintet",
+  "why": "This CH₂'s neighbors are two CH₂'s: 2 + 2 = 4, and 4 + 1 = 5."
+ },
+ {
+  "id": "p37",
+  "mol": "n3e",
+  "fx": 0.681,
+  "fy": 0.695,
+  "m": "sextet",
+  "why": "The middle CH₂'s neighbors are the CH₃ and the CH₂Cl: 3 + 2 = 5, and 5 + 1 = 6."
+ },
+ {
+  "id": "p38",
+  "mol": "n16.10b",
+  "fx": 0.227,
+  "fy": 0.927,
+  "m": "doublet",
+  "why": "The CH₃'s neighbor is the CH: 1 + 1 = 2."
+ },
+ {
+  "id": "p39",
+  "mol": "n16.10c",
+  "fx": 0.577,
+  "fy": 0.93,
+  "m": "doublet",
+  "why": "The CH₃'s neighbor is the CH: 1 + 1 = 2."
+ },
+ {
+  "id": "p40",
+  "mol": "n16.10c",
+  "fx": 0.577,
+  "fy": 0.409,
+  "m": "sextet",
+  "why": "The CH's neighbors are the CH₃ and the CH₂ (the COOH carbon has no H): 3 + 2 = 5, and 5 + 1 = 6."
+ },
+ {
+  "id": "p41",
+  "mol": "n12c",
+  "fx": 0.649,
+  "fy": 0.914,
+  "m": "doublet",
+  "why": "The CH₃'s neighbor is the CH: 1 + 1 = 2."
+ },
+ {
+  "id": "p42",
+  "mol": "n1d",
+  "fx": 0.11,
+  "fy": 0.86,
+  "m": "doublet",
+  "why": "The CH₃'s neighbor is the CH: 1 + 1 = 2."
+ }
+]
