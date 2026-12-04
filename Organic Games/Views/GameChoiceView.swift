@@ -167,6 +167,8 @@ struct GameChoiceView: View {
                     ShiftDropView(nucleus: .carbon)
                 case .nmrDEPT:
                     DEPTView()
+                case .rxnBuild:
+                    BuildProductView()
                 case .rxn9Predict:
                     ReactionQuizView(mode: .product, chapter: .ch9)
                 case .rxn9Reagents:

@@ -10,13 +10,14 @@ import SwiftUI
 
 struct GameEntry: Identifiable {
     enum Style {
-        case tiles, quiz, blitz
+        case tiles, quiz, blitz, build
 
         var label: String {
             switch self {
             case .tiles: return "Tile match"
             case .quiz: return "Quiz"
             case .blitz: return "Blitz"
+            case .build: return "Build"
             }
         }
         var icon: String {
@@ -24,6 +25,7 @@ struct GameEntry: Identifiable {
             case .tiles: return "square.on.square"
             case .quiz: return "checklist"
             case .blitz: return "bolt.fill"
+            case .build: return "hammer.fill"
             }
         }
     }
@@ -145,6 +147,8 @@ struct GameTopic: Identifiable, Hashable {
                     Section(title: "Ch. 11 Alkenes & Alkynes", games: [
                         GameEntry(title: "Predict the Product", type: .rxnPredict, style: .quiz, isPlus: true,
                                   mastery: [(ReactionQuizView.Mode.product.setID(.ch11), ReactionQuizView.Mode.product.reactions(.ch11).map(\.id))]),
+                        GameEntry(title: "Build the Product", type: .rxnBuild, style: .build, isPlus: true,
+                                  mastery: [(BuildProductView.setID, BuildProductView.keys)]),
                         GameEntry(title: "Name the Reagents", type: .rxnReagents, style: .quiz, isPlus: true,
                                   mastery: [(ReactionQuizView.Mode.reagents.setID(.ch11), ReactionQuizView.Mode.reagents.reactions(.ch11).map(\.id))]),
                         GameEntry(title: "Reaction Tiles", type: .rxnTiles, style: .tiles, isPlus: true,

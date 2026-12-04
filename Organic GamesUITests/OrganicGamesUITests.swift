@@ -274,6 +274,61 @@ final class OrganicGamesUITests: XCTestCase {
     }
 
     /// The free R and S game ends (30 s timer) and offers the free round of Fischer R and S, which opens.
+    /// Build the Product (Br₂): drag Br down on the methyl carbon and down on the other carbon (cis, wrong face),
+    /// get the syn/anti hint, then fix it by tapping and get it right
+    func test12_BuildTheProduct() {
+        let app = launch(["-freeRounds.build-alkene", "0", "-firstItem", "r08"])
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Build the Product"); XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app)
+        shot(app, "30 Reactions with Build the Product")
+        row.tap()
+        let br = app.buttons["bromine"]
+        XCTAssertTrue(br.waitForExistence(timeout: 10))
+        shot(app, "31 Build, Br2 question")
+        let c1Down = app.buttons["methyl carbon, down: empty"]
+        let c2Down = app.buttons["other carbon, down: empty"]
+        br.press(forDuration: 0.2, thenDragTo: c1Down)
+        XCTAssertTrue(app.buttons["methyl carbon, down: bromine"].waitForExistence(timeout: 3), "dragging Br onto a spot should place it")
+        br.press(forDuration: 0.2, thenDragTo: c2Down)
+        XCTAssertTrue(app.buttons["other carbon, down: bromine"].waitForExistence(timeout: 3))
+        shot(app, "32 Build, two Br placed (cis)")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'syn (same side)'")).firstMatch
+            .waitForExistence(timeout: 3), "cis Br's should get the syn/anti hint")
+        shot(app, "33 Build, syn-anti hint")
+        app.buttons["Try again"].tap()
+        app.buttons["other carbon, down: bromine"].tap()      // take it off
+        br.tap()                                              // select, then tap a spot
+        app.buttons["other carbon, up: empty"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch
+            .waitForExistence(timeout: 3))
+        shot(app, "34 Build, correct on try 2")
+        app.swipeUp()
+        shot(app, "35 Build, book drawing")
+    }
+
+    /// Build the Product (CHCl₃, NaOH): an epoxide on the bridge spot is the wrong piece; Show answer draws CCl₂
+    func test13_BuildBridgeShowAnswer() {
+        let app = launch(["-freeRounds.build-alkene", "0", "-firstItem", "r14"])
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Build the Product"); XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app); row.tap()
+        let epoxide = app.buttons["epoxide oxygen, epoxide"]
+        XCTAssertTrue(epoxide.waitForExistence(timeout: 10))
+        epoxide.press(forDuration: 0.2, thenDragTo: app.buttons["bridge below the two carbons: empty"])
+        XCTAssertTrue(app.buttons["bridge below the two carbons: epoxide oxygen"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["methyl carbon, down: empty"].exists, "a bridge takes the down spots")
+        shot(app, "36 Build, epoxide placed")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'what the reagents add'")).firstMatch
+            .waitForExistence(timeout: 3))
+        app.buttons["Show answer"].tap()
+        sleep(1)
+        shot(app, "37 Build, answer CCl2")
+    }
+
     func test4_FreeGameCrossSell() {
         let app = launch()
         let topic = button(app, containing: "Stereochemistry")

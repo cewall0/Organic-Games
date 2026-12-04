@@ -27,4 +27,5 @@ enum GameType: String {   // raw value: remembering the last game played
     case isomerMatch // Organic Games Plus: Ch. 7 Isomer Match
     case fischerRS   // Organic Games Plus: Ch. 7 Fischer R and S
     case nmrCount, nmrShift, nmrC13, nmrDEPT   // Organic Games Plus: Ch. 12 Count the Signals, ¹H and ¹³C Chemical Shifts, DEPT
+    case rxnBuild    // Organic Games Plus: Ch. 11 Build the Product (alkenes)
 }
