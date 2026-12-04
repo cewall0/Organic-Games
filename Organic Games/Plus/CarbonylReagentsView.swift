@@ -64,11 +64,10 @@ struct COReagentAnswer {
         "co-d": COReagentAnswer(accepted: [[.rohH]],
                                 hints: [.rohBase: "Acetals need acid: H⁺ helps the OH leave so the second OR′ can add."]),
         "co-f": COReagentAnswer(accepted: [[.naoh]]),
-        "co-g": COReagentAnswer(accepted: [[.rohH]],
+        "co-g": COReagentAnswer(accepted: [[.rohH], [.socl2, .rohBase], [.socl2, .rohH]],
                                 hints: [.rohBase: "Base just takes the acid's H to make a salt. Fischer esterification needs acid."]),
         "co-h1": COReagentAnswer(accepted: [[.socl2]]),
-        "co-h2": COReagentAnswer(accepted: [[.rohBase]],
-                                 hints: [.rohH: "Close. With an acid chloride, the book adds base with the R′OH to take up the HCl."]),
+        "co-h2": COReagentAnswer(accepted: [[.rohBase], [.rohH]]),
         "co-i": COReagentAnswer(accepted: [[.rnh2]]),
         "co-j": COReagentAnswer(accepted: [[.lir], [.lir, .lir], [.lir, .h3o], [.lir, .lir, .h3o]],
                                 hints: [.grig: "A Grignard won't do it: the acid's H just destroys it. The book uses an organolithium, LiR′."]),
@@ -78,26 +77,26 @@ struct COReagentAnswer {
         "co-m": COReagentAnswer(accepted: [[.lialh4]], workupOK: true,
                                 hints: [.nabh4: "NaBH₄ is too weak to reduce an ester. It takes LiAlH₄.",
                                         .dibal: "DIBAL-H stops at the aldehyde. This product went all the way to the alcohol."]),
-        "co-n": COReagentAnswer(accepted: [[.lialh4]], workupOK: true,
+        "co-n": COReagentAnswer(accepted: [[.lialh4], [.socl2, .nabh4], [.socl2, .lialh4], [.rohH, .lialh4]], workupOK: true,
                                 hints: [.nabh4: "NaBH₄ is too weak to reduce a carboxylic acid. It takes LiAlH₄."]),
         "co-o": COReagentAnswer(accepted: [[.latb], [.dibal]], workupOK: true,
                                 hints: [.lialh4: "Too strong. LiAlH₄ goes all the way to the alcohol. Which hydride stops at the aldehyde?",
                                         .nabh4: "Too strong. NaBH₄ takes an acid chloride all the way to the alcohol. Which hydride stops at the aldehyde?"]),
-        "co-p1": COReagentAnswer(accepted: [[.rohH]],
+        "co-p1": COReagentAnswer(accepted: [[.rohH], [.socl2, .rohBase], [.socl2, .rohH]],
                                  hints: [.rohBase: "Base just takes the acid's H to make a salt. Fischer esterification needs acid."]),
         "co-p2": COReagentAnswer(accepted: [[.dibal]], workupOK: true,
                                  hints: [.lialh4: "Too strong. LiAlH₄ goes all the way to the alcohol. Which hydride stops at the aldehyde?",
                                          .nabh4: "NaBH₄ is too weak to reduce an ester at all."]),
-        "co-r": COReagentAnswer(accepted: [[.grig, .h3o]]),
-        "co-s": COReagentAnswer(accepted: [[.grig, .h3o]]),
-        "co-t": COReagentAnswer(accepted: [[.grig, .h3o]]),
-        "co-u": COReagentAnswer(accepted: [[.grig, .h3o]]),
+        "co-r": COReagentAnswer(accepted: [[.grig, .h3o], [.lir, .h3o]]),
+        "co-s": COReagentAnswer(accepted: [[.grig, .h3o], [.lir, .h3o]]),
+        "co-t": COReagentAnswer(accepted: [[.grig, .h3o], [.lir, .h3o]]),
+        "co-u": COReagentAnswer(accepted: [[.grig, .h3o], [.lir, .h3o]]),
     ]
 
     func hint(_ steps: [CORgt], _ r: CORxn) -> String {
         if let first = steps.first, let own = hints[first] { return own }
         let wantsGrignard = accepted.contains { $0.first == .grig }
-        if wantsGrignard && steps == [.grig] { return "Right reagent. What turns the O⁻ into OH at the end?" }
+        if wantsGrignard && (steps == [.grig] || steps == [.lir]) { return "Right reagent. What turns the O⁻ into OH at the end?" }
         if wantsGrignard && steps.first?.isHydride == true {
             return "A hydride adds H. This product gained a CH₃: which reagent adds a carbon?"
         }
@@ -258,7 +257,9 @@ struct CarbonylReagentsView: View {
             case .right, .shown:
                 let title = phase == .shown ? "In the book: \(r.reagents.replacingOccurrences(of: "\n", with: " "))"
                     : tries == 1 ? "Correct!" : "Correct on try \(tries)"
-                result(title: title, ok: phase == .right, line: r.note)
+                let other = phase == .right && steps != answer.accepted[0] && Array(steps.dropLast()) != answer.accepted[0]
+                result(title: title, ok: phase == .right,
+                       line: other ? r.note + "\nThat works too. The book shows: " + r.reagents.replacingOccurrences(of: "\n", with: " ") : r.note)
                 PlusWideButton(title: index + 1 < round.count ? "Next" : "Finish round") { next() }
                     .id("why")
             }
