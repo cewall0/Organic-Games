@@ -21,7 +21,7 @@ enum IsomerKind: CaseIterable {
         case .identical: return "Identical"
         case .enantiomers: return "Enantiomers"
         case .cisTrans: return "Cis/trans isomers"
-        case .diastereomers: return "Other diastereomers"
+        case .diastereomers: return "Diastereomers"
         }
     }
 
@@ -34,7 +34,7 @@ enum IsomerKind: CaseIterable {
         case .identical: return "Same connections, and turning the whole drawing makes them match → identical."
         case .enantiomers: return "Same connections, can't be superimposed, mirror images → enantiomers."
         case .cisTrans: return "Same connections, not mirror images, differ at a ring or C=C → cis/trans isomers."
-        case .diastereomers: return "Same connections, not mirror images, two or more stereocenters → other diastereomers."
+        case .diastereomers: return "Same connections, not mirror images, two or more stereocenters → diastereomers."
         }
     }
 }
@@ -46,6 +46,9 @@ struct IsomerPair: Identifiable {
     let right: String
     let kind: IsomerKind
     let why: String
+
+    /// Cis/trans isomers are diastereomers too (Fig. 7.9), so either answer counts for them
+    func accepts(_ k: IsomerKind) -> Bool { k == kind || (kind == .cisTrans && k == .diastereomers) }
 
     static func byID(_ id: String) -> IsomerPair? { all.first { $0.id == id } }
 
@@ -174,16 +177,17 @@ struct IsomerMatchView: View {
                     Button { answer(k, for: q) } label: {
                         Text(k.label).font(.subheadline.weight(.semibold)).multilineTextAlignment(.center).foregroundStyle(.black)
                             .frame(maxWidth: .infinity, minHeight: 50)
-                            .paperCard(highlight: highlight(k, answer: q.kind))
+                            .paperCard(highlight: highlight(k, q: q))
                     }
                     .buttonStyle(.plain)
                 }
             }
 
             if let picked {
-                let right = picked == q.kind
+                let right = q.accepts(picked)
                 VStack(alignment: .leading, spacing: 6) {
-                    Label(right ? "Correct!" : q.kind.label, systemImage: right ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    Label(right ? (picked == q.kind ? "Correct!" : "Correct! More exactly: \(q.kind.label.lowercased())") : q.kind.label,
+                          systemImage: right ? "checkmark.circle.fill" : "xmark.circle.fill")
                         .font(.headline).foregroundStyle(right ? .green : .red)
                     Text(q.why).font(.subheadline)
                     Text(q.kind.path).font(.subheadline.italic()).foregroundStyle(.secondary)
@@ -202,9 +206,9 @@ struct IsomerMatchView: View {
         min(1.8, 130 / (UIImage(named: image)?.size.height ?? 130))
     }
 
-    private func highlight(_ k: IsomerKind, answer: IsomerKind) -> Color? {
+    private func highlight(_ k: IsomerKind, q: IsomerPair) -> Color? {
         guard let picked else { return nil }
-        if k == answer { return .green }
+        if k == q.kind || (k == picked && q.accepts(k)) { return .green }
         if k == picked { return .red }
         return nil
     }
@@ -220,7 +224,7 @@ struct IsomerMatchView: View {
     private func answer(_ k: IsomerKind, for q: IsomerPair) {
         guard picked == nil else { return }
         picked = k
-        let right = k == q.kind
+        let right = q.accepts(k)
         if right { correctCount += 1 }
         mastery.record(q.id, setID: Self.setID, firstTry: right)
     }
