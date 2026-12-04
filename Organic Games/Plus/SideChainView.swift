@@ -167,9 +167,11 @@ struct SideChainView: View {
     private func startRound() {
         let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys).compactMap(AminoAcid.byID)
         round = Array(order.prefix(roundLength)).shuffled()
+        #if DEBUG   // tests: -firstItem Tyr puts Tyr first
         if let first = debugFirstItems().lazy.compactMap(AminoAcid.byID).first {
             round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength))
         }
+        #endif
         index = 0
         correctCount = 0
         picked = nil
