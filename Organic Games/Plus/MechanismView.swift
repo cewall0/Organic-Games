@@ -273,6 +273,9 @@ struct MechanismView: View {
     private func startRound() {
         let order = mastery.practiceOrder(setID: Self.setID, keys: keys).compactMap(MechanismQuestion.byID)
         round = Array(order.prefix(roundLength)).shuffled()
+        #if DEBUG   // App Store screenshots: -firstItem …,9.75b puts 9.75b first
+        if let first = debugFirstItems().lazy.compactMap(MechanismQuestion.byID).first { round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength)) }
+        #endif
         index = 0
         correctCount = 0
         picked = nil
