@@ -495,4 +495,22 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["2 of 10"].waitForExistence(timeout: 3))
         shot(app, "58 Look-Alikes question 2")
     }
+
+    /// Charge at pH 7: Glu answered −2 gets the backbone reminder and −1
+    func test20_ChargeAtPH7() {
+        let app = launch(["-freeRounds.aa-charge", "0", "-firstItem", "Glu"])
+        let topic = button(app, containing: "Biochemistry"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Charge at pH 7"); XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app)
+        shot(app, "59 Biochemistry topic")
+        row.tap()
+        let m2 = app.buttons["minus 2"]
+        XCTAssertTrue(m2.waitForExistence(timeout: 10))
+        shot(app, "60 Charge question")
+        m2.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Remember the backbone'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "61 Charge miss explained")
+        app.buttons["Next"].tap()
+        XCTAssertTrue(app.staticTexts["2 of 10"].waitForExistence(timeout: 3))
+    }
 }

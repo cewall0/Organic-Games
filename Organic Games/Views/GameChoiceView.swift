@@ -175,6 +175,8 @@ struct GameChoiceView: View {
                     SideChainView()
                 case .aaLookAlikes:
                     LookAlikesView()
+                case .aaCharge:
+                    ChargeView()
                 case .rxn9Predict:
                     ReactionQuizView(mode: .product, chapter: .ch9)
                 case .rxn9Reagents:

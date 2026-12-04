@@ -175,6 +175,8 @@ struct GameTopic: Identifiable, Hashable {
                                   mastery: [(SideChainView.setID, SideChainView.keys)]),
                         GameEntry(title: "Look-Alikes", type: .aaLookAlikes, style: .quiz, isPlus: true,
                                   mastery: [(LookAlikesView.setID, LookAlikesView.keys)]),
+                        GameEntry(title: "Charge at pH 7", type: .aaCharge, style: .quiz, isPlus: true,
+                                  mastery: [(ChargeView.setID, ChargeView.keys)]),
                     ]),
                   ]),
     ]
