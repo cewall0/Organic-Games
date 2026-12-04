@@ -8,7 +8,10 @@
 //  right carbon). Spots: DOWN on the methyl carbon, UP and DOWN on the other carbon, and a bridge spot below the
 //  front bond. An empty spot is H. Right/wrong is checked exactly, so Markovnikov vs anti and syn vs anti both
 //  count; a wrong answer gets a hint for the kind of mistake, then Try again or Show answer.
-//  Ozonolysis and hot KMnO₄ (ring opening) are left out for now. Design approved by Dr. Wallace 2026-12-04.
+//  Cleavage (ozonolysis, hot KMnO₄): the Cut piece drops on the front bond and opens the ring the way the book
+//  draws those products (Fig. 11.25): each carbon gets an =O spot, the carbon that had the H gets one more spot
+//  (empty = H, the aldehyde; OH = the acid), and the methyl swings down. Cut and =O are in the tray for every
+//  question, so the addition questions also test not cutting. Design approved by Dr. Wallace 2026-12-04.
 //
 
 import SwiftUI
@@ -17,32 +20,47 @@ import SwiftUI
 
 enum BuildSlot: String, CaseIterable {
     case c1Down, c2Up, c2Down, bridge
+    case cut, c1Oxo, c2Oxo, c2Extra   // ring opened
 
-    var onMethylCarbon: Bool { self == .c1Down }
+    var onMethylCarbon: Bool { self == .c1Down || self == .c1Oxo }
+    /// Counted with a carbon when comparing where the pieces went (bridge and cut aren't on one carbon)
+    var onCarbon: Bool { self != .bridge && self != .cut }
     var spoken: String {
         switch self {
         case .c1Down: return "methyl carbon, down"
         case .c2Up: return "other carbon, up"
         case .c2Down: return "other carbon, down"
         case .bridge: return "bridge below the two carbons"
+        case .cut: return "bond between the two carbons"
+        case .c1Oxo: return "methyl carbon, double bond"
+        case .c2Oxo: return "other carbon, double bond"
+        case .c2Extra: return "other carbon, extra spot"
         }
     }
 }
 
 enum BuildPiece: String, CaseIterable, Identifiable {
-    case oh = "OH", br = "Br", cl = "Cl", or = "OR", epoxide = "O", ch2 = "CH₂", ccl2 = "CCl₂"
+    case oh = "OH", br = "Br", cl = "Cl", or = "OR", oxo = "=O", epoxide = "O", ch2 = "CH₂", ccl2 = "CCl₂", cut = "Cut"
 
     var id: String { rawValue }
     var isBridge: Bool { self == .epoxide || self == .ch2 || self == .ccl2 }
-    func fits(_ slot: BuildSlot) -> Bool { isBridge == (slot == .bridge) }
+    func fits(_ slot: BuildSlot) -> Bool {
+        switch self {
+        case .cut: return slot == .cut
+        case .oxo: return slot == .c1Oxo || slot == .c2Oxo
+        case .epoxide, .ch2, .ccl2: return slot == .bridge
+        default: return [.c1Down, .c2Up, .c2Down, .c2Extra].contains(slot)
+        }
+    }
 
-    static let groups: [BuildPiece] = [.oh, .br, .cl, .or]
-    static let bridges: [BuildPiece] = [.epoxide, .ch2, .ccl2]
+    static let groups: [BuildPiece] = [.oh, .br, .cl, .or, .oxo]
+    static let bridges: [BuildPiece] = [.epoxide, .ch2, .ccl2, .cut]
 
     var caption: String? {
         switch self {
         case .epoxide: return "epoxide"
         case .ch2, .ccl2: return "cyclopropane"
+        case .cut: return "C=C bond"
         default: return nil
         }
     }
@@ -63,6 +81,8 @@ enum BuildPiece: String, CaseIterable, Identifiable {
         case .epoxide: return "epoxide oxygen"
         case .ch2: return "C H 2 bridge"
         case .ccl2: return "C Cl 2 bridge"
+        case .oxo: return "double-bonded O"
+        case .cut: return "cut the double bond"
         }
     }
 }
@@ -74,29 +94,42 @@ struct BuildAnswer {
     var eitherFace = false   // anti-Markovnikov HBr: no stereo to get right
     var stereoNote: String? = nil
 
-    enum Verdict { case right, wrongPieces, wrongCarbon, wrongFace }
+    enum Verdict { case right, wrongPieces, wrongCarbon, wrongFace, wrongCut, wrongOxidation }
 
     func grade(_ s: BuildState) -> Verdict {
         func all(_ d: BuildState) -> [String] { d.values.map(\.rawValue).sorted() }
         func on(_ d: BuildState, methyl: Bool) -> [String] {
-            d.filter { $0.key != .bridge && $0.key.onMethylCarbon == methyl }.map(\.value.rawValue).sorted()
+            d.filter { $0.key.onCarbon && $0.key.onMethylCarbon == methyl }.map(\.value.rawValue).sorted()
         }
         let sameCarbons = s[.bridge] == pieces[.bridge]
             && on(s, methyl: true) == on(pieces, methyl: true) && on(s, methyl: false) == on(pieces, methyl: false)
         if s == pieces || (eitherFace && sameCarbons) { return .right }
+        if (s[.cut] != nil) != (pieces[.cut] != nil) { return .wrongCut }
+        if pieces[.cut] != nil {
+            // opened correctly: the usual slip is aldehyde vs acid on the carbon that had the H
+            var a = s, b = pieces; a[.c2Extra] = nil; b[.c2Extra] = nil
+            if a == b { return .wrongOxidation }
+            return .wrongPieces
+        }
         if all(s) != all(pieces) { return .wrongPieces }
         if !sameCarbons { return .wrongCarbon }
         return .wrongFace
     }
 
     var hint: [Verdict: String] {
-        [.wrongPieces: "Not quite. Look again at what the reagents add. Which pieces end up in the product?",
+        [.wrongCut: "Does this reagent break the C=C bond, or add to it?",
+         .wrongOxidation: "Right cut. Now the carbon that had an H: does it stop at the aldehyde or go on to the carboxylic acid?",
+         .wrongPieces: "Not quite. Look again at what the reagents add. Which pieces end up in the product?",
          .wrongCarbon: "Right pieces, wrong carbon. Which carbon is more substituted? Is this Markovnikov or anti‑Markovnikov?",
          .wrongFace: "Right pieces on the right carbons. Now the faces: is this addition syn (same side) or anti (opposite sides)?"]
     }
 
-    /// The 17 alkene reactions from the Ch. 11 summary that keep the ring (r18 and r19 cut it open)
+    /// All 19 alkene reactions from the Ch. 11 summary
     static let all: [String: BuildAnswer] = [
+        "r18": BuildAnswer(pieces: [.cut: .cut, .c1Oxo: .oxo, .c2Oxo: .oxo, .c2Extra: .oh],
+                           stereoNote: "That carbon's H is replaced by OH, so it's an acid, not an aldehyde."),
+        "r19": BuildAnswer(pieces: [.cut: .cut, .c1Oxo: .oxo, .c2Oxo: .oxo],
+                           stereoNote: "Me₂S stops at the aldehyde: leave the extra spot empty (it's the aldehyde's H)."),
         "r01": BuildAnswer(pieces: [.c1Down: .br]),
         "r02": BuildAnswer(pieces: [.c2Down: .br], eitherFace: true,
                            stereoNote: "Up or down both count: the radical path gives both."),
@@ -137,32 +170,44 @@ enum BuildRing {
     static let apex = CGPoint(x: 342, y: 252)
     static let thin: CGFloat = 6, front: CGFloat = 16
 
+    static let methylDown = CGPoint(x: 532, y: 252)   // after the cut the methyl hangs down, as in the book
+    static let c2OxoO = CGPoint(x: 302, y: 162), c1OxoO = CGPoint(x: 383, y: 162)   // the O of each C=O
+
     static func carbon(_ s: BuildSlot) -> CGPoint { s.onMethylCarbon ? c1 : c2 }
     static func bondEnd(_ s: BuildSlot) -> CGPoint {
         switch s {
-        case .c1Down: return CGPoint(x: 532, y: 252)
+        case .c1Down: return methylDown
         case .c2Up: return CGPoint(x: 96, y: 92)
-        case .c2Down: return CGPoint(x: 152, y: 252)
+        case .c2Down, .c2Extra: return CGPoint(x: 152, y: 252)
         case .bridge: return apex
+        case .c1Oxo: return c1OxoO
+        case .c2Oxo: return c2OxoO
+        case .cut: return CGPoint(x: 342, y: 162)
         }
     }
     /// Where the drop spot sits (over the label)
-    static func spot(_ s: BuildSlot) -> CGPoint {
+    static func spot(_ s: BuildSlot, cut: Bool = false) -> CGPoint {
         switch s {
         case .c1Down: return CGPoint(x: 574, y: 284)
         case .c2Up: return CGPoint(x: 52, y: 84)
-        case .c2Down: return CGPoint(x: 110, y: 284)
-        case .bridge: return CGPoint(x: 342, y: 246)
+        case .c2Down, .c2Extra: return CGPoint(x: 110, y: 284)
+        case .bridge: return CGPoint(x: 342, y: 256)
+        case .cut: return cut ? CGPoint(x: 342, y: 250) : CGPoint(x: 342, y: 162)   // once cut, a scissors spot below the gap undoes it
+        case .c1Oxo: return c1OxoO
+        case .c2Oxo: return c2OxoO
         }
     }
 
-    /// Spots open for a state: a bridge takes both DOWN spots, and either DOWN spot blocks the bridge
+    /// Spots open for a state. Cut: only the opened-ring spots. Otherwise a bridge takes both DOWN spots, and
+    /// either DOWN spot blocks the bridge.
     static func open(_ s: BuildState) -> [BuildSlot] {
-        BuildSlot.allCases.filter { slot in
+        if s[.cut] != nil { return [.cut, .c1Oxo, .c2Oxo, .c2Extra] }
+        return BuildSlot.allCases.filter { slot in
             switch slot {
             case .c1Down, .c2Down: return s[.bridge] == nil
             case .bridge: return s[.c1Down] == nil && s[.c2Down] == nil
-            case .c2Up: return true
+            case .c2Up, .cut: return true
+            case .c1Oxo, .c2Oxo, .c2Extra: return false
             }
         }
     }
@@ -187,8 +232,9 @@ struct BuildBoard: View {
                     drawPieces(&ctx)
                 }
                 if showSpots {
+                    let cut = state[.cut] != nil
                     ForEach(BuildRing.open(state), id: \.self) { slot in
-                        spotView(slot).position(x: BuildRing.spot(slot).x * k, y: BuildRing.spot(slot).y * k)
+                        spotView(slot).position(x: BuildRing.spot(slot, cut: cut).x * k, y: BuildRing.spot(slot, cut: cut).y * k)
                     }
                 }
             }
@@ -205,6 +251,11 @@ struct BuildBoard: View {
                 .fill(Color.orange.opacity(hover == slot ? 0.35 : live ? 0.18 : filled == nil ? 0.08 : 0.001))
                 .overlay(Circle().stroke(Color.orange.opacity(filled == nil || hover == slot ? 0.9 : 0),
                                          style: StrokeStyle(lineWidth: hover == slot ? 3 : 1.6, dash: hover == slot ? [] : [5, 4])))
+                .overlay {
+                    if slot == .cut && filled != nil {
+                        Image(systemName: "scissors").font(.title3.weight(.semibold)).foregroundStyle(.orange)
+                    }
+                }
                 .frame(width: 46, height: 46)
                 .contentShape(Circle().inset(by: -6))
         }
@@ -234,12 +285,16 @@ struct BuildBoard: View {
         line(&ctx, BuildRing.top, BuildRing.backRight)
         wedge(&ctx, from: BuildRing.backLeft, to: BuildRing.c2, width: BuildRing.front)
         wedge(&ctx, from: BuildRing.backRight, to: BuildRing.c1, width: BuildRing.front)
-        var f = Path(); f.move(to: BuildRing.c2); f.addLine(to: BuildRing.c1)
-        ctx.stroke(f, with: .color(.black), style: StrokeStyle(lineWidth: BuildRing.front, lineCap: .butt))
-        line(&ctx, BuildRing.c1, BuildRing.methylEnd)   // the methyl, always up
+        if state[.cut] == nil {
+            var f = Path(); f.move(to: BuildRing.c2); f.addLine(to: BuildRing.c1)
+            ctx.stroke(f, with: .color(.black), style: StrokeStyle(lineWidth: BuildRing.front, lineCap: .butt))
+            line(&ctx, BuildRing.c1, BuildRing.methylEnd)   // the methyl, up
+        } else {
+            line(&ctx, BuildRing.c1, BuildRing.methylDown)  // opened ring: the methyl hangs down, as in the book
+        }
         // faint bonds where an empty spot is, so it's clear which way "up" and "down" go
         if showSpots {
-            for slot in BuildRing.open(state) where state[slot] == nil && slot != .bridge {
+            for slot in BuildRing.open(state) where state[slot] == nil && slot != .bridge && slot != .cut {
                 line(&ctx, BuildRing.carbon(slot), BuildRing.bondEnd(slot), Color.black.opacity(0.13))
             }
         }
@@ -249,7 +304,29 @@ struct BuildBoard: View {
         ctx.draw(Text(text).font(.system(size: 46)).foregroundStyle(pieceColor), at: p, anchor: anchor)
     }
 
+    /// C=O drawn as two parallel lines from the carbon to just short of the O
+    private func doubleBond(_ ctx: inout GraphicsContext, _ c: CGPoint, _ o: CGPoint) {
+        let dx = o.x - c.x, dy = o.y - c.y, l = hypot(dx, dy)
+        let end = CGPoint(x: o.x - dx / l * 20, y: o.y - dy / l * 20), nx = -dy / l * 7, ny = dx / l * 7
+        for s in [-1.0, 1.0] {
+            line(&ctx, CGPoint(x: c.x + nx * s, y: c.y + ny * s), CGPoint(x: end.x + nx * s, y: end.y + ny * s), pieceColor, width: 5)
+        }
+        label(&ctx, "O", at: o, anchor: .center)
+    }
+
     private func drawPieces(_ ctx: inout GraphicsContext) {
+        if state[.cut] != nil {
+            if state[.c1Oxo] != nil { doubleBond(&ctx, BuildRing.c1, BuildRing.c1OxoO) }
+            if state[.c2Oxo] != nil { doubleBond(&ctx, BuildRing.c2, BuildRing.c2OxoO) }
+            // the carbon that had the H: an empty spot is that H, drawn once it's a C=O (the aldehyde)
+            let extra = state[.c2Extra]
+            if extra != nil || state[.c2Oxo] != nil {
+                let e = BuildRing.bondEnd(.c2Extra)
+                line(&ctx, BuildRing.c2, e, pieceColor)
+                label(&ctx, extra?.leftLabel ?? "H", at: CGPoint(x: e.x - 2, y: e.y + 2), anchor: .topTrailing)
+            }
+            return
+        }
         for slot in [BuildSlot.c1Down, .c2Up, .c2Down] {
             guard let piece = state[slot] else { continue }
             let c = BuildRing.carbon(slot), e = BuildRing.bondEnd(slot)
@@ -427,15 +504,19 @@ struct BuildProductView: View {
         VStack(spacing: 10) {
             HStack(spacing: 8) { ForEach(BuildPiece.groups) { tile($0) } }
             HStack(spacing: 8) { ForEach(BuildPiece.bridges) { tile($0) } }
-            Text("Bridges go on the spot below the two carbons.")
+            Text("Bridges go below the two carbons. Cut goes on the bond between them.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
 
     private func tileFace(_ p: BuildPiece) -> some View {
         VStack(spacing: 0) {
-            Text(p.rawValue).font(.title3.weight(.semibold)).foregroundStyle(.black)
-            if let c = p.caption { Text(c).font(.caption2).foregroundStyle(.secondary) }
+            if p == .cut {
+                Label("Cut", systemImage: "scissors").font(.headline).foregroundStyle(.black)
+            } else {
+                Text(p.rawValue).font(.title3.weight(.semibold)).foregroundStyle(.black)
+            }
+            if let c = p.caption { Text(c).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6) }
         }
         .frame(maxWidth: .infinity, minHeight: 50)
         .padding(.horizontal, 2)
@@ -505,7 +586,7 @@ struct BuildProductView: View {
 
     private func screenPoint(_ slot: BuildSlot) -> CGPoint {
         // the board sits inside the paper card's 8 pt padding; boardFrame is the board itself
-        let k = boardFrame.width / BuildRing.size.width, p = BuildRing.spot(slot)
+        let k = boardFrame.width / BuildRing.size.width, p = BuildRing.spot(slot, cut: placed[.cut] != nil)
         return CGPoint(x: boardFrame.minX + p.x * k, y: boardFrame.minY + p.y * k)
     }
 
@@ -520,6 +601,7 @@ struct BuildProductView: View {
 
     private func place(_ piece: BuildPiece, _ slot: BuildSlot) {
         guard phase == .build, piece.fits(slot), BuildRing.open(placed).contains(slot) else { return }
+        if piece == .cut { placed = [:] }   // opening the ring starts the drawing over
         placed[slot] = piece
         selected = nil
     }
@@ -527,6 +609,7 @@ struct BuildProductView: View {
     private func tapSpot(_ slot: BuildSlot) {
         guard phase == .build else { return }
         if let s = selected, s.fits(slot) { place(s, slot) }
+        else if slot == .cut && placed[.cut] != nil { placed = [:] }   // un-cut: the ring closes again
         else if placed[slot] != nil { placed[slot] = nil }
     }
 

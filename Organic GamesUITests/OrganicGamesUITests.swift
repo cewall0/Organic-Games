@@ -329,6 +329,35 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "37 Build, answer CCl2")
     }
 
+    /// Build the Product (hot KMnO₄): cut and two =O makes the aldehyde, so the hint asks aldehyde or acid;
+    /// OH on the extra spot makes the acid
+    func test14_BuildCleavage() {
+        let app = launch(["-freeRounds.build-alkene", "0", "-firstItem", "r18"])
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Build the Product"); XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app); row.tap()
+        let cut = app.buttons["cut the double bond, C=C bond"]
+        XCTAssertTrue(cut.waitForExistence(timeout: 10))
+        shot(app, "38 Build, hot KMnO4 question")
+        cut.press(forDuration: 0.2, thenDragTo: app.buttons["bond between the two carbons: empty"])
+        XCTAssertTrue(app.buttons["bond between the two carbons: cut the double bond"].waitForExistence(timeout: 3), "the cut should open the ring")
+        let oxo = app.buttons["double-bonded O"]
+        oxo.press(forDuration: 0.2, thenDragTo: app.buttons["methyl carbon, double bond: empty"])
+        oxo.press(forDuration: 0.2, thenDragTo: app.buttons["other carbon, double bond: empty"])
+        XCTAssertTrue(app.buttons["other carbon, double bond: double-bonded O"].waitForExistence(timeout: 3))
+        shot(app, "39 Build, ring cut, aldehyde")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'aldehyde or go on'")).firstMatch
+            .waitForExistence(timeout: 3), "aldehyde for hot KMnO4 should get the aldehyde/acid hint")
+        shot(app, "40 Build, aldehyde or acid hint")
+        app.buttons["Try again"].tap()
+        app.buttons["O H"].press(forDuration: 0.2, thenDragTo: app.buttons["other carbon, extra spot: empty"])
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch
+            .waitForExistence(timeout: 3))
+        shot(app, "41 Build, acid correct")
+    }
+
     func test4_FreeGameCrossSell() {
         let app = launch()
         let topic = button(app, containing: "Stereochemistry")
