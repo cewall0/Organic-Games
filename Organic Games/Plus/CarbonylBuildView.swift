@@ -526,7 +526,11 @@ struct CarbonylBuildView: View {
                     selected = nil
                 } label: {
                     VStack(spacing: 0) {
-                        Text(t.symbol).font(.headline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.6)
+                        if t == .single {
+                            singlesIcon(state.top == t ? .white : .black)
+                        } else {
+                            Text(t.symbol).font(.headline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.6)
+                        }
                         Text(t.caption).font(.caption2).lineLimit(1).minimumScaleFactor(0.6)
                             .foregroundStyle(state.top == t ? .white.opacity(0.9) : .secondary)
                     }
@@ -541,6 +545,17 @@ struct CarbonylBuildView: View {
                 .accessibilityAddTraits(state.top == t ? .isSelected : [])
             }
         }
+    }
+
+    /// A C with a single bond up and a single bond down, as the board draws it
+    private func singlesIcon(_ color: Color) -> some View {
+        VStack(spacing: 1) {
+            Rectangle().fill(color).frame(width: 2.5, height: 9)
+            Text("C").font(.subheadline.weight(.bold)).frame(height: 14)
+            Rectangle().fill(color).frame(width: 2.5, height: 9)
+        }
+        .foregroundStyle(color)
+        .frame(height: 32)
     }
 
     private func board(_ r: CORxn) -> some View {
