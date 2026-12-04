@@ -512,9 +512,15 @@ struct BuildProductView: View {
     private func tileFace(_ p: BuildPiece) -> some View {
         VStack(spacing: 0) {
             if p == .cut {
-                Label("Cut", systemImage: "scissors").font(.headline).foregroundStyle(.black)
+                HStack(spacing: 3) {
+                    Image(systemName: "scissors")
+                    Text("Cut")
+                }
+                .font(.headline).foregroundStyle(.black)
+                .lineLimit(1).minimumScaleFactor(0.6)
             } else {
                 Text(p.rawValue).font(.title3.weight(.semibold)).foregroundStyle(.black)
+                    .lineLimit(1).minimumScaleFactor(0.6)
             }
             if let c = p.caption { Text(c).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6) }
         }
