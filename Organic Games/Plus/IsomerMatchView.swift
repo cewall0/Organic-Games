@@ -69,7 +69,7 @@ struct IsomerPair: Identifiable {
                    kind: kind, why: why)
     }
 
-    // 7.7, 7.9 and the figures are answered in the book; 7.14 and the paired molecules are Claude's key
+    // 7.7, 7.9 and the figures are answered in the book; 7.14 and the paired molecules are Claude's key, checked with Chad 2026-12-03
     static let all: [IsomerPair] = [
         book("7.7a", .diastereomers, "The top stereocenters match and the bottom ones are opposite, so they aren't mirror images."),
         book("7.7b", .enantiomers, "Both stereocenters are flipped: the two are mirror images."),
@@ -82,7 +82,7 @@ struct IsomerPair: Identifiable {
         book("7.9e", .diastereomers, "Same connections, but only one CH₃ points the other way, so they aren't mirror images."),
         book("7.9f", .constitutional, "Both are dimethylcyclopentanes, but the CH₃s sit on different carbons."),
         book("7.14d", .cisTrans, "Both are 1,3-dichlorocyclopentane: both Cl's up (cis) vs. one up and one down (trans)."),
-        book("7.14e", .identical, "Both are 2,3-dimethylbutane: the left looks down C2–C3 and the right down C1–C2."),
+        book("7.14e", .identical, "Both are 2,3-dimethylbutane, but the left looks down C2–C3 and the right down C1–C2. Neither drawing shows a rotation the other doesn't allow, so it's one compound drawn from two viewpoints: identical. Conformers need the same bond shown at two angles."),
         book("7.14f", .conformers, "Both are butane seen down C2–C3: CH₃s 60° apart (gauche) vs. 180° (anti)."),
         book("7.14g", .constitutional, "The left has both F's on one carbon (1,1-difluoroethene); the right has one on each carbon (1,2)."),
         book("7.14h", .identical, "Both have the F's on the same side (cis); flip the right one over and it matches."),
