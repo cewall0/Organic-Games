@@ -334,3 +334,22 @@ struct CarbonylReagentsView: View {
         resetQuestion()
     }
 }
+
+// MARK: Reaction Tiles (Ch. 17)
+
+extension TilePile {
+    /// Ch. 17: "ketone + NaBH₄ or LiAlH₄" ↔ the book's product drawing. Reactions that make the same compound
+    /// (the 1° alcohol from an aldehyde, acid chloride, ester or acid) never share a pile.
+    static var carbonyl: TilePile {
+        let reactions = CarbonylReagentsView.reactions
+        return TilePile(id: "rxn-tiles-ch17", title: "Reaction Tiles: Ch. 17", chapter: "Ch. 17",
+                        chapterURL: CarbonylBuildView.chapterURL,
+                        pairs: reactions.map { r in
+                            let reagents = r.reagents.contains(")") ? r.reagents : r.reagents.replacingOccurrences(of: "\n", with: ", ")
+                            return Pair(key: r.id, a: .text("\(r.startName)\n+ \(reagents)"),
+                                        b: .image(r.productImage, label: r.productName),
+                                        answerKey: "\(r.left)|\(r.answer.top)|\(r.answer.groups.joined(separator: ","))",
+                                        promptKey: r.id)
+                        })
+    }
+}

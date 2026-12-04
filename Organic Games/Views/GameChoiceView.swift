@@ -183,6 +183,8 @@ struct GameChoiceView: View {
                     CarbonylBuildView()
                 case .rxnReagentsCarbonyl:
                     CarbonylReagentsView()
+                case .rxnTilesCarbonyl:
+                    TileGameView(pile: .carbonyl)
                 case .rxn9Predict:
                     ReactionQuizView(mode: .product, chapter: .ch9)
                 case .rxn9Reagents:

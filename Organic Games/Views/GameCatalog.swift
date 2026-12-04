@@ -163,6 +163,8 @@ struct GameTopic: Identifiable, Hashable {
                                   mastery: [(CarbonylBuildView.setID, CarbonylBuildView.keys)]),
                         GameEntry(title: "Name the Reagents", type: .rxnReagentsCarbonyl, style: .quiz, isPlus: true,
                                   mastery: [(CarbonylReagentsView.setID, CarbonylReagentsView.keys)]),
+                        GameEntry(title: "Reaction Tiles", type: .rxnTilesCarbonyl, style: .tiles, isPlus: true,
+                                  mastery: [("rxn-tiles-ch17", TilePile.carbonyl.keys)]),
                     ], link: textbook("carbonyl-reaction-summary")),
                     Section(title: "Ch. 21 Aromatic Reactions", games: [
                         GameEntry(title: "Benzene Roadmap", type: .aromaticRoadmap, style: .quiz, isPlus: true,

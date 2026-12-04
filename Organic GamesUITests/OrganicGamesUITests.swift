@@ -667,4 +667,21 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
         shot(app, "81 Carbonyl reagents Grignard correct")
     }
+
+    /// Ch. 17 Reaction Tiles: the pile opens with text and drawing tiles
+    func test24_CarbonylTiles() {
+        let app = launch(["-freeRounds.rxn-tiles-ch17", "0"])
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let build = button(app, containing: "Build the Product: Carbonyls")
+        var n = 0
+        while !(build.exists && build.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+        app.swipeUp()
+        let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Reaction Tiles'")).allElementsBoundByIndex
+        let below = rows.filter { $0.isHittable && $0.frame.minY > build.frame.minY }
+        XCTAssertFalse(below.isEmpty, "the Ch. 17 Reaction Tiles row")
+        below.min { $0.frame.minY < $1.frame.minY }?.tap()
+        XCTAssertTrue(app.buttons["Scramble Remaining Tiles"].waitForExistence(timeout: 10))
+        sleep(1)
+        shot(app, "82 Carbonyl reaction tiles")
+    }
 }

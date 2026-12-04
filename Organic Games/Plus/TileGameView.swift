@@ -165,7 +165,7 @@ struct TileGameView: View {
 
     private func board(in size: CGSize) -> some View {
         let big = size.width > 600
-        let drawings = pile.pairs.contains { !$0.a.isText }
+        let drawings = pile.pairs.contains { !$0.a.isText || !$0.b.isText }
         let reactions = pile.pairs.contains { $0.a.isReaction }
         let tileSize = reactions ? CGSize(width: big ? 280 : 184, height: big ? 128 : 96)
                      : drawings ? CGSize(width: big ? 210 : 150, height: big ? 112 : 84)
