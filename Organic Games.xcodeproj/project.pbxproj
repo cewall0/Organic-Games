@@ -44,6 +44,7 @@
 		D1A7E5000000000000000002 /* OrganicGamesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000001 /* OrganicGamesUITests.swift */; };
 		D1A7E5000000000000000204 /* AlkyneBuildView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000203 /* AlkyneBuildView.swift */; };
 		D1A7E5000000000000000206 /* SideChainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000205 /* SideChainView.swift */; };
+		D1A7E5000000000000000208 /* LookAlikesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000207 /* LookAlikesView.swift */; };
 		D1A7E5000000000000000202 /* BuildProductView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000201 /* BuildProductView.swift */; };
 		D1A7E5000000000000000102 /* NMRView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000101 /* NMRView.swift */; };
 		D1A7E5000000000000000104 /* NMRData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000103 /* NMRData.swift */; };
@@ -99,6 +100,7 @@
 		D1A7E5000000000000000003 /* Organic GamesUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Organic GamesUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D1A7E5000000000000000203 /* AlkyneBuildView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlkyneBuildView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000205 /* SideChainView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SideChainView.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000207 /* LookAlikesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LookAlikesView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000201 /* BuildProductView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BuildProductView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000101 /* NMRView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NMRView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000103 /* NMRData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NMRData.swift; sourceTree = "<group>"; };
@@ -221,6 +223,7 @@
 				D1A7E5000000000000000201 /* BuildProductView.swift */,
 				D1A7E5000000000000000203 /* AlkyneBuildView.swift */,
 				D1A7E5000000000000000205 /* SideChainView.swift */,
+				D1A7E5000000000000000207 /* LookAlikesView.swift */,
 				A84E13A3A55D1160A0571CB0 /* PlusStore.swift */,
 				C76B8B7B48526813B6DCF53B /* IRSpectra.swift */,
 				3D44CA148FAAA567743129CE /* SpectrumView.swift */,
@@ -376,6 +379,7 @@
 				D1A7E5000000000000000202 /* BuildProductView.swift in Sources */,
 				D1A7E5000000000000000204 /* AlkyneBuildView.swift in Sources */,
 				D1A7E5000000000000000206 /* SideChainView.swift in Sources */,
+				D1A7E5000000000000000208 /* LookAlikesView.swift in Sources */,
 				C1224C811FF1646A7C892BF8 /* PlusStore.swift in Sources */,
 				EC48F11CD11F27D821B1DD0D /* IRSpectra.swift in Sources */,
 				B25CDFEB89595667651053A0 /* SpectrumView.swift in Sources */,

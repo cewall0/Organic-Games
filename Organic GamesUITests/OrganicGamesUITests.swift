@@ -478,4 +478,21 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["2 of 10"].waitForExistence(timeout: 3))
         shot(app, "55 Side-chain question 2")
     }
+
+    /// Look-Alikes: Lys's code answered "L" shows K and the clue
+    func test19_LookAlikes() {
+        let app = launch(["-freeRounds.aa-lookalikes", "0", "-firstItem", "code-Lys"])
+        let topic = button(app, containing: "Biochemistry"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Look-Alikes"); XCTAssertTrue(row.waitForExistence(timeout: 5))
+        scrollTo(row, in: app); row.tap()
+        let l = app.buttons["L"]
+        XCTAssertTrue(l.waitForExistence(timeout: 10))
+        shot(app, "56 Look-Alikes code question")
+        l.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'just before L'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "57 Look-Alikes code miss")
+        app.buttons["Next"].tap()
+        XCTAssertTrue(app.staticTexts["2 of 10"].waitForExistence(timeout: 3))
+        shot(app, "58 Look-Alikes question 2")
+    }
 }
