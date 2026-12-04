@@ -105,10 +105,15 @@ struct CORxn: Identifiable {
     let productName: String
     let note: String
     var hints: [Verdict: String] = [:]   // this reaction's own wording, in place of the general hint
+    var noReaction = false               // the answer is the No reaction button; answer = start
 
-    enum Verdict { case right, empty, notFarEnough, tooFar, wrongTop, hemiacetal, leaving, keptGroup, wrongRight, wrongPieces }
+    enum Verdict { case right, empty, unchanged, noReaction, reacts, notFarEnough, tooFar, wrongTop, hemiacetal, leaving, keptGroup, wrongRight, wrongPieces }
 
-    func grade(_ s: COState) -> Verdict {
+    /// `none`: the student tapped No reaction
+    func grade(_ s: COState, none: Bool = false) -> Verdict {
+        if none { return noReaction ? .right : .reacts }
+        if s == start { return .unchanged }
+        if noReaction { return .noReaction }
         if s.open.contains(where: { s.pieces[$0] == nil }) { return .empty }
         if answer.top == .single {
             if s.top != .single { return .notFarEnough }
@@ -134,6 +139,13 @@ struct CORxn: Identifiable {
         if let own = hints[v] { return own }
         switch v {
         case .empty: return "Fill every spot. An empty spot needs a piece, even if it's H."
+        case .unchanged:
+            if noReaction || answer.top != start.top {
+                return "That's still the starting material. Build the product, or tap No reaction if nothing happens."
+            }
+            return "That's still the starting material. " + (hints[.keptGroup] ?? hint(.keptGroup, s))
+        case .noReaction: return "Nothing happens here. Look again at how strong this reagent is."
+        case .reacts: return "This one does react. What does the reagent do to the \(startName)?"
         case .notFarEnough: return "Not far enough. The C=O doesn't survive this reagent: the carbon ends with four single bonds."
         case .tooFar: return "Too far. The carbon keeps a double bond in this reaction."
         case .wrongTop:
@@ -235,6 +247,15 @@ struct CORxn: Identifiable {
         CORxn(id: "co-n", start: acid, startName: "carboxylic acid", reagents: "LiAlH₄", spoken: "L i A l H 4",
               answer: sp3(.oh, .h, .h), productImage: "co-n", productName: "alcohol",
               note: "1° alcohol: LiAlH₄ is strong enough to take a carboxylic acid all the way down."),
+        // NaBH₄ is too weak for esters and acids: the book gives only LiAlH₄ for m and n
+        CORxn(id: "co-nr-ester", start: sp2(.oxo, .orp), startName: "ester", reagents: "NaBH₄", spoken: "N a B H 4",
+              answer: sp2(.oxo, .orp), productImage: "", productName: "no reaction",
+              note: "No reaction: NaBH₄ is too weak to reduce an ester. It takes LiAlH₄.",
+              hints: [.noReaction: "NaBH₄ is too weak to reduce an ester. Only LiAlH₄ does."], noReaction: true),
+        CORxn(id: "co-nr-acid", start: acid, startName: "carboxylic acid", reagents: "NaBH₄", spoken: "N a B H 4",
+              answer: acid, productImage: "", productName: "no reaction",
+              note: "No reaction: NaBH₄ is too weak to reduce a carboxylic acid. It takes LiAlH₄.",
+              hints: [.noReaction: "NaBH₄ is too weak to reduce a carboxylic acid. Only LiAlH₄ does."], noReaction: true),
         // o, p) stopping at the aldehyde
         CORxn(id: "co-o", start: acidChloride, startName: "acid chloride", reagents: "LiAlH(OᵗBu)₃", spoken: "L i A l H, O tert-butyl, 3",
               answer: sp2(.oxo, .h), productImage: "co-o2", productName: "aldehyde",
@@ -494,6 +515,11 @@ struct CarbonylBuildView: View {
                     }
                     .buttonStyle(.bordered).tint(.orange)
                     .disabled(state == r.start)
+                    Button { check(r, none: true) } label: {
+                        Text("No reaction").font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                    }
+                    .buttonStyle(.bordered).tint(.orange)
                     PlusWideButton(title: "Check") { check(r) }
                 }
             case .wrong(let verdict):
@@ -508,7 +534,7 @@ struct CarbonylBuildView: View {
                 .id("why")
             case .right, .shown:
                 let title = phase == .shown ? r.productName.capitalizedFirst : tries == 1 ? "Correct!" : "Correct on try \(tries)"
-                result(title: title, ok: phase == .right, lines: [r.note], product: r)
+                result(title: title, ok: phase == .right, lines: [r.note], product: r.noReaction ? nil : r)
                 PlusWideButton(title: index + 1 < round.count ? "Next" : "Finish round") { next() }
                     .id("why")
             }
@@ -559,7 +585,7 @@ struct CarbonylBuildView: View {
     }
 
     private func board(_ r: CORxn) -> some View {
-        let showing = phase == .shown
+        let showing = phase == .shown || (phase == .right && r.noReaction)   // no reaction: back to the starting material
         let border: Color? = switch phase {
         case .right, .shown: .green
         case .wrong: .red
@@ -685,9 +711,9 @@ struct CarbonylBuildView: View {
 
     // MARK: Flow
 
-    private func check(_ r: CORxn) {
-        let verdict = r.grade(state)
-        if verdict == .empty { wrongState = state; phase = .wrong(.empty); return }   // not a try: nothing to grade yet
+    private func check(_ r: CORxn, none: Bool = false) {
+        let verdict = r.grade(state, none: none)
+        if verdict == .empty || verdict == .unchanged { wrongState = state; phase = .wrong(verdict); return }   // not a try: nothing to grade yet
         tries += 1
         if tries == 1 {
             mastery.record(r.id, setID: Self.setID, firstTry: verdict == .right)

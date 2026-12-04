@@ -584,7 +584,7 @@ final class OrganicGamesUITests: XCTestCase {
         app.buttons["Try again"].tap()
         app.buttons["O minus, N A plus"].press(forDuration: 0.2, thenDragTo: app.buttons["right spot: O H"])
         app.buttons["Check"].tap()
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct!'")).firstMatch
             .waitForExistence(timeout: 3))
         shot(app, "71 Carbonyls, acid salt correct")
         app.terminate()
@@ -592,9 +592,35 @@ final class OrganicGamesUITests: XCTestCase {
         app = launch(["-freeRounds.build-carbonyl", "0", "-firstItem", "co-a1"])
         openCarbonyls(app, "co-a1")
         app.buttons["Check"].tap()
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'imine'")).firstMatch
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'starting material'")).firstMatch
             .waitForExistence(timeout: 3))
         app.buttons["Show answer"].tap(); sleep(1)
         shot(app, "72 Carbonyls, imine answer")
+        app.terminate()
+
+        // NaBH₄ + ester: two single bonds with OH gets the "too weak" hint; No reaction is right
+        app = launch(["-freeRounds.build-carbonyl", "0", "-firstItem", "co-nr-ester"])
+        openCarbonyls(app, "co-nr-ester")
+        shot(app, "73 Carbonyls, NaBH4 + ester question")
+        app.buttons["two single bonds"].tap()
+        app.buttons["O H"].press(forDuration: 0.2, thenDragTo: app.buttons["top spot: empty"])
+        app.buttons["H"].press(forDuration: 0.2, thenDragTo: app.buttons["bottom spot: empty"])
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'too weak'")).firstMatch
+            .waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        app.buttons["No reaction"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch
+            .waitForExistence(timeout: 3))
+        shot(app, "74 Carbonyls, no reaction correct")
+        app.terminate()
+
+        // NaBH₄ + ketone: No reaction is wrong
+        app = launch(["-freeRounds.build-carbonyl", "0", "-firstItem", "co-k1"])
+        openCarbonyls(app, "co-k1")
+        app.buttons["No reaction"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'does react'")).firstMatch
+            .waitForExistence(timeout: 3))
+        shot(app, "75 Carbonyls, ketone does react")
     }
 }
