@@ -623,4 +623,48 @@ final class OrganicGamesUITests: XCTestCase {
             .waitForExistence(timeout: 3))
         shot(app, "75 Carbonyls, ketone does react")
     }
+
+    /// Carbonyl reagents: NaBH₄ on an ester gets "too weak"; LiAlH₄ is right. Then a Grignard without H₃O⁺ gets the workup hint.
+    func test23_CarbonylReagents() {
+        var app = launch(["-freeRounds.reagents-carbonyl", "0", "-firstItem", "co-m"])
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        func open() {
+            let build = button(app, containing: "Build the Product: Carbonyls")
+            var n = 0
+            while !(build.exists && build.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+            app.swipeUp()
+            let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Name the Reagents'")).allElementsBoundByIndex
+            let below = rows.filter { $0.isHittable && $0.frame.minY > build.frame.minY }
+            XCTAssertFalse(below.isEmpty, "the Ch. 17 Name the Reagents row")
+            below.min { $0.frame.minY < $1.frame.minY }?.tap()
+            XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        }
+        open()
+        shot(app, "76 Carbonyl reagents question")
+        app.buttons["N a B H 4"].tap()
+        shot(app, "77 Carbonyl reagents NaBH4 picked")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'too weak'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "78 Carbonyl reagents too weak")
+        app.buttons["Try again"].tap()
+        app.buttons["L i A l H 4"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "79 Carbonyl reagents correct")
+        app.terminate()
+
+        app = launch(["-freeRounds.reagents-carbonyl", "0", "-firstItem", "co-u"])
+        let topic2 = button(app, containing: "Reactions"); XCTAssertTrue(topic2.waitForExistence(timeout: 10)); topic2.tap()
+        open()
+        app.buttons["C H 3 M g B r"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'O⁻ into OH'")).firstMatch.waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        app.buttons["C H 3 M g B r"].tap()
+        app.buttons["H 3 O plus"].tap()
+        shot(app, "80 Carbonyl reagents two steps")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "81 Carbonyl reagents Grignard correct")
+    }
 }

@@ -161,6 +161,8 @@ struct GameTopic: Identifiable, Hashable {
                     Section(title: "Ch. 17 Carbonyls", games: [
                         GameEntry(title: "Build the Product: Carbonyls", type: .rxnBuildCarbonyl, style: .build, isPlus: true,
                                   mastery: [(CarbonylBuildView.setID, CarbonylBuildView.keys)]),
+                        GameEntry(title: "Name the Reagents", type: .rxnReagentsCarbonyl, style: .quiz, isPlus: true,
+                                  mastery: [(CarbonylReagentsView.setID, CarbonylReagentsView.keys)]),
                     ], link: textbook("carbonyl-reaction-summary")),
                     Section(title: "Ch. 21 Aromatic Reactions", games: [
                         GameEntry(title: "Benzene Roadmap", type: .aromaticRoadmap, style: .quiz, isPlus: true,

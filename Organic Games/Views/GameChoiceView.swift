@@ -181,6 +181,8 @@ struct GameChoiceView: View {
                     SplitView()
                 case .rxnBuildCarbonyl:
                     CarbonylBuildView()
+                case .rxnReagentsCarbonyl:
+                    CarbonylReagentsView()
                 case .rxn9Predict:
                     ReactionQuizView(mode: .product, chapter: .ch9)
                 case .rxn9Reagents:
