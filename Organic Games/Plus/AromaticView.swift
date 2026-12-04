@@ -216,12 +216,12 @@ struct BenzeneRoadmapView: View {
         let right = c == q.answer
         if right { correctCount += 1 }
         mastery.record(q.id, setID: Self.setID, firstTry: right)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
     }
 
     private func next() {
         picked = nil
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
         if index < round.count { choices = round[index].choices() }
     }
 }
@@ -388,12 +388,12 @@ struct DirectorBlitzView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { if index == current { next() } }
         }
         mastery.record(q.id, setID: Self.setID, firstTry: right)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
     }
 
     private func next() {
         picked = nil
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
     }
 }
 

@@ -330,6 +330,7 @@ struct CountSignalsView: View {
         pickedC = n
         let right = isRight(m, h: pickedH, c: n)
         mastery.record(m.id, setID: Self.setID, firstTry: right)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
         if right {
             correctCount += 1
             let current = index
@@ -341,7 +342,6 @@ struct CountSignalsView: View {
         pickedH = nil
         pickedC = nil
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
     }
 }
 
@@ -510,6 +510,7 @@ struct ShiftDropView: View {
         hover = nil
         let right = bar == item.bar
         mastery.record(item.id, setID: setID, firstTry: right)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
         if right {
             correctCount += 1
             let current = index
@@ -541,7 +542,6 @@ struct ShiftDropView: View {
         hover = nil
         hint = nil
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
     }
 }
 
@@ -743,6 +743,7 @@ struct DEPTView: View {
         picked = t
         let right = t == q.type
         mastery.record(q.type.rawValue, setID: Self.setID, firstTry: right)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
         if right {
             correctCount += 1
             let current = index
@@ -753,7 +754,6 @@ struct DEPTView: View {
     private func next() {
         picked = nil
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
     }
 }
 

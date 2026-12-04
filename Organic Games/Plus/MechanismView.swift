@@ -285,12 +285,12 @@ struct MechanismView: View {
         let right = m == q.answer
         if right { correctCount += 1 }
         mastery.record(q.id, setID: Self.setID, firstTry: right)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
     }
 
     private func next() {
         picked = nil
         pickedClue = nil
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
     }
 }

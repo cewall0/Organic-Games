@@ -327,6 +327,7 @@ struct TileGameView: View {
         selected.append(tile)
         guard selected.count == 2 else { return }
         let (t1, t2) = (selected[0], selected[1])
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first pair tried, so leaving early doesn't save it
         if t1.pairKey == t2.pairKey {
             mastery.record(t1.pairKey, setID: pile.id, firstTry: !missed.contains(t1.pairKey))
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
@@ -335,7 +336,6 @@ struct TileGameView: View {
                 pairsCleared += 1
                 if tiles.isEmpty {
                     roundDone = true
-                    if !plus.isPlus { freeRoundsUsed += 1 }
                 }
             }
         } else {

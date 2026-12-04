@@ -212,6 +212,20 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "21 Which Mechanism, clue answered")
     }
 
+    /// Leaving partway doesn't save the free round: one answer, back out, and the game is locked on return
+    func test11_LeavingEarlyUsesFreeRound() {
+        let app = launch(["-clearFreeRound", "mechanism"])
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let game = button(app, containing: "Which Mechanism?"); XCTAssertTrue(game.waitForExistence(timeout: 5)); scrollTo(game, in: app); game.tap()
+        let e1 = app.buttons["E1"]; XCTAssertTrue(e1.waitForExistence(timeout: 10), "a fresh free round should start"); e1.tap()
+        XCTAssertTrue(app.staticTexts["Which clue decided it?"].waitForExistence(timeout: 5), "the answer should register")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(game.waitForExistence(timeout: 5)); game.tap()
+        let back = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Your next free round:'")).firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 10), "one answer should use the week's free round")
+        shot(app, "22 Left early, locked")
+    }
+
     /// A Plus game whose free round was used: locked, and it says when the free round comes back
     func test8_LockedSaysWhenFreeRoundReturns() {
         let app = launch(["-freeRounds.ir-spectra", "1"])

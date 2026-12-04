@@ -198,13 +198,13 @@ struct NameThatSpectrumView: View {
         let right = choice == s.id
         if right { correctCount += 1 }
         mastery.record(s.id, setID: Self.setID, firstTry: right)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
     }
 
     private func next() {
         index += 1
         if index >= round.count {
             spectrum = nil
-            if !plus.isPlus { freeRoundsUsed += 1 }
         } else {
             show(index)
         }

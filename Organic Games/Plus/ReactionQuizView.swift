@@ -221,12 +221,12 @@ struct ReactionQuizView: View {
         let right = isRight(c, for: r)
         if right { correctCount += 1 }
         mastery.record(r.id, setID: setID, firstTry: right)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
     }
 
     private func next() {
         picked = nil
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
         makeChoices()
     }
 }

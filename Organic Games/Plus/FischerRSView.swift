@@ -238,6 +238,7 @@ struct FischerRSView: View {
             let right = zip(answers, m.centers).allSatisfy { $0 == $1.isR }
             if right { correctCount += 1 }
             mastery.record(m.id, setID: Self.setID, firstTry: right)
+            if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
         }
     }
 
@@ -247,7 +248,6 @@ struct FischerRSView: View {
         if answers.count < m.centers.count { return }
         answers = []
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
     }
 }
 

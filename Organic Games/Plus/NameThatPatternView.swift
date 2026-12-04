@@ -184,11 +184,11 @@ struct NameThatPatternView: View {
         picked = atom
         if atom == c.atom { correctCount += 1 }
         mastery.record(c.atom.rawValue, setID: Self.setID, firstTry: atom == c.atom)
+        if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer, so leaving early doesn't save it
     }
 
     private func next() {
         picked = nil
         index += 1
-        if index >= round.count, !plus.isPlus { freeRoundsUsed += 1 }
     }
 }
