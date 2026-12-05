@@ -900,6 +900,39 @@ final class OrganicGamesUITests: XCTestCase {
         }
     }
 
+    /// Ch. 19 Diels–Alder: Pick the Product: a wrong pick, "See why", and a right pick for each rule
+    func test40_DielsAlderPick() {
+        var app = launch(["-freeRounds.da-pick-ch19", "0", "-firstItem", "dap-endo", "-rightFirst"])
+        openReactionsGame(app, "Pick the Product")
+        XCTAssertTrue(app.buttons["nb-da-not-endo"].waitForExistence(timeout: 10))
+        shot(app, "13a Pick, endo question")
+        app.buttons["nb-da-not-endo"].tap()
+        XCTAssertTrue(app.staticTexts["It's the other one"].waitForExistence(timeout: 3))
+        shot(app, "13b Pick, endo wrong")
+        let why = app.buttons["See why"]
+        var n = 0
+        while !(why.exists && why.isHittable) && n < 5 { app.swipeUp(); n += 1 }
+        why.tap()
+        XCTAssertTrue(app.images["mechanism"].firstMatch.waitForExistence(timeout: 5))
+        shot(app, "13c Pick, endo why")
+        app.terminate()
+
+        for (id, right) in [("dap-add12", "nb-da-add12"), ("dap-11a", "nb-da-11a"), ("dap-9b", "nb-da-9b"), ("dap-10a", "nb-da-10a"), ("dap-9c", "nb-da-9c")] {
+            app = launch(["-freeRounds.da-pick-ch19", "0", "-firstItem", id, "-rightFirst"])
+            openReactionsGame(app, "Pick the Product")
+            XCTAssertTrue(app.buttons[right].waitForExistence(timeout: 10))
+            shot(app, "13d Pick, \(id) question")
+            app.buttons[right].tap()
+            XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+            if id == "dap-add12" {
+                app.buttons["See why"].tap()
+                XCTAssertTrue(app.images["mechanism"].firstMatch.waitForExistence(timeout: 5))
+                shot(app, "13e Pick, 1,2 why")
+            }
+            app.terminate()
+        }
+    }
+
     private func openReactionsGame(_ app: XCUIApplication, _ title: String) {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: title)

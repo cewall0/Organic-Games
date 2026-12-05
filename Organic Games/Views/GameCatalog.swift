@@ -197,6 +197,8 @@ struct GameTopic: Identifiable, Hashable {
                     Section(title: "Ch. 19 Conjugated Alkenes", games: [
                         GameEntry(title: NBGame.dielsAlder.catalogTitle, type: .dielsAlder, style: .quiz, isPlus: true,
                                   mastery: [(NBGame.dielsAlder.setID, NBGame.dielsAlder.keys)]),
+                        GameEntry(title: DielsAlderPickView.title, type: .dielsAlderPick, style: .quiz, isPlus: true,
+                                  mastery: [(DielsAlderPickView.setID, DielsAlderPickView.keys)]),
                     ], link: textbook("diels-alder")),
                     Section(title: "Ch. 21 Aromatic Reactions", games: [
                         GameEntry(title: "Build the Product: Aromatics", type: .aromaticBuild, style: .build, isPlus: true,

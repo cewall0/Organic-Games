@@ -73,6 +73,22 @@ STARTS = {
     "da-s-9a": (698, 95, 725, 152, 778), "da-s-9b": (698, 328, 721, 385, 778), "da-s-9c": (698, 570, 718, 640, 778),
     "da-s-10a": (698, 98, 810, 210, 862), "da-s-10b": (698, 373, 798, 465, 865),
     "da-s-11a": (698, 98, 915, 254, 970), "da-s-11b": (698, 465, 945, 566, 1027),
+    # Diels–Alder: Pick the Product: the wrong products the book itself draws (blue "Not" exo, the 1,3-additions)
+    "da-not-endo": (555, 418, 968, 566, 1058), "da-13-ome2": (556, 493, 475, 672, 585), "da-13-ome1": (557, 565, 866, 700, 1020),
+}
+# Diels–Alder: Pick the Product: wrong products the book doesn't draw, made on a copy of the answer page by moving the book's
+# own text and strokes. ops: ("erase", rect) whitens; ("paste", src rect, dx, dy) copies a piece of the page; ("line", x1, y1, x2, y2)
+# draws a bond. All in 110-dpi pixels.
+MADE = {
+    "dap-9a-trans": (698, (200, 704, 252, 778), [("erase", (232.2, 759.4, 248, 770)), ("paste", (468.3, 757.6, 483, 767.5), -236.1, 1.5)]),
+    "dap-9b-cis": (698, (437, 704, 488, 778), [("erase", (468.3, 757.6, 483, 767.5)), ("paste", (232.2, 759.0, 246.5, 768.5), 236.1, -1.5)]),
+    "dap-9c-trans": (698, (690, 700, 748, 778), [("erase", (723.2, 755.2, 735.8, 764.2)), ("paste", (468.3, 757.6, 481.5, 767.5), 255.1, -2.6)]),
+    "dap-10a-exo": (698, (265, 805, 362, 870), [("erase", (356, 850, 372, 875)), ("erase", (322.5, 854, 337.4, 869.4)), ("erase", (343.1, 818.5, 350.9, 833.9)),
+                                                 ("paste", (322.5, 857, 337.4, 869.4), 20.6, -35.5), ("paste", (343.1, 818.5, 350.9, 833.9), -21.5, 35.5)]),
+    "dap-11a-13": (698, (298, 915, 404, 1000), [("erase", (380.7, 988.9, 394.2, 1002.3)), ("erase", (382.0, 972.5, 384.6, 991)),
+                                                 ("line", 395.6, 950.4, 395.6, 969.6), ("paste", (380.7, 991.4, 394.2, 1002.3), 8.2, -19.6)]),
+    "dap-11b-13": (698, (643, 945, 732, 1003), [("erase", (693.7, 989.8, 715.4, 1004.3)), ("erase", (695.3, 976.2, 697.6, 992.5)),
+                                                 ("line", 707.6, 955.9, 707.6, 972.5), ("paste", (693.7, 989.8, 715.4, 1004.3), 11.2, -17.4)]),
 }
 MECHS = {   # the book's own mechanisms, kept in color
     "aldol": (506, 250, 735, 705, 1100),
@@ -86,6 +102,10 @@ MECHS = {   # the book's own mechanisms, kept in color
     "robinson-1": (518, 210, 222, 775, 548),
     "robinson-2": (518, 160, 622, 775, 975),
     "da-horn": (552, 370, 740, 565, 810),             # Diels–Alder "around the horn" (19.9.1)
+    # Pick the Product's "See why": the book's own reasoning figures
+    "da-why-14-1": (556, 175, 880, 780, 1058), "da-why-14-2": (557, 200, 140, 720, 320), "da-why-14-3": (557, 185, 395, 745, 600),
+    "da-why-12-1": (558, 190, 160, 760, 382), "da-why-12-2": (558, 190, 460, 760, 645),
+    "da-why-endo": (555, 210, 615, 725, 755), "da-why-syn": (554, 165, 560, 768, 897),
 }
 STEPS = {   # each molecule of the Reaction Summary's schemes (18.9 i, j, c), to stack top to bottom with the reagents between
     "acetoacetic": [(520, 508, 280, 607, 355), (520, 647, 274, 743, 340), (520, 781, 274, 882, 330), (520, 785, 356, 882, 420)],
@@ -119,6 +139,7 @@ ERASE = {   # name: rects in 110-dpi pixels whose ink and lines go (an arrow ins
     "benzaldehyde-heptanal": [(281, 549, 318, 563)],
     "dc-michael-diacid": [(544, 915, 600, 950)], "dc-michael-keto-acid": [(580, 925, 607, 956)],
     "steps-alkylation-2": [(319, 412, 340, 436)],   # the H₃C of CH₃Br over the next arrow
+    "da-not-endo": [(550, 996, 560, 1010), (410, 1000, 433, 1018)], "da-13-ome1": [(565, 1003, 660, 1024)],
     "da-s-9a": [(80, 758, 96, 780)], "da-endo": [(405, 893, 421, 907)], "da-s-9c": [(632, 745, 645, 755)],
     "da-s-10a": [(198, 836, 212, 846)], "da-s-11a": [(243, 942, 255, 952)],
 }
@@ -310,6 +331,26 @@ def main():
                 g.text((X - 10, Y - 20), greek, fill=(230, 0, 0), font=ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 34))
             dbg.save(f"{out}/{nm}-atoms.png")
             labels[nm] = out_l
+    for nm, (p, box, ops) in MADE.items():
+        tmp = fitz.open(); pg = tmp.new_page(width=d[p - 1].rect.width, height=d[p - 1].rect.height)
+        pg.show_pdf_page(pg.rect, d, p - 1)
+        for op in ops:
+            if op[0] == "erase":
+                pg.draw_rect(fitz.Rect(*(v / K for v in op[1])), color=None, fill=(1, 1, 1), overlay=True)
+            elif op[0] == "paste":
+                (x0, y0, x1, y1), dx, dy = op[1], op[2], op[3]
+                pg.show_pdf_page(fitz.Rect((x0 + dx) / K, (y0 + dy) / K, (x1 + dx) / K, (y1 + dy) / K), d, p - 1,
+                                 clip=fitz.Rect(x0 / K, y0 / K, x1 / K, y1 / K))
+            else:
+                pg.draw_line(fitz.Point(op[1] / K, op[2] / K), fitz.Point(op[3] / K, op[4] / K), color=(1, 0, 0), width=0.55)
+        a, _ = render(tmp, (1, *box), False)
+        im, _, _ = to_image(a)
+        im.save(f"{out}/{nm}.png")
+        if assets:
+            sd = f"{assets}/NewBond/{nm}.imageset"; os.makedirs(sd, exist_ok=True)
+            im.save(f"{sd}/{nm}.png")
+            json.dump({"images": [{"filename": f"{nm}.png", "idiom": "universal", "scale": "2x"}],
+                       "info": {"author": "xcode", "version": 1}}, open(f"{sd}/Contents.json", "w"), indent=2)
     json.dump(data, open(f"{out}/bonds.json", "w"), indent=1)
     if assets:   # the bonds as Swift, so no resource file is needed
         lines = ["// Generated by Tools/book_newbond_cut.py: every bond in each Find the New Bond drawing, as",
