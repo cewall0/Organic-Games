@@ -134,7 +134,7 @@ struct GameTopic: Identifiable, Hashable {
                                   mastery: [(DEPTView.setID, DEPTView.keys)]),
                     ], link: textbook("nmr-introduction")),
                   ]),
-        GameTopic(id: "reactions", title: "Reactions", subtitle: "Alkyl halides, alkenes, alkynes, carbonyls and aromatics",
+        GameTopic(id: "reactions", title: "Reactions", subtitle: "Alkyl halides, alkenes, alkynes, alcohols, carbonyls and aromatics",
                   icon: "arrow.right.circle", tint: .orange, sections: [
                     // No Predict the Product here: the summary's wrong products differ only by halogen or skeleton,
                     // so they were too easy. Product questions for Ch. 9 belong in a mechanism game (SN1/SN2/E1/E2).
@@ -158,6 +158,10 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Reaction Tiles", type: .rxnTiles, style: .tiles, isPlus: true,
                                   mastery: [ReactionGroup.alkene, .propyne, .butyne].map { ("rxn-tiles-\($0.rawValue)", reactionKeys($0)) }),
                     ], link: textbook("electrophilic-attack")),
+                    Section(title: "Ch. 14 Alcohol Reactions", games: [
+                        GameEntry(title: "Build the Product: Alcohols", type: .alcoholBuild, style: .build, isPlus: true,
+                                  mastery: [(AlcoholBuildView.setID, AlcoholBuildView.keys)]),
+                    ], link: textbook("alcohol-reaction-summary")),
                     Section(title: "Ch. 17 Carbonyls", games: [
                         GameEntry(title: "Build the Product: Carbonyls", type: .rxnBuildCarbonyl, style: .build, isPlus: true,
                                   mastery: [(CarbonylBuildView.setID, CarbonylBuildView.keys)]),

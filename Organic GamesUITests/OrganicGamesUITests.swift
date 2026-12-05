@@ -773,6 +773,52 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "as8 chemical shifts")
     }
 
+    private func openAlcohols(_ app: XCUIApplication) {
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Build the Product: Alcohols")
+        var n = 0
+        while !(row.exists && row.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+        row.tap()
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+    }
+
+    /// Alcohols: 1° + chromic acid — C=O with H on the right gets "not far enough", OH on the right is right.
+    /// 3° + PCC: No reaction. 3° + HBr: Br on top.
+    func test26_AlcoholBuild() {
+        var app = launch(["-freeRounds.build-alcohol", "0", "-firstItem", "al-x"])
+        openAlcohols(app)
+        shot(app, "90 Alcohols, 1° + chromic acid")
+        app.buttons["the top becomes C double bond O"].tap()
+        XCTAssertTrue(app.buttons["right spot: H"].waitForExistence(timeout: 3))
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Not far enough'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "91 Alcohols, not far enough")
+        app.buttons["Try again"].tap()
+        app.buttons["O H"].tap(); app.buttons["right spot: H"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "92 Alcohols, acid correct")
+        app.terminate()
+
+        app = launch(["-freeRounds.build-alcohol", "0", "-firstItem", "al-w"])
+        openAlcohols(app)
+        app.buttons["the top becomes C double bond O"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'no H on the carbon'")).firstMatch.waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        app.buttons["No reaction"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "93 Alcohols, 3° no reaction")
+        app.terminate()
+
+        app = launch(["-freeRounds.build-alcohol", "0", "-firstItem", "al-i"])
+        openAlcohols(app)
+        app.buttons["bromine"].tap(); app.buttons["top spot: O H"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct!'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "94 Alcohols, 3° bromide correct")
+    }
+
     private func openAromatics(_ app: XCUIApplication) {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: "Build the Product: Aromatics")
