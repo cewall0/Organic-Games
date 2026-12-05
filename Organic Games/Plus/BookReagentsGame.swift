@@ -57,7 +57,8 @@ struct BookReagentSet<Item: BookReagentItem> {
 struct BookReagentsGame<Item: BookReagentItem>: View {
     let set: BookReagentSet<Item>
     private let roundLength = 10
-    private let maxSteps = 3
+    /// 3 steps, or more when a reaction needs them (Ch. 22's 22.5 b takes 4)
+    private var maxSteps: Int { max(3, set.items.map { $0.accepted.map(\.count).max() ?? 0 }.max() ?? 0) }
 
     private enum Phase: Equatable { case pick, wrong, right, shown }
 

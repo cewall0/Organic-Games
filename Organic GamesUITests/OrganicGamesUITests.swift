@@ -1164,6 +1164,43 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "12c Decarb, next question")
     }
 
+    /// Ch. 22 reagents: the 4-step alcohol → amine (NH₃ first gets the PCC hint); NaCN on a diazonium salt gets the CuCN hint
+    func test47_Ch22Reagents() {
+        let sec = "Ch. 22 Amines & Nitriles"
+        var app = launch(["-freeRounds.reagents-ch22", "0", "-firstItem", "c22-5b"])
+        openCh13(app, "Name the Reagents", section: sec)
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        shot(app, "22a Ch22 reagents, alcohol to amine")
+        app.buttons["N H 3, ammonia"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'make the aldehyde'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "22b Ch22 reagents, PCC first hint")
+        app.buttons["Try again"].tap()
+        for r in ["P C C", "N H 3, ammonia", "L i A l H 4", "H 3 O plus"] { app.buttons[r].tap() }
+        shot(app, "22c Ch22 reagents, four steps")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "22d Ch22 reagents, correct")
+        app.terminate()
+
+        app = launch(["-freeRounds.reagents-ch22", "0", "-firstItem", "c22-8cn"])
+        openCh13(app, "Name the Reagents", section: sec)
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        app.buttons["N a C N"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'CuCN'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "22e Ch22 reagents, Sandmeyer hint")
+        app.buttons["Try again"].tap()
+        app.buttons["C u C N"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+    }
+
+    func test48_Ch22Tiles() {
+        let app = launch(["-freeRounds.rxn-tiles-ch22", "0"])
+        openCh13(app, "Reaction Tiles", section: "Ch. 22 Amines & Nitriles")
+        XCTAssertTrue(app.buttons["Scramble Remaining Tiles"].waitForExistence(timeout: 10))
+        sleep(1)
+        shot(app, "22f Ch22 reaction tiles")
+    }
+
     /// Ch. 16 reagents: PCC on a 1° alcohol stops at the aldehyde (hint), chromic acid is right; the dithiane ketone needs two alkylations
     func test37_Ch16Reagents() {
         let sec = "Ch. 16 Carbonyl Compounds"

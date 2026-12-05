@@ -230,6 +230,12 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Director Blitz", type: .aromaticDirectors, style: .blitz, isPlus: true,
                                   mastery: [(DirectorBlitzView.setID, DirectorQuestion.all.map(\.id))]),
                     ], link: textbook("aromatic-reactions-introduction")),
+                    Section(title: "Ch. 22 Amines & Nitriles", games: [
+                        GameEntry(title: "Name the Reagents", type: .rxnReagentsCh22, style: .quiz, isPlus: true,
+                                  mastery: [(Ch22ReagentsView.setID, Ch22ReagentsView.keys)]),
+                        GameEntry(title: "Reaction Tiles", type: .rxnTilesCh22, style: .tiles, isPlus: true,
+                                  mastery: [("rxn-tiles-ch22", TilePile.ch22.keys)]),
+                    ], link: textbook("amine-nitrile-reaction-summary")),
                     Section(title: "Synthesis (Ch. 9–11)", games: [
                         GameEntry(title: "Synthesis Steps", type: .synthesis, style: .quiz, isPlus: true,
                                   mastery: [(SynthesisView.setID, SynthesisGap.all.map(\.id))]),
