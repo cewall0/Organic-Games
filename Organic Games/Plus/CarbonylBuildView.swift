@@ -178,6 +178,8 @@ struct CORxn: Identifiable {
     }
     private static let grignard = "1) CH₃MgBr\n2) H₃O⁺"
     private static let grignardSpoken = "1, C H 3 M g B r. 2, H 3 O plus"
+    private static let grignard2 = "1) 2 CH₃MgBr\n2) H₃O⁺"   // two equivalents: the leaving group goes, then a second CH₃ adds
+    private static let grignard2Spoken = "1, two C H 3 M g B r. 2, H 3 O plus"
 
     static let all: [CORxn] = [
         // a) imines
@@ -278,11 +280,11 @@ struct CORxn: Identifiable {
               answer: sp3(.oh, .h, .me), productImage: "co-s", productName: "2° alcohol",
               note: "2° alcohol: CH₃ adds to the carbon, and the O becomes OH.",
               hints: [.notFarEnough: "Not far enough. The Grignard adds CH₃ to the C=O carbon, so the C=O becomes a single bond with OH."]),
-        CORxn(id: "co-t", start: acidChloride, startName: "acid chloride", reagents: grignard, spoken: grignardSpoken,
+        CORxn(id: "co-t", start: acidChloride, startName: "acid chloride", reagents: grignard2, spoken: grignard2Spoken,
               answer: sp3(.oh, .me, .me), productImage: "co-t", productName: "3° alcohol",
               note: "3° alcohol: the Cl leaves, giving a ketone, and a second CH₃MgBr adds. Two CH₃ groups.",
               hints: [.notFarEnough: "Not far enough. The Cl leaves to give a ketone, but the Grignard doesn't stop there: a second CH₃MgBr adds."]),
-        CORxn(id: "co-u", start: sp2(.oxo, .oet), startName: "ester", reagents: grignard, spoken: grignardSpoken,
+        CORxn(id: "co-u", start: sp2(.oxo, .oet), startName: "ester", reagents: grignard2, spoken: grignard2Spoken,
               answer: sp3(.oh, .me, .me), productImage: "co-u", productName: "3° alcohol",
               note: "3° alcohol: the OEt leaves, giving a ketone, and a second CH₃MgBr adds. Two CH₃ groups.",
               hints: [.notFarEnough: "Not far enough. The OEt leaves to give a ketone, but the Grignard doesn't stop there: a second CH₃MgBr adds."]),

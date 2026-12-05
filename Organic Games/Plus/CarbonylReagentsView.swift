@@ -89,8 +89,8 @@ struct COReagentAnswer {
                                          .nabh4: "NaBH₄ is too weak to reduce an ester at all."]),
         "co-r": COReagentAnswer(accepted: [[.grig, .h3o], [.lir, .h3o]]),
         "co-s": COReagentAnswer(accepted: [[.grig, .h3o], [.lir, .h3o]]),
-        "co-t": COReagentAnswer(accepted: [[.grig, .h3o], [.lir, .h3o]]),
-        "co-u": COReagentAnswer(accepted: [[.grig, .h3o], [.lir, .h3o]]),
+        "co-t": COReagentAnswer(accepted: [[.grig, .h3o], [.grig, .grig, .h3o], [.lir, .h3o], [.lir, .lir, .h3o]]),
+        "co-u": COReagentAnswer(accepted: [[.grig, .h3o], [.grig, .grig, .h3o], [.lir, .h3o], [.lir, .lir, .h3o]]),
     ]
 
     func hint(_ steps: [CORgt], _ r: CORxn) -> String {

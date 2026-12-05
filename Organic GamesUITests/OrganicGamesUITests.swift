@@ -684,4 +684,85 @@ final class OrganicGamesUITests: XCTestCase {
         sleep(1)
         shot(app, "82 Carbonyl reaction tiles")
     }
+
+    /// 1.10 App Store screenshots (TEST_RUNNER_SHOT_SET=appstore110): the new games mid-play, as a Plus member
+    func testZ2_AppStoreScreens110() throws {
+        guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore110" else { throw XCTSkip("App Store screenshots only on request") }
+        let app = XCUIApplication()
+        app.launchArguments = ["-plusDemo", "-completedGames", "1", "-firstItem", "co-u,p33,r08,h04,16k"]
+        app.launch()
+        Thread.sleep(forTimeInterval: 3.5)
+        shot(app, "as1 home")
+        func back() {
+            app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.6)
+            app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.6)
+        }
+        func go(_ topic: String, _ game: String, below: String? = nil) {
+            let t = button(app, containing: topic); XCTAssertTrue(t.waitForExistence(timeout: 10)); t.tap()
+            if let below {
+                let anchor = button(app, containing: below)
+                var n = 0
+                while !(anchor.exists && anchor.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+                for _ in 0..<3 {
+                    let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", game)).allElementsBoundByIndex
+                    if let row = rows.filter({ $0.isHittable && $0.frame.minY > anchor.frame.minY }).min(by: { $0.frame.minY < $1.frame.minY }) {
+                        row.tap(); return
+                    }
+                    app.swipeUp()
+                }
+            } else {
+                let g = button(app, containing: game)
+                var n = 0
+                while !(g.exists && g.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+                g.tap()
+            }
+        }
+        // Build the Product: Carbonyls — ester + CH₃MgBr, built and right, with the book's drawing
+        go("Reactions", "Build the Product: Carbonyls")
+        XCTAssertTrue(app.buttons["two single bonds"].waitForExistence(timeout: 10))
+        app.buttons["two single bonds"].tap()
+        app.buttons["O H"].press(forDuration: 0.2, thenDragTo: app.buttons["top spot: empty"])
+        app.buttons["C H 3"].press(forDuration: 0.2, thenDragTo: app.buttons["bottom spot: empty"])
+        app.buttons["C H 3"].press(forDuration: 0.2, thenDragTo: app.buttons["right spot: O ethyl"])
+        Thread.sleep(forTimeInterval: 0.5)
+        shot(app, "as2 carbonyl build")
+        back()
+        // Name the Reagents: Carbonyls — two steps picked
+        go("Reactions", "Name the Reagents", below: "Build the Product: Carbonyls")
+        XCTAssertTrue(app.buttons["C H 3 M g B r"].waitForExistence(timeout: 10))
+        app.buttons["C H 3 M g B r"].tap(); app.buttons["H 3 O plus"].tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        shot(app, "as3 carbonyl reagents")
+        back()
+        // ¹H Splitting — 2-chloropropane's CH
+        go("Spectroscopy", "¹H Splitting")
+        XCTAssertTrue(app.buttons["Septet"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 0.8)
+        shot(app, "as4 splitting")
+        back()
+        // Build the Product: Alkenes — Br₂, anti, right
+        go("Reactions", "Build the Product: Alkenes")
+        let br = app.buttons["bromine"]; XCTAssertTrue(br.waitForExistence(timeout: 10))
+        br.press(forDuration: 0.2, thenDragTo: app.buttons["methyl carbon, down: empty"])
+        br.press(forDuration: 0.2, thenDragTo: app.buttons["other carbon, up: empty"])
+        Thread.sleep(forTimeInterval: 0.5)
+        shot(app, "as5 alkene build")
+        back()
+        // Side-Chain Classes
+        go("Biochemistry", "Side-Chain Classes")
+        Thread.sleep(forTimeInterval: 1.5)
+        shot(app, "as6 side chains")
+        back()
+        // Which Mechanism?
+        go("Reactions", "Which Mechanism?")
+        XCTAssertTrue(app.staticTexts["1 of 10"].waitForExistence(timeout: 10)); Thread.sleep(forTimeInterval: 1)
+        shot(app, "as7 which mechanism")
+        back()
+        // ¹H Chemical Shifts, just after a right answer
+        go("Spectroscopy", "¹H Chemical Shifts")
+        let bar = app.buttons.containing(NSPredicate(format: "label BEGINSWITH '9–10 ppm'")).firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 10)); Thread.sleep(forTimeInterval: 0.8)
+        bar.tap(); Thread.sleep(forTimeInterval: 0.45)
+        shot(app, "as8 chemical shifts")
+    }
 }
