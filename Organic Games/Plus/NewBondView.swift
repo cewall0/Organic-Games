@@ -135,7 +135,6 @@ struct NewBondView: View {
     @State private var missed = false
     @State private var correctCount = 0
     @State private var showPaywall = false
-    @State private var showMechanism = false
 
     private var roundDone: Bool { !round.isEmpty && index >= round.count }
     private var locked: Bool { !plus.isPlus && freeRoundsUsed >= 1 }
@@ -224,40 +223,11 @@ struct NewBondView: View {
             case .right, .shown:
                 let title = phase == .shown ? "Here it is" : missed ? "Correct, after a miss" : "Correct!"
                 result(title: title, ok: phase == .right, line: r.note)
-                madeFrom(r)
-                if let more = r.more {
-                    Button { showMechanism = true } label: {
-                        Label(more.isSteps ? "See the steps" : "See the mechanism",
-                              systemImage: more.isSteps ? "list.number" : "arrow.triangle.branch")
-                            .font(.headline).frame(maxWidth: .infinity, minHeight: 48)
-                    }
-                    .buttonStyle(.bordered).tint(.blue)
-                    .sheet(isPresented: $showMechanism) {
-                        NavigationStack { MechanismSheet(title: r.reaction + (more.isSteps ? " steps" : " mechanism"), images: more.images, note: more.note, reagents: more.reagents) }
-                    }
-                }
+                NBAnswerExtras(item: r)
                 PlusWideButton(title: index + 1 < round.count ? "Next" : "Finish round") { next() }
                     .id("why")
             }
         }
-    }
-
-    private func madeFrom(_ r: NBItem) -> some View {
-        VStack(spacing: 6) {
-            Text("Made from").font(.caption.bold()).foregroundStyle(.secondary)
-            HStack(spacing: 10) {
-                ForEach(Array(r.starts.enumerated()), id: \.offset) { i, s in
-                    if i > 0 { Text("+").font(.title3) }
-                    StructureImage(name: s, scale: 1.2, label: "starting material").frame(maxHeight: 120)
-                }
-                if let p = r.plus { Text("+ " + p).font(.subheadline.weight(.semibold)) }
-            }
-            if let s = r.startNote { Text(s).font(.subheadline.weight(.semibold)) }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(10)
-        .paperCard(highlight: nil)
-        .accessibilityElement(children: .combine)
     }
 
     private func result(title: String, ok: Bool, line: String) -> some View {
@@ -385,8 +355,49 @@ private struct BondPicker: View {
     }
 }
 
+/// After an answer: the book's drawings of what the product was made from, and its mechanism or steps.
+/// Shared by Find the New Bond and Name That Condensation.
+struct NBAnswerExtras: View {
+    let item: NBItem
+    @State private var showMore = false
+
+    var body: some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 6) {
+                Text("Made from").font(.caption.bold()).foregroundStyle(.secondary)
+                HStack(spacing: 10) {
+                    ForEach(Array(item.starts.enumerated()), id: \.offset) { i, s in
+                        if i > 0 { Text("+").font(.title3) }
+                        StructureImage(name: s, scale: 1.2, label: "starting material").frame(maxHeight: 120)
+                    }
+                    if let p = item.plus { Text("+ " + p).font(.subheadline.weight(.semibold)) }
+                }
+                if let s = item.startNote { Text(s).font(.subheadline.weight(.semibold)) }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(10)
+            .paperCard(highlight: nil)
+            .accessibilityElement(children: .combine)
+            if let more = item.more {
+                Button { showMore = true } label: {
+                    Label(more.isSteps ? "See the steps" : "See the mechanism",
+                          systemImage: more.isSteps ? "list.number" : "arrow.triangle.branch")
+                        .font(.headline).frame(maxWidth: .infinity, minHeight: 48)
+                }
+                .buttonStyle(.bordered).tint(.blue)
+                .sheet(isPresented: $showMore) {
+                    NavigationStack {
+                        MechanismSheet(title: item.reaction + (more.isSteps ? " steps" : " mechanism"), images: more.images,
+                                       note: more.note, reagents: more.reagents)
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// The book's mechanism drawings, full width on white, pinch to zoom
-private struct MechanismSheet: View {
+struct MechanismSheet: View {
     let title: String
     let images: [String]
     var note: String? = nil

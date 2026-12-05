@@ -183,6 +183,10 @@ struct GameTopic: Identifiable, Hashable {
                     Section(title: "Ch. 18 Enolates", games: [
                         GameEntry(title: "Find the New Bond", type: .newBond, style: .quiz, isPlus: true,
                                   mastery: [(NewBondView.setID, NewBondView.keys)]),
+                        GameEntry(title: "Name That Condensation", type: .nameCondensation, style: .quiz, isPlus: true,
+                                  mastery: [(NameCondensationView.setID, NameCondensationView.keys)]),
+                        GameEntry(title: "Decarboxylation Blitz", type: .decarbBlitz, style: .quiz, isPlus: true,
+                                  mastery: [(DecarbBlitzView.setID, DecarbBlitzView.keys)]),
                     ], link: textbook("enolate-reaction-summary")),
                     Section(title: "Ch. 21 Aromatic Reactions", games: [
                         GameEntry(title: "Build the Product: Aromatics", type: .aromaticBuild, style: .build, isPlus: true,

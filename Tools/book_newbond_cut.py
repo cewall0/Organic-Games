@@ -54,6 +54,12 @@ STARTS = {
     "malonic-ester": (520, 510, 480, 607, 537),
     "deoxybenzoin": (520, 95, 410, 189, 470),
     "benzaldehyde-heptanal": (696, 105, 500, 318, 610),   # answer to 18.4a
+    # Decarboxylation Blitz: 18.10 (answers p. 697) and other acids the chapter draws
+    "dc-18-10a": (515, 110, 125, 222, 188), "dc-18-10b": (515, 228, 125, 320, 188), "dc-18-10c": (515, 337, 128, 444, 207),
+    "dc-18-10d": (515, 457, 127, 567, 217), "dc-18-10e": (515, 588, 127, 721, 215),
+    "dc-keto-acid-r": (513, 596, 793, 739, 878), "dc-malonic-acid": (514, 302, 427, 446, 500),
+    "dc-michael-diacid": (516, 428, 846, 575, 1013), "dc-michael-keto-acid": (516, 588, 846, 711, 1013),
+    "dc-18-9a": (697, 326, 418, 444, 481), "dc-18-12": (697, 136, 808, 273, 914),
 }
 MECHS = {   # the book's own mechanisms, kept in color
     "aldol": (506, 250, 735, 705, 1100),
@@ -82,6 +88,7 @@ ERASE = {   # name: rects in 110-dpi pixels whose ink and lines go (an arrow ins
     "mvk": [(388, 600, 413, 640)],
     "acrylonitrile": [(405, 155, 434, 183)],
     "benzaldehyde-heptanal": [(281, 549, 318, 563)],
+    "dc-michael-diacid": [(544, 915, 600, 950)], "dc-michael-keto-acid": [(580, 925, 607, 956)],
     "steps-alkylation-2": [(319, 412, 340, 436)],   # the H₃C of CH₃Br over the next arrow
 }
 

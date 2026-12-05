@@ -864,6 +864,52 @@ final class OrganicGamesUITests: XCTestCase {
         }
     }
 
+    private func openReactionsGame(_ app: XCUIApplication, _ title: String) {
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: title)
+        var n = 0
+        while !(row.exists && row.isHittable) && n < 10 { app.swipeUp(); n += 1 }
+        row.tap()
+    }
+
+    func test35_NameCondensation() {
+        var app = launch(["-freeRounds.name-condensation-ch18", "0", "-firstItem", "nb-claisen"])
+        openReactionsGame(app, "Name That Condensation")
+        XCTAssertTrue(app.staticTexts["Which reaction made this?"].waitForExistence(timeout: 10))
+        shot(app, "11a Name condensation, Claisen")
+        app.buttons["Crossed Claisen"].tap()
+        XCTAssertTrue(app.staticTexts["It's a Claisen"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Made from"].exists)
+        shot(app, "11b Name condensation, wrong")
+        app.terminate()
+
+        app = launch(["-freeRounds.name-condensation-ch18", "0", "-firstItem", "nb-robinson"])
+        openReactionsGame(app, "Name That Condensation")
+        XCTAssertTrue(app.buttons["Robinson annulation"].waitForExistence(timeout: 10))
+        app.buttons["Robinson annulation"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+        shot(app, "11c Name condensation, Robinson right")
+        XCTAssertTrue(app.buttons["See the mechanism"].exists)
+    }
+
+    func test36_DecarbBlitz() {
+        var app = launch(["-freeRounds.decarb-blitz-ch18", "0", "-firstItem", "nb-dc-18-10b"])
+        openReactionsGame(app, "Decarboxylation Blitz")
+        XCTAssertTrue(app.staticTexts["Heat it. Does it lose CO₂?"].waitForExistence(timeout: 10))
+        shot(app, "12a Decarb, alpha-keto acid")
+        app.buttons["Loses CO₂"].tap()
+        XCTAssertTrue(app.staticTexts["It keeps its CO₂"].waitForExistence(timeout: 3))
+        shot(app, "12b Decarb, wrong")
+        app.terminate()
+
+        app = launch(["-freeRounds.decarb-blitz-ch18", "0", "-firstItem", "nb-dc-18-10a"])
+        openReactionsGame(app, "Decarboxylation Blitz")
+        XCTAssertTrue(app.buttons["Loses CO₂"].waitForExistence(timeout: 10))
+        app.buttons["Loses CO₂"].tap()
+        XCTAssertTrue(app.staticTexts["2 of 10"].waitForExistence(timeout: 3))
+        shot(app, "12c Decarb, next question")
+    }
+
     /// 1.10 App Store screenshots (TEST_RUNNER_SHOT_SET=appstore110): the new games mid-play, as a Plus member
     func testZ2_AppStoreScreens110() throws {
         guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore110" else { throw XCTSkip("App Store screenshots only on request") }
