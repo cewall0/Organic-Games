@@ -61,19 +61,20 @@ enum Condensation: String, CaseIterable {
         }
     }
 
-    /// the wrong answers that look most like this one
+    /// wrong answers that look like this one; each question shows 3 of them at random, so the set doesn't give the answer away.
+    /// Never one that's partly right: a Dieckmann is a Claisen (in a ring), a Robinson is a Michael then an aldol.
     var traps: [Condensation] {
         switch self {
-        case .aldol: [.crossedAldol, .claisen, .michael]
-        case .crossedAldol: [.aldol, .crossedClaisen, .michael]
-        case .claisen: [.crossedClaisen, .aldol, .dieckmann]
-        case .crossedClaisen: [.claisen, .crossedAldol, .michael]
-        case .dieckmann: [.claisen, .robinson, .aldol]
-        case .michael: [.aldol, .robinson, .claisen]
-        case .robinson: [.michael, .aldol, .dieckmann]
-        case .acetoacetic: [.malonic, .enolateSN2, .claisen]
-        case .malonic: [.acetoacetic, .enolateSN2, .michael]
-        case .enolateSN2: [.acetoacetic, .malonic, .aldol]
+        case .aldol: [.crossedAldol, .claisen, .michael, .crossedClaisen, .dieckmann]
+        case .crossedAldol: [.aldol, .crossedClaisen, .michael, .claisen, .robinson]
+        case .claisen: [.crossedClaisen, .aldol, .dieckmann, .crossedAldol, .michael]
+        case .crossedClaisen: [.claisen, .crossedAldol, .michael, .aldol, .acetoacetic]
+        case .dieckmann: [.robinson, .aldol, .crossedClaisen, .michael, .crossedAldol]
+        case .michael: [.aldol, .robinson, .claisen, .crossedAldol, .enolateSN2]
+        case .robinson: [.dieckmann, .claisen, .crossedClaisen, .enolateSN2]
+        case .acetoacetic: [.malonic, .enolateSN2, .claisen, .michael, .crossedClaisen]
+        case .malonic: [.acetoacetic, .enolateSN2, .michael, .claisen]
+        case .enolateSN2: [.acetoacetic, .malonic, .aldol, .michael]
         }
     }
 }
@@ -237,7 +238,7 @@ struct NameCondensationView: View {
         picked = nil
         guard index < round.count else { return }
         let a = round[index].condensation
-        choices = ([a] + a.traps).shuffled()
+        choices = ([a] + a.traps.shuffled().prefix(3)).shuffled()
     }
 
     private func next() {

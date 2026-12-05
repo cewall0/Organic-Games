@@ -877,7 +877,9 @@ final class OrganicGamesUITests: XCTestCase {
         openReactionsGame(app, "Name That Condensation")
         XCTAssertTrue(app.staticTexts["Which reaction made this?"].waitForExistence(timeout: 10))
         shot(app, "11a Name condensation, Claisen")
-        app.buttons["Crossed Claisen"].tap()
+        // the wrong choices are drawn at random: tap whichever one showed up
+        let wrong = ["Crossed Claisen", "Aldol", "Dieckmann", "Crossed aldol", "Michael addition"].first { app.buttons[$0].exists }!
+        app.buttons[wrong].tap()
         XCTAssertTrue(app.staticTexts["It's a Claisen"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["Made from"].exists)
         shot(app, "11b Name condensation, wrong")
@@ -886,6 +888,7 @@ final class OrganicGamesUITests: XCTestCase {
         app = launch(["-freeRounds.name-condensation-ch18", "0", "-firstItem", "nb-robinson"])
         openReactionsGame(app, "Name That Condensation")
         XCTAssertTrue(app.buttons["Robinson annulation"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Michael addition"].exists || app.buttons["Aldol"].exists)
         app.buttons["Robinson annulation"].tap()
         XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
         shot(app, "11c Name condensation, Robinson right")

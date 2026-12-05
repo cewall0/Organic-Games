@@ -83,7 +83,7 @@ DC_LABELS = {   # image: [(letter, atom spot number from *-atoms.png, or "CH" fo
     "nb-dc-18-10a": [("α", 3), ("β", 4)],
     "nb-dc-18-10b": [("α", 4)],
     "nb-dc-18-10d": [("α", 3), ("β", 4)],
-    "nb-dc-18-10e": [("α", 1), ("β", 4), ("γ", 5)],
+    "nb-dc-18-10e": [("α", 1, 90), ("β", 4), ("γ", 5)],   # a third number: the direction in degrees (90 = straight down)
     "nb-dc-18-12": [("α", 5), ("β", 4), ("γ", 3), ("δ", 2)],
     "nb-dc-18-9a": [("α", 2), ("β", 4)],
     "nb-dc-keto-acid-r": [("α", 8), ("β", 2)],
@@ -270,7 +270,7 @@ def main():
             segs = segments(page, clip, ERASE.get(nm.split("-", 1)[1], ()))
             out_l = []
             placed = []
-            for greek, i in DC_LABELS[nm]:
+            for greek, i, *fixed in DC_LABELS[nm]:
                 if i == "CH":   # the C of a CH₃ written as text
                     w = next(w for w in page.get_text("words") if w[4].startswith("CH") and clip.contains(fitz.Point(w[0], w[1])))
                     v = (w[0] + (w[2] - w[0]) * 0.2, (w[1] + w[3]) / 2)
@@ -280,8 +280,8 @@ def main():
                 ink = np.array(im.split()[3], float)
                 cx, cy = (v[0] - clip.x0) * Z - left, (v[1] - clip.y0) * Z - top
                 best = None
-                for k in range(16):
-                    ang = k * math.pi / 8
+                for k in ([0] if fixed else range(16)):
+                    ang = math.radians(fixed[0]) if fixed else k * math.pi / 8
                     for r in (34, 44):
                         X, Y = cx + r * math.cos(ang), cy + r * math.sin(ang)
                         x0, y0, x1, y1 = int(X - 16), int(Y - 18), int(X + 16), int(Y + 18)
