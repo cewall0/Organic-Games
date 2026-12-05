@@ -6,8 +6,9 @@
 //  The book's three rules (20.5): a ring, completely conjugated (a p orbital on every ring atom), and flat. Break one
 //  and it's nonaromatic; otherwise count π electrons: 4N+2 aromatic, 4N antiaromatic (Hückel, 20.4.1).
 //  Built 2026-12-05 at Dr. Wallace's request. Drawings: Tools/book_aromatic_cut.py → Aromaticity/arom-*.
-//  Left out until Dr. Wallace decides: 20.4 d (indene) and i (acenaphthylene), whose answer-key labels are debatable,
-//  and the cycloheptatrienyl anion (antiaromatic if flat in 20.4 g, but 20.5 b says it isn't flat).
+//  20.4 d is 2H-indene, nonaromatic (Dr. Wallace, 2026-12-05: no benzene ring on the left).
+//  Left out: 20.4 i (acenaphthylene; Dr. Wallace said leave it out, 2026-12-05). Also left out at his
+//  choice: the cycloheptatrienyl anion (antiaromatic if flat in 20.4 g, but 20.5 b says it isn't flat).
 //
 
 import SwiftUI
@@ -65,6 +66,8 @@ struct AromItem: Identifiable {
         a("20-3a", "1,3-butadiene", .nonaromatic, "Not a ring (rule 1), so it can't be aromatic or antiaromatic."),
         a("20-4h", "an open-chain triene", .nonaromatic, "Not a ring (rule 1), so it can't be aromatic or antiaromatic."),
         a("20-3b", "a twisted ring", .nonaromatic, "Not flat (rule 3): the p orbitals can't all overlap."),
+        a("20-4d", "2H-indene", .nonaromatic,
+          "Not completely conjugated (rule 2): the ring carbon at the far right is a CH₂ (H's not drawn), sp³ with no p orbital."),
         a("20-3c", "a ring with a CH₂", .nonaromatic,
           "Not completely conjugated (rule 2): the CH₂ at the top is sp³, with no p orbital."),
         a("cyclopentadiene", "cyclopentadiene", .nonaromatic,

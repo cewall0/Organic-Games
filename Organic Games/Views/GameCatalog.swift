@@ -90,6 +90,10 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Hybridization", type: .game4, style: .tiles),
                         GameEntry(title: "Alkyl Groups", type: .game5, style: .tiles),
                     ]),
+                    Section(title: "Ch. 4 Resonance", games: [
+                        GameEntry(title: ResonanceChargeView.title, type: .resonanceCharge, style: .quiz, isPlus: true,
+                                  mastery: [(ResonanceChargeView.setID, ResonanceChargeView.keys)]),
+                    ], link: textbook("resonance-rules")),
                     Section(title: "Ch. 8 Nucleophiles & Electrophiles", games: [
                         GameEntry(title: NEGame.nucleophile.title, type: .findNucleophile, style: .quiz, isPlus: true,
                                   mastery: [(NEGame.nucleophile.setID, NEGame.nucleophile.keys)]),

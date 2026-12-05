@@ -185,6 +185,8 @@ struct GameChoiceView: View {
                     NucElecView(game: .electrophile)
                 case .drawArrow:
                     DrawArrowView()
+                case .resonanceCharge:
+                    ResonanceChargeView()
                 case .rxnTilesCh16:
                     TileGameView(pile: .ch16)
                 case .aromaticDirectors:

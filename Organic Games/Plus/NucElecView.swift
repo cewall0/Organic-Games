@@ -292,23 +292,21 @@ struct SitePicker: View {
         return ZStack(alignment: .topLeading) {
             Image(image).resizable().interpolation(.high).frame(width: w, height: h)
                 .accessibilityHidden(true)
-            Canvas { ctx, _ in
-                for (i, color) in marks {
-                    guard i < sites.count else { continue }
-                    let t = sites[i]
-                    let a = CGPoint(x: t.1 * w, y: t.2 * h), b = CGPoint(x: t.3 * w, y: t.4 * h)
-                    if t.0 == "bond" {
-                        var p = Path(); p.move(to: a); p.addLine(to: b)
-                        ctx.stroke(p, with: .color(color.opacity(0.75)), style: StrokeStyle(lineWidth: 9, lineCap: .round))
-                    } else {
-                        let r: CGFloat = 13
-                        ctx.stroke(Path(ellipseIn: CGRect(x: a.x - r, y: a.y - r, width: 2 * r, height: 2 * r)),
-                                   with: .color(color.opacity(0.85)), lineWidth: 3.5)
-                    }
+            // the marks: a colored stroke over a bond, a ring around an atom (drawn as shapes, so a ring at the
+            // drawing's edge isn't cut off)
+            ForEach(marks.keys.sorted().filter { $0 < sites.count }, id: \.self) { i in
+                let t = sites[i], color = marks[i] ?? .clear
+                if t.0 == "bond" {
+                    Path { p in p.move(to: CGPoint(x: t.1 * w, y: t.2 * h)); p.addLine(to: CGPoint(x: t.3 * w, y: t.4 * h)) }
+                        .stroke(color.opacity(0.75), style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                        .frame(width: w, height: h)
+                        .allowsHitTesting(false).accessibilityHidden(true)
+                } else {
+                    Circle().stroke(color.opacity(0.85), lineWidth: 3.5).frame(width: 26, height: 26)
+                        .position(x: t.1 * w, y: t.2 * h)
+                        .allowsHitTesting(false).accessibilityHidden(true)
                 }
             }
-            .frame(width: w, height: h)
-            .allowsHitTesting(false)
             // one invisible element per site, for VoiceOver (and UI tests); a tap anywhere picks the nearest site
             ForEach(Array(sites.enumerated()), id: \.offset) { i, t in
                 Color.clear.frame(width: 6, height: 6).position(x: (t.1 + t.3) / 2 * w, y: (t.2 + t.4) / 2 * h)

@@ -943,7 +943,7 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["It's aromatic"].waitForExistence(timeout: 3))
         shot(app, "14b Aromatic, pyrrole wrong")
         app.terminate()
-        for (id, k) in [("arom-20-4b", "Antiaromatic"), ("arom-cot", "Nonaromatic"), ("arom-cot-dianion", "Aromatic"), ("arom-20-3c", "Nonaromatic")] {
+        for (id, k) in [("arom-20-4b", "Antiaromatic"), ("arom-cot", "Nonaromatic"), ("arom-cot-dianion", "Aromatic"), ("arom-20-3c", "Nonaromatic"), ("arom-20-4d", "Nonaromatic")] {
             app = launch(["-freeRounds.aromaticity-ch20", "0", "-firstItem", id])
             openTopicGame(app, "Basics", "Antiaromatic")
             XCTAssertTrue(app.buttons[k].waitForExistence(timeout: 10))
@@ -1038,6 +1038,38 @@ final class OrganicGamesUITests: XCTestCase {
             app.descendants(matching: .any)["site-\(e)"].tap()
             XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
             shot(app, "17f Arrow, \(id) answer")
+            app.terminate()
+        }
+    }
+
+    /// Ch. 4 Where Does the Charge Go?: a wrong set, try again, then the right set; then every molecule
+    func test45_ResonanceCharge() {
+        var app = launch(["-freeRounds.resonance-charge-ch4", "0", "-firstItem", "rs-4-12"])
+        openTopicGame(app, "Basics", "Where Does the Charge Go")
+        XCTAssertTrue(app.descendants(matching: .any)["site-0"].waitForExistence(timeout: 10))
+        shot(app, "18a Charge, phenoxide")
+        for i in [0, 1, 3] { app.descendants(matching: .any)["site-\(i)"].tap() }
+        shot(app, "18b Charge, picked")
+        button(app, containing: "Check").tap()
+        XCTAssertTrue(app.staticTexts["Not quite"].waitForExistence(timeout: 3))
+        shot(app, "18c Charge, not quite")
+        app.buttons["Try again"].tap()
+        for i in [2, 5] { app.descendants(matching: .any)["site-\(i)"].tap() }
+        button(app, containing: "Check").tap()
+        XCTAssertTrue(app.staticTexts["Correct, after a miss"].waitForExistence(timeout: 3))
+        shot(app, "18d Charge, phenoxide answer")
+        app.terminate()
+        for (id, ans) in [("rs-4-3a", [1, 3]), ("rs-4-3b", [2]), ("rs-4-4", [0, 2, 4]), ("rs-4-5", [0, 1, 2, 3, 4, 5, 6]), ("rs-4-6", [6, 4]),
+                          ("rs-4-7", [0, 2, 4]), ("rs-4-8", [8, 3, 6, 4]), ("rs-4-9", [0, 3]), ("rs-4-10", [1, 2]), ("rs-4-11", [0, 1, 2, 3, 4]),
+                          ("rs-4-13", [0, 3, 5]), ("rs-4-15", [0, 2, 4])] {
+            app = launch(["-freeRounds.resonance-charge-ch4", "0", "-firstItem", id])
+            openTopicGame(app, "Basics", "Where Does the Charge Go")
+            XCTAssertTrue(app.descendants(matching: .any)["site-0"].waitForExistence(timeout: 10))
+            shot(app, "18e Charge, \(id) question")
+            for i in ans { app.descendants(matching: .any)["site-\(i)"].tap() }
+            button(app, containing: "Check").tap()
+            XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+            shot(app, "18f Charge, \(id) answer")
             app.terminate()
         }
     }
