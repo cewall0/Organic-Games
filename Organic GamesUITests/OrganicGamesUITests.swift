@@ -765,4 +765,60 @@ final class OrganicGamesUITests: XCTestCase {
         bar.tap(); Thread.sleep(forTimeInterval: 0.45)
         shot(app, "as8 chemical shifts")
     }
+
+    private func openAromatics(_ app: XCUIApplication) {
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: "Build the Product: Aromatics")
+        var n = 0
+        while !(row.exists && row.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+        row.tap()
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+    }
+
+    /// Aromatics: ethylbenzene + HNO₃ — NO₂ meta gets the o,p hint, para is right. Anisole Birch: vertical gets the
+    /// donor hint, slanted is right. Benzaldehyde + Friedel–Crafts: No reaction. Nitrobenzene + Fe/HCl: NH₂ on top.
+    func test25_AromaticBuild() {
+        var app = launch(["-freeRounds.build-aromatic", "0", "-firstItem", "ar-K"])
+        openAromatics(app)
+        shot(app, "83 Aromatics, ethylbenzene nitration")
+        app.buttons["N O 2, nitro"].tap(); app.buttons["meta, right: empty"].tap()
+        XCTAssertTrue(app.buttons["meta, right: N O 2, nitro"].waitForExistence(timeout: 3))
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'ortho, para director'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "84 Aromatics, o-p hint")
+        app.buttons["Try again"].tap()
+        app.buttons["meta, right: N O 2, nitro"].tap()
+        app.buttons["N O 2, nitro"].tap(); app.buttons["para: empty"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "85 Aromatics, para correct")
+        app.terminate()
+
+        app = launch(["-freeRounds.build-aromatic", "0", "-firstItem", "ar-W"])
+        openAromatics(app)
+        app.buttons["1,4-diene, double bonds on the vertical sides"].tap()
+        shot(app, "86 Aromatics, anisole Birch vertical")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'donates electrons'")).firstMatch.waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        app.buttons["1,4-diene, slanted double bonds, one at the top carbon"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "87 Aromatics, anisole Birch correct")
+        app.terminate()
+
+        app = launch(["-freeRounds.build-aromatic", "0", "-firstItem", "ar-M"])
+        openAromatics(app)
+        app.buttons["No reaction"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct!'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "88 Aromatics, no reaction")
+        app.terminate()
+
+        app = launch(["-freeRounds.build-aromatic", "0", "-firstItem", "ar-I"])
+        openAromatics(app)
+        app.buttons["N H 2, amino"].tap(); app.buttons["top carbon: N O 2, nitro"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct!'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "89 Aromatics, aniline correct")
+    }
 }

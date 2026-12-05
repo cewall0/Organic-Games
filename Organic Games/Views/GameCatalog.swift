@@ -167,8 +167,8 @@ struct GameTopic: Identifiable, Hashable {
                                   mastery: [("rxn-tiles-ch17", TilePile.carbonyl.keys)]),
                     ], link: textbook("carbonyl-reaction-summary")),
                     Section(title: "Ch. 21 Aromatic Reactions", games: [
-                        GameEntry(title: "Benzene Roadmap", type: .aromaticRoadmap, style: .quiz, isPlus: true,
-                                  mastery: [(BenzeneRoadmapView.setID, RoadmapQuestion.all.map(\.id))]),
+                        GameEntry(title: "Build the Product: Aromatics", type: .aromaticBuild, style: .build, isPlus: true,
+                                  mastery: [(AromaticBuildView.setID, AromaticBuildView.keys)]),
                         GameEntry(title: "Director Blitz", type: .aromaticDirectors, style: .blitz, isPlus: true,
                                   mastery: [(DirectorBlitzView.setID, DirectorQuestion.all.map(\.id))]),
                     ], link: textbook("aromatic-reactions-introduction")),

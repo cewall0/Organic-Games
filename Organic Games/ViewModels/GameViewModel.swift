@@ -109,7 +109,7 @@ final class GameViewModel {
             
         case .game7, .irSpectra, .irTiles, .msPatterns, .msTiles, .rxnPredict, .rxnReagents,
              .rxnTiles, .rxnTilesAlkene, .rxnTilesPropyne, .rxnTilesButyne, .synthesis, .mechanism, .aromaticRoadmap, .aromaticDirectors,
-             .chiralBlitz, .spotStereocenters, .isomerMatch, .fischerRS, .nmrCount, .nmrShift, .nmrC13, .nmrDEPT, .rxnBuild, .rxnBuildAlkyne, .aaClasses, .aaLookAlikes, .aaCharge, .nmrSplit, .rxnBuildCarbonyl, .rxnReagentsCarbonyl, .rxnTilesCarbonyl,
+             .chiralBlitz, .spotStereocenters, .isomerMatch, .fischerRS, .nmrCount, .nmrShift, .nmrC13, .nmrDEPT, .rxnBuild, .rxnBuildAlkyne, .aaClasses, .aaLookAlikes, .aaCharge, .nmrSplit, .rxnBuildCarbonyl, .rxnReagentsCarbonyl, .rxnTilesCarbonyl, .aromaticBuild,
              .rxn9Predict, .rxn9Reagents, .rxn9Tiles:
             // No tile game: these have their own views.
             break
