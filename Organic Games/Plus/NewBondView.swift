@@ -25,6 +25,8 @@ struct NBItem: Identifiable {
     let note: String
 
     var bonds: [[Double]] { newBondBonds[product] ?? [] }
+    /// the book's own mechanism drawings for this reaction, in order
+    var mechanism: [String] { (NBItem.mechanisms[String(id.dropFirst(3))] ?? []).map { "nbm-" + $0 } }
 }
 
 extension NBItem {
@@ -40,6 +42,18 @@ extension NBItem {
     static let michael = "The enolate's α-carbon adds to the β-carbon of the C=C. Find the carbon α to one C=O and the carbon β to the other."
     static let alkyl = "The enolate's α-carbon attacked CH₃Br. Which carbon came from CH₃Br?"
 
+    static let mechanisms: [String: [String]] = [
+        "aldol-enone": ["aldol"], "aldol-oh": ["aldol"],
+        "chalcone": ["crossed-aldol"], "crossed-oh": ["crossed-aldol"], "jasmine": ["crossed-aldol"],
+        "ring-aldol": ["ring-aldol"],
+        "claisen": ["claisen"], "dieckmann": ["dieckmann"],
+        "crossed-claisen": ["crossed-claisen"], "acetone-claisen": ["acetone-claisen"],
+        "michael-mvk": ["michael"], "michael-cn": ["michael"], "michael-malonate": ["michael"],
+        "robinson": ["robinson-1", "robinson-2"],
+        "acetoacetic": ["sn2", "decarboxylation"], "malonic": ["sn2", "malonic-1", "malonic-2"],
+        "alkylation": ["sn2"],
+    ]
+
     static let all: [NBItem] = [
         n("aldol-enone", "aldol product", "Aldol condensation", [3], ["2-acetone"], hint: thumbCC,
           "Two acetones: one's α-carbon adds to the other's C=O carbon, and losing water makes the C=C."),
@@ -49,7 +63,7 @@ extension NBItem {
           "Two acetones: the enolate's α-carbon adds to the other acetone's C=O carbon, which becomes the C–OH."),
         n("crossed-oh", "crossed aldol (before dehydration)", "Crossed aldol addition", [8], ["acetone"], plus: "PhCHO", hint: aldolOH,
           "Acetone's α-carbon adds to benzaldehyde's C=O carbon, which becomes the C–OH."),
-        n("jasmine", "jasmine aldehyde", "Crossed aldol condensation", [7], [], startNote: "benzaldehyde + heptanal", hint: thumbCC,
+        n("jasmine", "jasmine aldehyde", "Crossed aldol condensation", [7], ["benzaldehyde-heptanal"], hint: thumbCC,
           "Cover each half at the C=C: benzaldehyde on one side, heptanal (CH₃(CH₂)₅CHO) on the other. Heptanal's α-carbon made the bond."),
         n("ring-aldol", "cyclopentenone", "Intramolecular aldol", [4], ["diketone"],
           hint: "One molecule with two C=O's: a CH₃ on one end attacks the other C=O, closing the ring. Losing water makes the C=C.",
@@ -105,6 +119,7 @@ struct NewBondView: View {
     @State private var missed = false
     @State private var correctCount = 0
     @State private var showPaywall = false
+    @State private var showMechanism = false
 
     private var roundDone: Bool { !round.isEmpty && index >= round.count }
     private var locked: Bool { !plus.isPlus && freeRoundsUsed >= 1 }
@@ -194,6 +209,16 @@ struct NewBondView: View {
                 let title = phase == .shown ? "Here it is" : missed ? "Correct, after a miss" : "Correct!"
                 result(title: title, ok: phase == .right, line: r.note)
                 madeFrom(r)
+                if !r.mechanism.isEmpty {
+                    Button { showMechanism = true } label: {
+                        Label("See the mechanism", systemImage: "arrow.triangle.branch")
+                            .font(.headline).frame(maxWidth: .infinity, minHeight: 48)
+                    }
+                    .buttonStyle(.bordered).tint(.blue)
+                    .sheet(isPresented: $showMechanism) {
+                        NavigationStack { MechanismSheet(title: r.reaction, images: r.mechanism) }
+                    }
+                }
                 PlusWideButton(title: index + 1 < round.count ? "Next" : "Finish round") { next() }
                     .id("why")
             }
@@ -340,5 +365,42 @@ private struct BondPicker: View {
         }
         guard let best, best.1 < 26 else { return nil }
         return best.0
+    }
+}
+
+/// The book's mechanism drawings, full width on white, pinch to zoom
+private struct MechanismSheet: View {
+    let title: String
+    let images: [String]
+    @Environment(\.dismiss) private var dismiss
+    @State private var zoom: CGFloat = 1
+    @GestureState private var pinch: CGFloat = 1
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView([.vertical, .horizontal]) {
+                VStack(spacing: 24) {
+                    ForEach(images, id: \.self) { name in
+                        let size = UIImage(named: name)?.size ?? CGSize(width: 300, height: 200)
+                        let w = min(geo.size.width - 24, size.width * 1.4) * zoom * pinch
+                        Image(name).resizable().interpolation(.high).scaledToFit()
+                            .frame(width: w)
+                            .accessibilityLabel("\(title) mechanism from the book")
+                            .accessibilityIdentifier("mechanism")
+                    }
+                    Text("Pinch to zoom").font(.caption).foregroundStyle(.gray)
+                }
+                .padding(12)
+                .frame(minWidth: geo.size.width)
+            }
+            .gesture(MagnifyGesture()
+                .updating($pinch) { v, s, _ in s = v.magnification }
+                .onEnded { v in zoom = min(4, max(1, zoom * v.magnification)) })
+        }
+        .background(Color.white)
+        .environment(\.colorScheme, .light)
+        .navigationTitle(title + " mechanism")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
     }
 }

@@ -822,6 +822,24 @@ final class OrganicGamesUITests: XCTestCase {
         app.descendants(matching: .any)["bond-10"].tap()
         XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
         shot(app, "9n New bond, Robinson both")
+        let mech = app.buttons["See the mechanism"]
+        var n = 0
+        while !(mech.exists && mech.isHittable) && n < 5 { app.swipeUp(); n += 1 }
+        mech.tap()
+        XCTAssertTrue(app.images["mechanism"].firstMatch.waitForExistence(timeout: 5))
+        shot(app, "9o New bond, Robinson mechanism")
+        app.buttons["Done"].tap()
+        app.terminate()
+
+        app = launch(["-freeRounds.new-bond-ch18", "0", "-firstItem", "nb-jasmine"])
+        open(app)
+        XCTAssertTrue(app.descendants(matching: .any)["bond-7"].waitForExistence(timeout: 10))
+        app.descendants(matching: .any)["bond-7"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+        shot(app, "9p New bond, jasmine made from")
+        app.buttons["See the mechanism"].tap()
+        XCTAssertTrue(app.images["mechanism"].firstMatch.waitForExistence(timeout: 5))
+        shot(app, "9q New bond, crossed aldol mechanism")
     }
 
     /// 1.10 App Store screenshots (TEST_RUNNER_SHOT_SET=appstore110): the new games mid-play, as a Plus member
