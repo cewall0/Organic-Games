@@ -165,6 +165,8 @@ struct GameChoiceView: View {
                     Ch21ReagentsView()
                 case .rxnTilesCh21:
                     TileGameView(pile: .ch21)
+                case .newBond:
+                    NewBondView()
                 case .aromaticDirectors:
                     DirectorBlitzView()
                 case .chiralBlitz:

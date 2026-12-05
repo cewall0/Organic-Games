@@ -788,6 +788,42 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "9i Ch21 reaction tiles")
     }
 
+    /// Ch. 18 Find the New Bond: a wrong bond gets the hint, the right one shows what it was made from; Robinson needs both bonds
+    func test33_NewBond() {
+        func open(_ app: XCUIApplication) {
+            let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+            let row = button(app, containing: "Find the New Bond")
+            var n = 0
+            while !(row.exists && row.isHittable) && n < 10 { app.swipeUp(); n += 1 }
+            row.tap()
+        }
+        var app = launch(["-freeRounds.new-bond-ch18", "0", "-firstItem", "nb-claisen"])
+        open(app)
+        let product = app.otherElements["product"]
+        XCTAssertTrue(app.descendants(matching: .any)["bond-4"].waitForExistence(timeout: 10))
+        shot(app, "9j New bond, Claisen")
+        app.descendants(matching: .any)["bond-2"].tap()
+        XCTAssertTrue(app.staticTexts["Not that one"].waitForExistence(timeout: 3))
+        shot(app, "9k New bond, wrong")
+        app.buttons["Try again"].tap()
+        app.descendants(matching: .any)["bond-4"].tap()
+        XCTAssertTrue(app.staticTexts["Correct, after a miss"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Made from"].exists)
+        shot(app, "9l New bond, Claisen found")
+        _ = product
+        app.terminate()
+
+        app = launch(["-freeRounds.new-bond-ch18", "0", "-firstItem", "nb-robinson"])
+        open(app)
+        XCTAssertTrue(app.descendants(matching: .any)["bond-6"].waitForExistence(timeout: 10))
+        app.descendants(matching: .any)["bond-6"].tap()
+        XCTAssertTrue(app.staticTexts["One found. Tap the other new bond."].waitForExistence(timeout: 3))
+        shot(app, "9m New bond, Robinson one found")
+        app.descendants(matching: .any)["bond-10"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+        shot(app, "9n New bond, Robinson both")
+    }
+
     /// 1.10 App Store screenshots (TEST_RUNNER_SHOT_SET=appstore110): the new games mid-play, as a Plus member
     func testZ2_AppStoreScreens110() throws {
         guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore110" else { throw XCTSkip("App Store screenshots only on request") }

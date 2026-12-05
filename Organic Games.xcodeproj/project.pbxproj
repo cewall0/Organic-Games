@@ -50,6 +50,8 @@
 		D1A7E5000000000000000218 /* AlcoholReagentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000217 /* AlcoholReagentsView.swift */; };
 		D1A7E500000000000000021C /* Ch13ReagentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E500000000000000021B /* Ch13ReagentsView.swift */; };
 		D1A7E500000000000000021E /* Ch21ReagentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E500000000000000021D /* Ch21ReagentsView.swift */; };
+		D1A7E5000000000000000222 /* NewBondBonds.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000221 /* NewBondBonds.swift */; };
+		D1A7E5000000000000000220 /* NewBondView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E500000000000000021F /* NewBondView.swift */; };
 		D1A7E500000000000000021A /* BookReagentsGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000219 /* BookReagentsGame.swift */; };
 		D1A7E5000000000000000206 /* SideChainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000205 /* SideChainView.swift */; };
 		D1A7E5000000000000000208 /* LookAlikesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000207 /* LookAlikesView.swift */; };
@@ -114,6 +116,8 @@
 		D1A7E5000000000000000217 /* AlcoholReagentsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlcoholReagentsView.swift; sourceTree = "<group>"; };
 		D1A7E500000000000000021B /* Ch13ReagentsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Ch13ReagentsView.swift; sourceTree = "<group>"; };
 		D1A7E500000000000000021D /* Ch21ReagentsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Ch21ReagentsView.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000221 /* NewBondBonds.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NewBondBonds.swift; sourceTree = "<group>"; };
+		D1A7E500000000000000021F /* NewBondView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NewBondView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000219 /* BookReagentsGame.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BookReagentsGame.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000211 /* CarbonylReagentsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CarbonylReagentsView.swift; sourceTree = "<group>"; };
 		D1A7E500000000000000020F /* CarbonylBuildView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CarbonylBuildView.swift; sourceTree = "<group>"; };
@@ -251,6 +255,8 @@
 				D1A7E5000000000000000217 /* AlcoholReagentsView.swift */,
 				D1A7E500000000000000021B /* Ch13ReagentsView.swift */,
 				D1A7E500000000000000021D /* Ch21ReagentsView.swift */,
+				D1A7E5000000000000000221 /* NewBondBonds.swift */,
+				D1A7E500000000000000021F /* NewBondView.swift */,
 				D1A7E5000000000000000219 /* BookReagentsGame.swift */,
 				D1A7E5000000000000000205 /* SideChainView.swift */,
 				D1A7E5000000000000000207 /* LookAlikesView.swift */,
@@ -418,6 +424,8 @@
 				D1A7E5000000000000000218 /* AlcoholReagentsView.swift in Sources */,
 				D1A7E500000000000000021C /* Ch13ReagentsView.swift in Sources */,
 				D1A7E500000000000000021E /* Ch21ReagentsView.swift in Sources */,
+				D1A7E5000000000000000222 /* NewBondBonds.swift in Sources */,
+				D1A7E5000000000000000220 /* NewBondView.swift in Sources */,
 				D1A7E500000000000000021A /* BookReagentsGame.swift in Sources */,
 				D1A7E5000000000000000206 /* SideChainView.swift in Sources */,
 				D1A7E5000000000000000208 /* LookAlikesView.swift in Sources */,

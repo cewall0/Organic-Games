@@ -180,6 +180,10 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Reaction Tiles", type: .rxnTilesCarbonyl, style: .tiles, isPlus: true,
                                   mastery: [("rxn-tiles-ch17", TilePile.carbonyl.keys)]),
                     ], link: textbook("carbonyl-reaction-summary")),
+                    Section(title: "Ch. 18 Enolates", games: [
+                        GameEntry(title: "Find the New Bond", type: .newBond, style: .quiz, isPlus: true,
+                                  mastery: [(NewBondView.setID, NewBondView.keys)]),
+                    ], link: textbook("enolate-reaction-summary")),
                     Section(title: "Ch. 21 Aromatic Reactions", games: [
                         GameEntry(title: "Build the Product: Aromatics", type: .aromaticBuild, style: .build, isPlus: true,
                                   mastery: [(AromaticBuildView.setID, AromaticBuildView.keys)]),
