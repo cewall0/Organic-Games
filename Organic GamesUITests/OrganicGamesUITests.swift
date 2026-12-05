@@ -842,6 +842,28 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "9q New bond, crossed aldol mechanism")
     }
 
+    /// Acetoacetic and malonic: answer, "Made from", and the mechanism sheet (scrolled)
+    func test34_NewBondSynthesisMechanisms() {
+        for (id, label) in [("nb-acetoacetic", "acetoacetic"), ("nb-malonic", "malonic"), ("nb-michael-cn", "michael-cn")] {
+            let bond = id == "nb-michael-cn" ? "bond-2" : "bond-3"
+            let app = launch(["-freeRounds.new-bond-ch18", "0", "-firstItem", id])
+            let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+            let row = button(app, containing: "Find the New Bond")
+            var n = 0
+            while !(row.exists && row.isHittable) && n < 10 { app.swipeUp(); n += 1 }
+            row.tap()
+            XCTAssertTrue(app.descendants(matching: .any)[bond].waitForExistence(timeout: 10))
+            shot(app, "10 \(label) 1 question")
+            app.descendants(matching: .any)[bond].tap()
+            XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+            shot(app, "10 \(label) 2 answer")
+            app.buttons[id == "nb-michael-cn" ? "See the mechanism" : "See the steps"].tap()
+            XCTAssertTrue(app.images["mechanism"].firstMatch.waitForExistence(timeout: 5))
+            shot(app, "10 \(label) 3 steps")
+            app.terminate()
+        }
+    }
+
     /// 1.10 App Store screenshots (TEST_RUNNER_SHOT_SET=appstore110): the new games mid-play, as a Plus member
     func testZ2_AppStoreScreens110() throws {
         guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore110" else { throw XCTSkip("App Store screenshots only on request") }

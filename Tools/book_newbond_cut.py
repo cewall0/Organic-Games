@@ -66,10 +66,11 @@ MECHS = {   # the book's own mechanisms, kept in color
     "michael": (516, 225, 370, 705, 755),
     "robinson-1": (518, 210, 222, 775, 548),
     "robinson-2": (518, 160, 622, 775, 975),
-    "sn2": (506, 145, 88, 792, 209),
-    "decarboxylation": (514, 270, 88, 700, 360),
-    "malonic-1": (514, 170, 600, 760, 707),
-    "malonic-2": (514, 170, 726, 760, 815),
+}
+STEPS = {   # each molecule of the Reaction Summary's schemes (18.9 i, j, c), to stack top to bottom with the reagents between
+    "acetoacetic": [(520, 508, 280, 607, 355), (520, 647, 274, 743, 340), (520, 781, 274, 882, 330), (520, 785, 356, 882, 420)],
+    "malonic": [(520, 508, 480, 609, 560), (520, 651, 480, 746, 545), (520, 784, 480, 882, 536), (520, 779, 563, 882, 627)],
+    "alkylation": [(520, 98, 412, 190, 474), (520, 236, 412, 324, 474), (520, 367, 412, 456, 474)],
 }
 # colored arrows and labels whitened (not on p. 515–516, where the molecules themselves are drawn in color)
 WHITEN = {"ethyl-acetate", "ethyl-benzoate", "acetone", "ethyl-benzoate2",
@@ -81,6 +82,7 @@ ERASE = {   # name: rects in 110-dpi pixels whose ink and lines go (an arrow ins
     "mvk": [(388, 600, 413, 640)],
     "acrylonitrile": [(405, 155, 434, 183)],
     "benzaldehyde-heptanal": [(281, 549, 318, 563)],
+    "steps-alkylation-2": [(319, 412, 340, 436)],   # the H₃C of CH₃Br over the next arrow
 }
 
 
@@ -201,8 +203,8 @@ def main():
             g.text((cx + 6, cy - 6), str(i), fill=(255, 0, 0), font_size=36)
         dbg.save(f"{out}/{nm}-bonds.png")
         data[nm] = norm
-    for name, box in MECHS.items():
-        a, _ = render(d, box, False)
+    for name, box in [*MECHS.items(), *((f"steps-{k}-{i + 1}", b) for k, v in STEPS.items() for i, b in enumerate(v))]:
+        a, _ = render(d, box, False, erase=ERASE.get(name, ()))
         im = to_color(a); nm = "nbm-" + name
         im.save(f"{out}/{nm}.png")
         if assets:

@@ -25,8 +25,8 @@ struct NBItem: Identifiable {
     let note: String
 
     var bonds: [[Double]] { newBondBonds[product] ?? [] }
-    /// the book's own mechanism drawings for this reaction, in order
-    var mechanism: [String] { (NBItem.mechanisms[String(id.dropFirst(3))] ?? []).map { "nbm-" + $0 } }
+    /// after the answer: the book's mechanism for these molecules, or its step-by-step scheme when it has no exact mechanism
+    var more: NBMore? { NBItem.more[String(id.dropFirst(3))] }
 }
 
 extension NBItem {
@@ -42,16 +42,20 @@ extension NBItem {
     static let michael = "The enolate's α-carbon adds to the β-carbon of the C=C. Find the carbon α to one C=O and the carbon β to the other."
     static let alkyl = "The enolate's α-carbon attacked CH₃Br. Which carbon came from CH₃Br?"
 
-    static let mechanisms: [String: [String]] = [
-        "aldol-enone": ["aldol"], "aldol-oh": ["aldol"],
-        "chalcone": ["crossed-aldol"], "crossed-oh": ["crossed-aldol"], "jasmine": ["crossed-aldol"],
-        "ring-aldol": ["ring-aldol"],
-        "claisen": ["claisen"], "dieckmann": ["dieckmann"],
-        "crossed-claisen": ["crossed-claisen"], "acetone-claisen": ["acetone-claisen"],
-        "michael-mvk": ["michael"], "michael-cn": ["michael"], "michael-malonate": ["michael"],
-        "robinson": ["robinson-1", "robinson-2"],
-        "acetoacetic": ["sn2", "decarboxylation"], "malonic": ["sn2", "malonic-1", "malonic-2"],
-        "alkylation": ["sn2"],
+    private static let sameAldol = "Same arrows as your reaction. The book shows them with acetone + benzaldehyde."
+    private static let sameMichael = "Same arrows as your reaction. The book shows them with a malonic ester enolate + methyl vinyl ketone."
+    static let more: [String: NBMore] = [
+        "aldol-enone": .mechanism(["aldol"]), "aldol-oh": .mechanism(["aldol"]), "crossed-oh": .mechanism(["crossed-aldol"]),
+        "chalcone": .mechanism(["crossed-aldol"], note: sameAldol), "jasmine": .mechanism(["crossed-aldol"], note: sameAldol),
+        "ring-aldol": .mechanism(["ring-aldol"]),
+        "claisen": .mechanism(["claisen"]), "dieckmann": .mechanism(["dieckmann"]),
+        "crossed-claisen": .mechanism(["crossed-claisen"]), "acetone-claisen": .mechanism(["acetone-claisen"]),
+        "michael-mvk": .mechanism(["michael"], note: sameMichael), "michael-cn": .mechanism(["michael"], note: sameMichael),
+        "michael-malonate": .mechanism(["michael"]),
+        "robinson": .mechanism(["robinson-1", "robinson-2"]),
+        "acetoacetic": .steps("acetoacetic", ["1) NaOEt\n2) CH₃Br", "H⁺, heat", "– CO₂"]),
+        "malonic": .steps("malonic", ["1) NaOEt\n2) CH₃Br", "H⁺, heat", "– CO₂"]),
+        "alkylation": .steps("alkylation", ["LDA", "CH₃Br"]),
     ]
 
     static let all: [NBItem] = [
@@ -95,6 +99,18 @@ extension NBItem {
     ]
 
     static func byID(_ id: String) -> NBItem? { all.first { $0.id == id } }
+}
+
+struct NBMore {
+    let isSteps: Bool
+    let images: [String]
+    var note: String? = nil
+    var reagents: [String] = []   // steps: what goes on each arrow between the drawings
+    static func mechanism(_ names: [String], note: String? = nil) -> NBMore { NBMore(isSteps: false, images: names.map { "nbm-" + $0 }, note: note) }
+    /// the Reaction Summary's (18.9) molecules one under another, with the reagents on the arrows between
+    static func steps(_ name: String, _ reagents: [String]) -> NBMore {
+        NBMore(isSteps: true, images: (1...reagents.count + 1).map { "nbm-steps-\(name)-\($0)" }, reagents: reagents)
+    }
 }
 
 struct NewBondView: View {
@@ -209,14 +225,15 @@ struct NewBondView: View {
                 let title = phase == .shown ? "Here it is" : missed ? "Correct, after a miss" : "Correct!"
                 result(title: title, ok: phase == .right, line: r.note)
                 madeFrom(r)
-                if !r.mechanism.isEmpty {
+                if let more = r.more {
                     Button { showMechanism = true } label: {
-                        Label("See the mechanism", systemImage: "arrow.triangle.branch")
+                        Label(more.isSteps ? "See the steps" : "See the mechanism",
+                              systemImage: more.isSteps ? "list.number" : "arrow.triangle.branch")
                             .font(.headline).frame(maxWidth: .infinity, minHeight: 48)
                     }
                     .buttonStyle(.bordered).tint(.blue)
                     .sheet(isPresented: $showMechanism) {
-                        NavigationStack { MechanismSheet(title: r.reaction, images: r.mechanism) }
+                        NavigationStack { MechanismSheet(title: r.reaction + (more.isSteps ? " steps" : " mechanism"), images: more.images, note: more.note, reagents: more.reagents) }
                     }
                 }
                 PlusWideButton(title: index + 1 < round.count ? "Next" : "Finish round") { next() }
@@ -372,6 +389,8 @@ private struct BondPicker: View {
 private struct MechanismSheet: View {
     let title: String
     let images: [String]
+    var note: String? = nil
+    var reagents: [String] = []
     @Environment(\.dismiss) private var dismiss
     @State private var zoom: CGFloat = 1
     @GestureState private var pinch: CGFloat = 1
@@ -379,14 +398,28 @@ private struct MechanismSheet: View {
     var body: some View {
         GeometryReader { geo in
             ScrollView([.vertical, .horizontal]) {
-                VStack(spacing: 24) {
-                    ForEach(images, id: \.self) { name in
+                VStack(spacing: reagents.isEmpty ? 24 : 6) {
+                    if let note {
+                        Text(note).font(.subheadline).foregroundStyle(.black).multilineTextAlignment(.center)
+                            .frame(width: geo.size.width - 32)
+                    }
+                    ForEach(Array(images.enumerated()), id: \.offset) { i, name in
                         let size = UIImage(named: name)?.size ?? CGSize(width: 300, height: 200)
-                        let w = min(geo.size.width - 24, size.width * 1.4) * zoom * pinch
+                        // a step's single molecule is drawn at twice book size; a whole mechanism fits the width
+                        let w = min(geo.size.width - 24, size.width * (reagents.isEmpty ? 1.4 : 2)) * zoom * pinch
                         Image(name).resizable().interpolation(.high).scaledToFit()
                             .frame(width: w)
-                            .accessibilityLabel("\(title) mechanism from the book")
+                            .accessibilityLabel("\(title) from the book")
                             .accessibilityIdentifier("mechanism")
+                        if i < reagents.count {
+                            HStack(spacing: 12) {
+                                Image(systemName: "arrow.down").font(.system(size: 30, weight: .light))
+                                Text(reagents[i]).font(.body)
+                            }
+                            .foregroundStyle(.black)
+                            .padding(.vertical, 4)
+                            .accessibilityElement(children: .combine)
+                        }
                     }
                     Text("Pinch to zoom").font(.caption).foregroundStyle(.gray)
                 }
@@ -399,7 +432,7 @@ private struct MechanismSheet: View {
         }
         .background(Color.white)
         .environment(\.colorScheme, .light)
-        .navigationTitle(title + " mechanism")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
     }
