@@ -432,6 +432,7 @@ struct PlusRoundSummary: View {
             Text("\(correct) of \(total) right").font(.title.bold())
             Text("Mastered \(done) of \(keys.count) \(things)").font(.headline).foregroundStyle(.secondary)
             ProgressView(value: Double(done), total: Double(keys.count)).tint(.orange)
+            MasteryRule()
             if isPlus {
                 PlusWideButton(title: "Next round", action: next)
             } else {

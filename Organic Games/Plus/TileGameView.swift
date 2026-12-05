@@ -48,6 +48,7 @@ struct TilePile {
     let chapterURL: URL
     let pairs: [Pair]
     var header: Face? = nil     // shown above the pile (the starting material)
+    var maxPairs: Int? = nil    // big drawings: fewer pairs per pile, so the tiles stay readable
 
     var keys: [String] { pairs.map(\.key) }
 }
@@ -237,6 +238,7 @@ struct TileGameView: View {
                 .font(.headline)
             Text("Mastered \(done) of \(keys.count)").foregroundStyle(.secondary)
             ProgressView(value: Double(done), total: Double(keys.count)).tint(.orange)
+            MasteryRule()
             if plus.isPlus {
                 wideButton("Next round") { startRound() }
             } else {
@@ -285,6 +287,7 @@ struct TileGameView: View {
         let weakestFirst = mastery.practiceOrder(setID: pile.id, keys: pile.keys).compactMap { byKey[$0] }
             .filter { answers.insert($0.answerKey).inserted }
             .filter { $0.promptKey.map { prompts.insert($0).inserted } ?? true }
+            .prefix(pile.maxPairs ?? .max)
         tiles = weakestFirst.reversed().flatMap { [Tile(face: $0.a, pairKey: $0.key, isPrompt: true),
                                                    Tile(face: $0.b, pairKey: $0.key, isPrompt: false)] }
         selected = []

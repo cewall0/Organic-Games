@@ -341,6 +341,16 @@ struct CarbonylReagentsView: View {
 extension TilePile {
     /// Ch. 17: "ketone + NaBH₄ or LiAlH₄" ↔ the book's product drawing. Reactions that make the same compound
     /// (the 1° alcohol from an aldehyde, acid chloride, ester or acid) never share a pile.
+    /// What a product tile could stand for when R might be CH₃: one alcohol of each class, one ester, per pile
+    private static func tileClass(_ r: CORxn) -> String {
+        if r.answer.top == .single && r.answer.groups.contains(COPiece.oh.rawValue) && !r.answer.groups.contains(COPiece.orp.rawValue) {
+            let carbons = 1 + r.answer.groups.filter { ["R", "R′", "CH₃"].contains($0) }.count
+            return "alcohol-\(carbons)"
+        }
+        if r.answer.top == .oxo, let right = r.answer.pieces[.right], [.orp, .ome].contains(right) { return "ester" }
+        return "\(r.left)|\(r.answer.top)|\(r.answer.groups.joined(separator: ","))"
+    }
+
     static var carbonyl: TilePile {
         let reactions = CarbonylReagentsView.reactions
         return TilePile(id: "rxn-tiles-ch17", title: "Reaction Tiles: Ch. 17", chapter: "Ch. 17",
@@ -349,8 +359,9 @@ extension TilePile {
                             let reagents = r.reagents.contains(")") ? r.reagents : r.reagents.replacingOccurrences(of: "\n", with: ", ")
                             return Pair(key: r.id, a: .text("\(r.startName)\n+ \(reagents)"),
                                         b: .image(r.productImage, label: r.productName),
-                                        answerKey: "\(r.left)|\(r.answer.top)|\(r.answer.groups.joined(separator: ","))",
+                                        answerKey: tileClass(r),
                                         promptKey: r.id)
-                        })
+                        },
+                        maxPairs: 8)
     }
 }

@@ -133,6 +133,7 @@ struct NameThatSpectrumView: View {
                 .font(.headline).foregroundStyle(.secondary)
             ProgressView(value: Double(mastery.masteredCount(setID: Self.setID, keys: keys)), total: Double(keys.count))
                 .tint(.orange)
+                MasteryRule()
             if plus.isPlus {
                 wideButton("Next round") { startRound() }
             } else {

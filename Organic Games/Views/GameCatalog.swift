@@ -320,6 +320,9 @@ struct TopicView: View {
                     }
                 }
             }
+            if topic.games.contains(where: \.isPlus) {
+                Section { } footer: { MasteryRule().frame(maxWidth: .infinity) }
+            }
         }
         .navigationTitle(topic.title)
         .onAppear { FreeRounds.refresh() }   // back from a game: note a free round just used

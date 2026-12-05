@@ -1,3 +1,4 @@
+import SwiftUI
 //
 //  StudySet.swift
 //  Organic Games
@@ -94,5 +95,13 @@ final class MasteryStore {
 
     private func save() {
         if let data = try? JSONEncoder().encode(records) { UserDefaults.standard.set(data, forKey: key) }
+    }
+}
+
+/// The one-line rule shown under every "Mastered x of y"
+struct MasteryRule: View {
+    var body: some View {
+        Text("Mastered means right on the first try 3 times in a row.")
+            .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
     }
 }

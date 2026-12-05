@@ -293,6 +293,7 @@ struct SynthesisView: View {
             Text("\(correctCount) of \(round.count) right").font(.title.bold())
             Text("Mastered \(done) of \(keys.count) steps").font(.headline).foregroundStyle(.secondary)
             ProgressView(value: Double(done), total: Double(keys.count)).tint(.orange)
+            MasteryRule()
             if plus.isPlus {
                 wideButton("Next round") { startRound() }
             } else {
