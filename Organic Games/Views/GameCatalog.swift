@@ -163,6 +163,8 @@ struct GameTopic: Identifiable, Hashable {
                                   mastery: [(AlcoholBuildView.setID, AlcoholBuildView.keys)]),
                         GameEntry(title: "Name the Reagents", type: .rxnReagentsAlcohol, style: .quiz, isPlus: true,
                                   mastery: [(AlcoholReagentsView.setID, AlcoholReagentsView.keys)]),
+                        GameEntry(title: "Reaction Tiles", type: .rxnTilesAlcohol, style: .tiles, isPlus: true,
+                                  mastery: [("rxn-tiles-ch14", TilePile.alcohol.keys)]),
                     ], link: textbook("alcohol-reaction-summary")),
                     Section(title: "Ch. 17 Carbonyls", games: [
                         GameEntry(title: "Build the Product: Carbonyls", type: .rxnBuildCarbonyl, style: .build, isPlus: true,

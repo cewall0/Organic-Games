@@ -453,3 +453,32 @@ struct AlcoholReagentsView: View {
         resetQuestion()
     }
 }
+
+// MARK: Reaction Tiles (Ch. 14)
+
+extension TilePile {
+    /// Ch. 14: "2° alcohol + PBr₃" ↔ the book's product drawing. Products the book draws alike (the two esters, the two
+    /// ethers, the two alkenes) never share a pile.
+    private static func alcoholTileClass(_ r: ALRgtRxn) -> String {
+        switch r.product {
+        case "alr-dd-pr", "alr-ee-pr": return "ester"
+        case "alr-b-pr", "alr-s-pr": return "ether"
+        case "alr-c-pr", "alr-t-pr": return "alkene"
+        default: return r.product
+        }
+    }
+
+    static var alcohol: TilePile {
+        TilePile(id: "rxn-tiles-ch14", title: "Reaction Tiles: Ch. 14", chapter: "Ch. 14",
+                 chapterURL: AlcoholBuildView.chapterURL,
+                 pairs: ALRgtRxn.all.map { r in
+                     let reagents = r.reagents.contains("1)") ? r.reagents
+                         : r.reagents.replacingOccurrences(of: "\n(", with: " (").replacingOccurrences(of: "\n", with: ", ")
+                     return Pair(key: r.id, a: .text("\(r.startName)\n+ \(reagents)"),
+                                 b: .image(r.product, label: r.productName),
+                                 answerKey: alcoholTileClass(r),
+                                 promptKey: r.id)
+                 },
+                 maxPairs: 8)
+    }
+}

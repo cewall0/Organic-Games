@@ -39,4 +39,5 @@ enum GameType: String {   // raw value: remembering the last game played
     case aromaticBuild   // Organic Games Plus: Ch. 21 Build the Product: Aromatics (replaces Benzene Roadmap in the catalog)
     case alcoholBuild    // Organic Games Plus: Ch. 14 Build the Product: Alcohols
     case rxnReagentsAlcohol   // Organic Games Plus: Ch. 14 Name the Reagents: Alcohols
+    case rxnTilesAlcohol      // Organic Games Plus: Ch. 14 Reaction Tiles
 }

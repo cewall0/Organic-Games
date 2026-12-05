@@ -685,6 +685,25 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "82 Carbonyl reaction tiles")
     }
 
+    /// Ch. 14 Reaction Tiles: the pile opens with text and drawing tiles
+    func test28_AlcoholTiles() {
+        let app = launch(["-freeRounds.rxn-tiles-ch14", "0"])
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let build = button(app, containing: "Build the Product: Alcohols")
+        var n = 0
+        while !(build.exists && build.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+        let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Reaction Tiles'")).allElementsBoundByIndex
+        let below = rows.filter { $0.isHittable && $0.frame.minY > build.frame.minY }
+        XCTAssertFalse(below.isEmpty, "the Ch. 14 Reaction Tiles row")
+        below.min { $0.frame.minY < $1.frame.minY }?.tap()
+        XCTAssertTrue(app.buttons["Scramble Remaining Tiles"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'alcohol' OR label CONTAINS 'acid' OR label CONTAINS 'alkoxide' OR label CONTAINS 'thiol' OR label CONTAINS 'diol' OR label CONTAINS 'pinacol' OR label CONTAINS 'halide' OR label CONTAINS 'chloride' OR label CONTAINS 'disulfide'")).firstMatch.exists
+                      || app.buttons.containing(NSPredicate(format: "label CONTAINS '+'")).firstMatch.exists)
+        sleep(1)
+        shot(app, "9a Alcohol reaction tiles")
+    }
+
     /// 1.10 App Store screenshots (TEST_RUNNER_SHOT_SET=appstore110): the new games mid-play, as a Plus member
     func testZ2_AppStoreScreens110() throws {
         guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore110" else { throw XCTSkip("App Store screenshots only on request") }
