@@ -291,6 +291,35 @@ struct CORxn: Identifiable {
     ]
 
     static func byID(_ id: String) -> CORxn? { all.first { $0.id == id } }
+
+    /// Reactions that look alike to a student (two Fischer esterifications, two imines...) share a family
+    var family: String {
+        switch id {
+        case "co-g", "co-p1": return "fischer"
+        case "co-a1", "co-a2": return "imine"
+        case "co-c", "co-d": return "acetal"
+        case "co-k1", "co-k2", "co-l": return "hydride"
+        case "co-m", "co-n", "co-nr-ester", "co-nr-acid": return "lialh4"
+        case "co-o", "co-p2": return "aldehyde"
+        case "co-r", "co-s", "co-t", "co-u": return "grignard"
+        case "co-h1", "co-h2", "co-i": return "acid chloride"
+        default: return id
+        }
+    }
+
+    /// Shuffles a round so the same family never comes twice in a row (when that's possible)
+    static func spread(_ items: [CORxn]) -> [CORxn] {
+        var left = items.shuffled(), out: [CORxn] = []
+        while !left.isEmpty {
+            // take from the family with the most left, never the one just used, so the last few don't bunch up
+            let last = out.last?.family
+            let counts = Dictionary(grouping: left, by: \.family).mapValues(\.count)
+            let pick = left.indices.filter { left[$0].family != last }
+                .max { counts[left[$0].family]! < counts[left[$1].family]! } ?? left.startIndex
+            out.append(left.remove(at: pick))
+        }
+        return out
+    }
 }
 
 // MARK: Drawing
@@ -729,7 +758,7 @@ struct CarbonylBuildView: View {
 
     private func startRound() {
         let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys).compactMap(CORxn.byID)
-        round = Array(order.prefix(roundLength)).shuffled()
+        round = CORxn.spread(Array(order.prefix(roundLength)))
         #if DEBUG   // screenshots and tests: -firstItem co-u puts co-u first
         if let first = debugFirstItems().lazy.compactMap(CORxn.byID).first {
             round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength))

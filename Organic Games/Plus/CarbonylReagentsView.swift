@@ -313,7 +313,7 @@ struct CarbonylReagentsView: View {
 
     private func startRound() {
         let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys).compactMap(CORxn.byID)
-        round = Array(order.prefix(roundLength)).shuffled()
+        round = CORxn.spread(Array(order.prefix(roundLength)))
         #if DEBUG   // screenshots and tests: -firstItem co-m puts co-m first
         if let first = debugFirstItems().lazy.compactMap(CORxn.byID).first(where: { COReagentAnswer.all[$0.id] != nil }) {
             round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength))
