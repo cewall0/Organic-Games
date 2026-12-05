@@ -173,6 +173,8 @@ struct GameChoiceView: View {
                     DecarbBlitzView()
                 case .rxnReagentsCh16:
                     Ch16ReagentsView()
+                case .dielsAlder:
+                    NewBondView(game: .dielsAlder)
                 case .rxnTilesCh16:
                     TileGameView(pile: .ch16)
                 case .aromaticDirectors:

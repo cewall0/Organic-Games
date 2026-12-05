@@ -194,6 +194,10 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Decarboxylation Blitz", type: .decarbBlitz, style: .quiz, isPlus: true,
                                   mastery: [(DecarbBlitzView.setID, DecarbBlitzView.keys)]),
                     ], link: textbook("enolate-reaction-summary")),
+                    Section(title: "Ch. 19 Conjugated Alkenes", games: [
+                        GameEntry(title: NBGame.dielsAlder.catalogTitle, type: .dielsAlder, style: .quiz, isPlus: true,
+                                  mastery: [(NBGame.dielsAlder.setID, NBGame.dielsAlder.keys)]),
+                    ], link: textbook("diels-alder")),
                     Section(title: "Ch. 21 Aromatic Reactions", games: [
                         GameEntry(title: "Build the Product: Aromatics", type: .aromaticBuild, style: .build, isPlus: true,
                                   mastery: [(AromaticBuildView.setID, AromaticBuildView.keys)]),

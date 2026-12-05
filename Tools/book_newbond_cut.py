@@ -33,6 +33,12 @@ PRODUCTS = {   # name: (pdf page, x0, y0, x1, y1)
     "acetoacetic": (520, 795, 357, 880, 415),
     "malonic": (520, 795, 565, 885, 625),
     "alkylation": (520, 369, 410, 452, 470),
+    # Ch. 19 Diels–Alder: Find the New Bonds (the answers to 19.9–19.11 on p. 674 are drawn in red)
+    "da-cyclohexene": (552, 525, 540, 600, 610), "da-endo": (555, 415, 860, 545, 968),
+    "da-acrolein": (555, 510, 412, 650, 512), "da-add14": (556, 492, 645, 672, 752), "da-add12": (557, 552, 682, 705, 840),
+    "da-9a": (698, 200, 710, 250, 776), "da-9b": (698, 437, 712, 486, 775), "da-9c": (698, 690, 704, 746, 775),
+    "da-10a": (698, 265, 805, 352, 867), "da-10b": (698, 518, 808, 605, 870),
+    "da-11a": (698, 298, 915, 402, 1002), "da-11b": (698, 643, 945, 745, 1003),
 }
 STARTS = {
     "2-acetone": (508, 140, 545, 410, 635),
@@ -60,6 +66,13 @@ STARTS = {
     "dc-keto-acid-r": (513, 596, 793, 739, 878), "dc-malonic-acid": (514, 302, 427, 446, 500),
     "dc-michael-diacid": (516, 428, 846, 575, 1013), "dc-michael-keto-acid": (516, 588, 846, 711, 1013),
     "dc-18-9a": (697, 326, 418, 444, 481), "dc-18-12": (697, 136, 808, 273, 914),
+    # Diels–Alder: the diene + dienophile drawn beside each product
+    "da-s-cyclohexene": (552, 345, 540, 462, 600), "da-s-endo": (555, 198, 860, 370, 945),
+    "da-s-acrolein": (555, 262, 412, 420, 512), "da-s-add14": (556, 250, 645, 455, 750),
+    "da-s-add12": (557, 285, 682, 440, 812),
+    "da-s-9a": (698, 95, 725, 152, 778), "da-s-9b": (698, 328, 721, 385, 778), "da-s-9c": (698, 570, 718, 640, 778),
+    "da-s-10a": (698, 98, 810, 210, 862), "da-s-10b": (698, 373, 798, 465, 865),
+    "da-s-11a": (698, 98, 915, 254, 970), "da-s-11b": (698, 465, 945, 566, 1027),
 }
 MECHS = {   # the book's own mechanisms, kept in color
     "aldol": (506, 250, 735, 705, 1100),
@@ -72,6 +85,7 @@ MECHS = {   # the book's own mechanisms, kept in color
     "michael": (516, 225, 370, 705, 755),
     "robinson-1": (518, 210, 222, 775, 548),
     "robinson-2": (518, 160, 622, 775, 975),
+    "da-horn": (552, 370, 740, 565, 810),             # Diels–Alder "around the horn" (19.9.1)
 }
 STEPS = {   # each molecule of the Reaction Summary's schemes (18.9 i, j, c), to stack top to bottom with the reagents between
     "acetoacetic": [(520, 508, 280, 607, 355), (520, 647, 274, 743, 340), (520, 781, 274, 882, 330), (520, 785, 356, 882, 420)],
@@ -95,7 +109,7 @@ DC_LABELS = {   # image: [(letter, atom spot number from *-atoms.png, or "CH" fo
     "nbm-steps-malonic-4": [("α", 4), ("β", "CH")],
 }
 WHITEN = {"ethyl-acetate", "ethyl-benzoate", "acetone", "ethyl-benzoate2",
-          "acetoacetic-ester", "malonic-ester", "malonate-mvk", "cyclohexanone-mvk"}
+          "acetoacetic-ester", "malonic-ester", "malonate-mvk", "cyclohexanone-mvk", "da-s-acrolein"}
 RED_ONLY = {"aldol-oh", "crossed-oh"}   # red arrows touch these; their blue H's are part of the molecule
 ERASE = {   # name: rects in 110-dpi pixels whose ink and lines go (an arrow inside the box)
     "robinson": [(494, 920, 525, 946)],
@@ -105,6 +119,8 @@ ERASE = {   # name: rects in 110-dpi pixels whose ink and lines go (an arrow ins
     "benzaldehyde-heptanal": [(281, 549, 318, 563)],
     "dc-michael-diacid": [(544, 915, 600, 950)], "dc-michael-keto-acid": [(580, 925, 607, 956)],
     "steps-alkylation-2": [(319, 412, 340, 436)],   # the H₃C of CH₃Br over the next arrow
+    "da-s-9a": [(80, 758, 96, 780)], "da-endo": [(405, 893, 421, 907)], "da-s-9c": [(632, 745, 645, 755)],
+    "da-s-10a": [(198, 836, 212, 846)], "da-s-11a": [(243, 942, 255, 952)],
 }
 
 

@@ -26,7 +26,7 @@ struct NBItem: Identifiable {
 
     var bonds: [[Double]] { newBondBonds[product] ?? [] }
     /// after the answer: the book's mechanism for these molecules, or its step-by-step scheme when it has no exact mechanism
-    var more: NBMore? { NBItem.more[String(id.dropFirst(3))] }
+    var more: NBMore? { let k = String(id.dropFirst(3)); return NBItem.more[k] ?? NBItem.dielsAlderMore[k] }
 }
 
 extension NBItem {
@@ -98,7 +98,64 @@ extension NBItem {
           "LDA makes the enolate, and its α-carbon attacks CH₃Br (SN2)."),
     ]
 
-    static func byID(_ id: String) -> NBItem? { all.first { $0.id == id } }
+    static func byID(_ id: String) -> NBItem? { all.first { $0.id == id } ?? dielsAlder.first { $0.id == id } }
+
+    // MARK: Ch. 19 Diels–Alder: Find the New Bonds (19.9–19.11 answers, the 19.9 figures, the Reaction Summary)
+    static let daHint = "The ring's C=C was the middle of the diene. Walk two ring bonds out from each end of the C=C (in a bicyclic, skip the bridge): the second bond each way is new."
+    private static let horn = "Every Diels–Alder uses these same three arrows “around the horn.” The book shows them with butadiene + ethene."
+    private static func d(_ k: String, _ name: String, _ rxn: String, _ ans: [Int], _ note: String) -> NBItem {
+        NBItem(id: "nb-da-" + k, product: "nb-da-" + k, productName: name, reaction: rxn, answers: ans, starts: ["nb-da-s-" + k],
+               hint: daHint, note: note)
+    }
+    static let dielsAlderMore: [String: NBMore] = Dictionary(uniqueKeysWithValues: dielsAlder.map {
+        (String($0.id.dropFirst(3)), NBMore.mechanism(["da-horn"], note: $0.id == "nb-da-cyclohexene" ? nil : horn))
+    })
+
+    static let dielsAlder: [NBItem] = [
+        d("cyclohexene", "cyclohexene", "Diels–Alder reaction", [2, 4],
+          "1,3-Butadiene (the diene) + ethene (the dienophile). Each end of the diene bonds to one dienophile carbon, and the new C=C sits between the diene's two middle carbons."),
+        d("acrolein", "aldehyde product", "Diels–Alder reaction", [2, 4],
+          "1,3-Butadiene + propenal. The diene's ends bond to the two C=C carbons of the dienophile; the CHO rides along on the dienophile carbon."),
+        d("add14", "1,4-addition product", "Diels–Alder regiochemistry", [2, 4],
+          "2-Methoxy-1,3-butadiene + cyanoethene. The diene's most negative end meets the dienophile's most positive end, so OCH₃ and CN end up 1,4."),
+        d("add12", "1,2-addition product", "Diels–Alder regiochemistry", [2, 4],
+          "1-Methoxy-1,3-butadiene + cyanoethene. The diene's most negative end meets the dienophile's most positive end, so OCH₃ and CN end up 1,2."),
+        d("endo", "endo product", "Diels–Alder endo rule", [1, 6],
+          "The dimethylcyclopentadiene's two ends become the bridgeheads and bond to the dienophile; its CH₂ becomes the one-carbon bridge. The CN points endo."),
+        d("9a", "19.9 a product", "Diels–Alder reaction", [2, 4],
+          "1-Methoxy-1,3-butadiene + cis-2-butene. The new bonds go to the two CH₃ carbons, and the CH₃'s stay cis (syn addition)."),
+        d("9b", "19.9 b product", "Diels–Alder reaction", [2, 4],
+          "A diene with OH on its end + trans-2-butene. The new bonds go to the two CH₃ carbons, and the CH₃'s stay trans."),
+        d("9c", "19.9 c product", "Diels–Alder reaction", [2, 4],
+          "A diene with OPh on its end + cis-butenedinitrile. The new bonds go to the two CN carbons, and the CN's stay cis."),
+        d("10a", "19.10 a product", "Diels–Alder endo rule", [1, 5],
+          "Furan + 2-propenenitrile. Furan's carbons next to O become the bridgeheads and bond to the dienophile; the O becomes the bridge. The CN points endo."),
+        d("10b", "19.10 b product", "Diels–Alder endo rule", [1, 4],
+          "1,3-Butadiene + propenal, drawn as the puckered envelope. The diene's ends bond to the dienophile's two carbons; the CHO points endo."),
+        d("11a", "19.11 a product", "Diels–Alder regiochemistry", [1, 6],
+          "3-Methoxyfuran + 2-propenenitrile. The furan's carbons next to O become the bridgeheads and bond to the dienophile: 1,4, not 1,3, with the CN endo."),
+        d("11b", "19.11 b product", "Diels–Alder regiochemistry", [1, 5],
+          "1-Amino-1,3-butadiene + propenal. The diene's NH₂ carbon bonds to the CHO carbon, so NH₂ and CHO end up 1,2 (not 1,3), with the CHO endo."),
+    ]
+}
+
+/// One Find the New Bond game: the Ch. 18 enolate products, or the Ch. 19 Diels–Alder products
+struct NBGame {
+    let setID: String
+    let title: String
+    let catalogTitle: String
+    let items: [NBItem]
+    let chapterURL: URL
+    let linkLabel: String
+    var keys: [String] { items.map(\.id) }
+    func byID(_ id: String) -> NBItem? { items.first { $0.id == id } }
+
+    static let enolates = NBGame(setID: "new-bond-ch18", title: "Find the New Bond", catalogTitle: "Find the New Bond", items: NBItem.all,
+                                 chapterURL: URL(string: "https://organicchemistryguide.com/enolate-reaction-summary/")!,
+                                 linkLabel: "Review Ch. 18 Enolates in the free textbook")
+    static let dielsAlder = NBGame(setID: "diels-alder-ch19", title: "Find the New Bonds", catalogTitle: "Diels–Alder: Find the New Bonds",
+                                   items: NBItem.dielsAlder, chapterURL: URL(string: "https://organicchemistryguide.com/diels-alder/")!,
+                                   linkLabel: "Review the Diels–Alder reaction in the free textbook")
 }
 
 struct NBMore {
@@ -114,16 +171,22 @@ struct NBMore {
 }
 
 struct NewBondView: View {
-    static let setID = "new-bond-ch18"
-    static var keys: [String] { NBItem.all.map(\.id) }
-    static let chapterURL = URL(string: "https://organicchemistryguide.com/enolate-reaction-summary/")!
-    private let linkLabel = "Review Ch. 18 Enolates in the free textbook"
+    static let setID = NBGame.enolates.setID
+    static var keys: [String] { NBGame.enolates.keys }
+    static let chapterURL = NBGame.enolates.chapterURL
+    let game: NBGame
+    private var linkLabel: String { game.linkLabel }
     private let roundLength = 10
 
     private enum Phase: Equatable { case pick, wrong, right, shown }
 
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("freeRounds.new-bond-ch18") private var freeRoundsUsed = 0
+    @AppStorage private var freeRoundsUsed: Int
+
+    init(game: NBGame = .enolates) {
+        self.game = game
+        _freeRoundsUsed = AppStorage(wrappedValue: 0, "freeRounds.\(game.setID)")
+    }
     private let plus = PlusStore.shared
     private let mastery = MasteryStore.shared
 
@@ -144,11 +207,11 @@ struct NewBondView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     if round.isEmpty && locked {
-                        PlusLockedCard(title: "Find the New Bond", things: "products", chapterLabel: linkLabel,
-                                       chapterURL: Self.chapterURL, freeKey: "freeRounds.\(Self.setID)") { showPaywall = true }
+                        PlusLockedCard(title: game.catalogTitle, things: "products", chapterLabel: linkLabel,
+                                       chapterURL: game.chapterURL, freeKey: "freeRounds.\(game.setID)") { showPaywall = true }
                     } else if roundDone {
-                        PlusRoundSummary(correct: correctCount, total: round.count, setID: Self.setID, keys: Self.keys, things: "products",
-                                         isPlus: plus.isPlus, chapterLabel: linkLabel, chapterURL: Self.chapterURL,
+                        PlusRoundSummary(correct: correctCount, total: round.count, setID: game.setID, keys: game.keys, things: "products",
+                                         isPlus: plus.isPlus, chapterLabel: linkLabel, chapterURL: game.chapterURL,
                                          next: startRound, paywall: { showPaywall = true }, back: { dismiss() })
                     } else if index < round.count {
                         question(round[index])
@@ -163,7 +226,7 @@ struct NewBondView: View {
             }
         }
         .background(Color(.systemGroupedBackground))
-        .navigationTitle("Find the New Bond")
+        .navigationTitle(game.title)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "products")) } }
         .onAppear { if round.isEmpty && !locked { startRound() } }
@@ -259,15 +322,15 @@ struct NewBondView: View {
 
     /// The first try counts once: a miss as soon as it happens, a clean find when the last bond is found
     private func record(_ r: NBItem, firstTry: Bool) {
-        mastery.record(r.id, setID: Self.setID, firstTry: firstTry)
+        mastery.record(r.id, setID: game.setID, firstTry: firstTry)
         if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }
     }
 
     private func startRound() {
-        let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys).compactMap(NBItem.byID)
+        let order = mastery.practiceOrder(setID: game.setID, keys: game.keys).compactMap(game.byID)
         round = Array(order.prefix(roundLength)).shuffled()
         #if DEBUG   // screenshots and tests: -firstItem nb-robinson puts it first
-        if let first = debugFirstItems().lazy.compactMap(NBItem.byID).first {
+        if let first = debugFirstItems().lazy.compactMap(game.byID).first {
             round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength))
         }
         #endif
@@ -299,7 +362,8 @@ private struct BondPicker: View {
 
     var body: some View {
         let size = UIImage(named: item.product)?.size ?? CGSize(width: 200, height: 120)
-        let maxW = min(size.width * 1.1, 330), maxH: CGFloat = 220
+        // small drawings (the answer key's) are enlarged to at least 210 points wide (or 170 tall) so each bond is easy to tap
+        let maxW = min(max(size.width * 1.1, min(210, 170 * size.width / size.height)), 330), maxH: CGFloat = 220
         let s = min(maxW / size.width, maxH / size.height)
         let w = size.width * s, h = size.height * s
         let bonds = item.bonds

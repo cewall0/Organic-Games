@@ -864,6 +864,42 @@ final class OrganicGamesUITests: XCTestCase {
         }
     }
 
+    /// Ch. 19 Diels–Alder: Find the New Bonds: a wrong bond, then both new bonds, the diene + dienophile, and the "around the horn" arrows
+    func test39_DielsAlder() {
+        var app = launch(["-freeRounds.diels-alder-ch19", "0", "-firstItem", "nb-da-endo"])
+        openReactionsGame(app, "Diels–Alder")
+        XCTAssertTrue(app.descendants(matching: .any)["bond-6"].waitForExistence(timeout: 10))
+        shot(app, "12a Diels-Alder, endo question")
+        app.descendants(matching: .any)["bond-2"].tap()
+        XCTAssertTrue(app.staticTexts["Not that one"].waitForExistence(timeout: 3))
+        shot(app, "12b Diels-Alder, wrong")
+        app.buttons["Try again"].tap()
+        app.descendants(matching: .any)["bond-1"].tap()
+        XCTAssertTrue(app.staticTexts["One found. Tap the other new bond."].waitForExistence(timeout: 3))
+        app.descendants(matching: .any)["bond-6"].tap()
+        XCTAssertTrue(app.staticTexts["Correct, after a miss"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Made from"].exists)
+        shot(app, "12c Diels-Alder, endo made from")
+        let mech = app.buttons["See the mechanism"]
+        var n = 0
+        while !(mech.exists && mech.isHittable) && n < 5 { app.swipeUp(); n += 1 }
+        mech.tap()
+        XCTAssertTrue(app.images["mechanism"].firstMatch.waitForExistence(timeout: 5))
+        shot(app, "12d Diels-Alder, around the horn")
+        app.terminate()
+
+        for (id, a, b) in [("nb-da-11a", 1, 6), ("nb-da-9b", 2, 4), ("nb-da-10b", 1, 4), ("nb-da-11b", 1, 5)] {
+            app = launch(["-freeRounds.diels-alder-ch19", "0", "-firstItem", id])
+            openReactionsGame(app, "Diels–Alder")
+            XCTAssertTrue(app.descendants(matching: .any)["bond-\(a)"].waitForExistence(timeout: 10))
+            app.descendants(matching: .any)["bond-\(a)"].tap()
+            app.descendants(matching: .any)["bond-\(b)"].tap()
+            XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+            shot(app, "12e Diels-Alder, \(id)")
+            app.terminate()
+        }
+    }
+
     private func openReactionsGame(_ app: XCUIApplication, _ title: String) {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: title)
