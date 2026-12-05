@@ -373,8 +373,12 @@ struct AromaticBoard: View {
             switch k {
             case 1, 2: ctx.draw(label, at: CGPoint(x: end.x - 2, y: end.y + (k == 1 ? -8 : 8)), anchor: .leading)
             case 4, 5: ctx.draw(label, at: CGPoint(x: end.x + 2, y: end.y + (k == 5 ? -8 : 8)), anchor: .trailing)
-            case 0: ctx.draw(label, at: CGPoint(x: end.x, y: end.y - 4), anchor: .bottom)
-            default: ctx.draw(label, at: CGPoint(x: end.x, y: end.y + 4), anchor: .top)
+            default:   // top and bottom: the bonded atom (C of CH₂CH₃, CHO) sits on the bond, the rest runs to the right
+                let atom = p.rawValue.prefix(1) + p.rawValue.dropFirst().prefix { $0.isLowercase }
+                let w = ctx.resolve(Text(String(atom)).font(.system(size: font))).measure(in: CGSize(width: 400, height: 100)).width
+                let x = end.x - w / 2
+                if k == 0 { ctx.draw(label, at: CGPoint(x: x, y: end.y - 4), anchor: .bottomLeading) }
+                else { ctx.draw(label, at: CGPoint(x: x, y: end.y + 4), anchor: .topLeading) }
             }
         }
     }
