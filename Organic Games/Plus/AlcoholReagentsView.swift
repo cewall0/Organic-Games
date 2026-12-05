@@ -23,7 +23,7 @@ enum ALRgt: String, CaseIterable, Identifiable {
     case pcc = "PCC", chromic = "Na₂Cr₂O₇, H₂SO₄", lialh4 = "LiAlH₄"
     case rx = "R–X", kotbu = "KOᵗBu", hio4 = "HIO₄"
     case rohH = "R′OH, H⁺", rohBase = "R′OH, base", dtt = "DTT"
-    case mildOx = "mild oxidation", hno3 = "HNO₃"
+    case hno3 = "HNO₃"
 
     var id: String { rawValue }
     var isHX: Bool { [.hcl, .hbr, .hi, .lucas].contains(self) }
@@ -51,7 +51,6 @@ enum ALRgt: String, CaseIterable, Identifiable {
         case .rohH: return "R prime O H with H plus"
         case .rohBase: return "R prime O H with base"
         case .dtt: return "D T T"
-        case .mildOx: return "mild oxidation"
         case .hno3: return "H N O 3"
         }
     }
@@ -101,7 +100,7 @@ struct ALRgtRxn: Identifiable {
         case "alr-m", "alr-n", "alr-o", "alr-p", "alr-q", "alr-r": return "sulfonate"
         case "alr-u", "alr-v", "alr-x": return "oxidation"
         case "alr-dd", "alr-ee1", "alr-ee2": return "ester"
-        case "alr-ff1", "alr-ff2", "alr-gg": return "thiol"
+        case "alr-ff1", "alr-gg": return "thiol"
         case "alr-b", "alr-c", "alr-bb": return "acid"
         default: return id
         }
@@ -205,16 +204,10 @@ struct ALRgtRxn: Identifiable {
         // ff, gg) thiols
         ALRgtRxn(id: "alr-ff1", start: "alr-ff-ss", product: "alr-ff-sh", startName: "disulfide", productName: "thiol",
                  reagents: "DTT (reduction)", accepted: [[.dtt]],
-                 hints: [.mildOx: "Backwards: mild oxidation joins two thiols into a disulfide. Breaking the S–S bond is a reduction."],
                  note: "Thiols: reduction (with DTT) breaks the S–S bond, giving two R–SH."),
-        ALRgtRxn(id: "alr-ff2", start: "alr-ff-sh", product: "alr-ff-ss", startName: "thiol", productName: "disulfide",
-                 reagents: "mild oxidation", accepted: [[.mildOx]],
-                 hints: [.hno3: "Too strong. HNO₃ takes a thiol all the way to the sulfonic acid. A disulfide needs only mild oxidation.",
-                         .dtt: "Backwards: DTT is a reducing agent. It breaks disulfides apart."],
-                 note: "Disulfide: mild oxidation joins two thiols through an S–S bond."),
         ALRgtRxn(id: "alr-gg", start: "alr-gg-sm", product: "alr-gg-pr", startName: "thiol", productName: "sulfonic acid",
                  reagents: "HNO₃", accepted: [[.hno3]],
-                 hints: [.mildOx: "Mild oxidation stops at the disulfide. A sulfonic acid takes a strong oxidizer."],
+                 hints: [.pcc: "PCC is a weak oxidizer, used for alcohols. A sulfonic acid takes a strong oxidizer."],
                  note: "Sulfonic acid: HNO₃ is a strong oxidizer. It adds three O's to the S."),
     ]
 
