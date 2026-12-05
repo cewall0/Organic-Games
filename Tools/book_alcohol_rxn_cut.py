@@ -77,10 +77,13 @@ def arrows(mask):
         row = (lab[ys, xs] == i).sum(axis=1).max()  # the fullest row: a straight shaft fills most of the width
         if w > 20 * PT and 1.8 * PT <= h <= 12 * PT and fill < 0.45 and row > 0.88 * w:
             out.append((xs.start, xs.stop, ys.start, ys.stop))
+            ARROW_INK[ys, xs] |= lab[ys, xs] == i
     return sorted(out)
 
 def cut(a, part, big):
     mask = a.min(axis=2) < 200
+    global ARROW_INK
+    ARROW_INK = np.zeros_like(mask)
     arr = arrows(mask)
     if not arr: raise SystemExit("no arrow")
     # an equilibrium arrow is two stacked half arrows: merge arrows that overlap in x
@@ -91,6 +94,7 @@ def cut(a, part, big):
     lo = 0 if part == 0 else merged[0][1] if part == 1 else merged[-1][1]
     hi = merged[0][0] if part in (0, 1) and (part == 0 or len(merged) > 1) else mask.shape[1]
     if part == 1: lo, hi = merged[0][1], merged[-1][0]
+    mask = mask & ~ARROW_INK     # an arrowhead can touch the product (Ch. 13 l): take the arrows out first
     lab, n = ndimage.label(ndimage.binary_dilation(mask, iterations=6))
     keep, sizes = [], {}
     for i, (ys, xs) in enumerate(ndimage.find_objects(lab), 1):

@@ -158,6 +158,12 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Reaction Tiles", type: .rxnTiles, style: .tiles, isPlus: true,
                                   mastery: [ReactionGroup.alkene, .propyne, .butyne].map { ("rxn-tiles-\($0.rawValue)", reactionKeys($0)) }),
                     ], link: textbook("electrophilic-attack")),
+                    Section(title: "Ch. 13 Alcohol Synthesis", games: [
+                        GameEntry(title: "Name the Reagents", type: .rxnReagentsCh13, style: .quiz, isPlus: true,
+                                  mastery: [(Ch13ReagentsView.setID, Ch13ReagentsView.keys)]),
+                        GameEntry(title: "Reaction Tiles", type: .rxnTilesCh13, style: .tiles, isPlus: true,
+                                  mastery: [("rxn-tiles-ch13", TilePile.ch13.keys)]),
+                    ], link: textbook("alcohol-synthesis-summary")),
                     Section(title: "Ch. 14 Alcohol Reactions", games: [
                         GameEntry(title: "Build the Product: Alcohols", type: .alcoholBuild, style: .build, isPlus: true,
                                   mastery: [(AlcoholBuildView.setID, AlcoholBuildView.keys)]),

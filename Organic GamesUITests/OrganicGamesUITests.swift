@@ -704,6 +704,54 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "9a Alcohol reaction tiles")
     }
 
+    /// Opens the first row named `game` below the Ch. 13 section title
+    private func openCh13(_ app: XCUIApplication, _ game: String) {
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let header = app.staticTexts["Ch. 13 Alcohol Synthesis"]
+        var n = 0
+        while !(header.exists && header.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+        let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", game)).allElementsBoundByIndex
+        let below = rows.filter { $0.isHittable && $0.frame.minY > header.frame.minY }
+        XCTAssertFalse(below.isEmpty, "the Ch. 13 \(game) row")
+        below.min { $0.frame.minY < $1.frame.minY }?.tap()
+    }
+
+    /// Ch. 13 reagents: NaBH₄ on an ester gets "too weak", LiAlH₄ is right. OsO₄ for the trans glycol gets the cis
+    /// hint; RCO₃H then H₃O⁺ is right.
+    func test29_Ch13Reagents() {
+        var app = launch(["-freeRounds.reagents-ch13", "0", "-firstItem", "c13-jj"])
+        openCh13(app, "Name the Reagents")
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        shot(app, "9b Ch13 reagents, ester")
+        app.buttons["N a B H 4"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'too weak'")).firstMatch.waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        app.buttons["L i A l H 4"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        app.terminate()
+
+        app = launch(["-freeRounds.reagents-ch13", "0", "-firstItem", "c13-h"])
+        openCh13(app, "Name the Reagents")
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        app.buttons["O s O 4"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'cis glycol'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "9c Ch13 reagents, cis hint")
+        app.buttons["Try again"].tap()
+        app.buttons["R C O 3 H, a peroxyacid"].tap(); app.buttons["H 3 O plus, acid and water"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "9d Ch13 reagents, trans glycol correct")
+    }
+
+    /// Ch. 13 Reaction Tiles: the pile opens
+    func test30_Ch13Tiles() {
+        let app = launch(["-freeRounds.rxn-tiles-ch13", "0"])
+        openCh13(app, "Reaction Tiles")
+        XCTAssertTrue(app.buttons["Scramble Remaining Tiles"].waitForExistence(timeout: 10))
+        sleep(1)
+        shot(app, "9e Ch13 reaction tiles")
+    }
+
     /// 1.10 App Store screenshots (TEST_RUNNER_SHOT_SET=appstore110): the new games mid-play, as a Plus member
     func testZ2_AppStoreScreens110() throws {
         guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore110" else { throw XCTSkip("App Store screenshots only on request") }

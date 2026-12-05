@@ -15,7 +15,7 @@ import SwiftUI
 
 // MARK: Model
 
-enum ALRgt: String, CaseIterable, Identifiable {
+enum ALRgt: String, ShelfReagent {
     case na = "Na", h2so4 = "H₂SO₄ / H⁺"
     case socl2 = "SOCl₂", pbr3 = "PBr₃", pi2 = "P/I₂"
     case hcl = "HCl", hbr = "HBr", hi = "HI"
@@ -26,6 +26,7 @@ enum ALRgt: String, CaseIterable, Identifiable {
     case hno3 = "HNO₃"
 
     var id: String { rawValue }
+    var label: String { rawValue }
     var isHX: Bool { [.hcl, .hbr, .hi, .lucas].contains(self) }
     var isPX: Bool { [.socl2, .pbr3, .pi2].contains(self) }
     var spoken: String {
@@ -55,7 +56,7 @@ enum ALRgt: String, CaseIterable, Identifiable {
     }
 }
 
-struct ALRgtRxn: Identifiable {
+struct ALRgtRxn: BookReagentItem {
     let id: String
     let start: String           // image names
     let product: String
@@ -209,275 +210,28 @@ struct ALRgtRxn: Identifiable {
                  hints: [.pcc: "PCC is a weak oxidizer, used for alcohols. A sulfonic acid takes a strong oxidizer."],
                  note: "Sulfonic acid: HNO₃ is a strong oxidizer. It adds three O's to the S."),
     ]
-
-    static func byID(_ id: String) -> ALRgtRxn? { all.first { $0.id == id } }
-
-    static func spread(_ items: [ALRgtRxn]) -> [ALRgtRxn] {
-        var left = items.shuffled(), out: [ALRgtRxn] = []
-        while !left.isEmpty {
-            let last = out.last?.family
-            let counts = Dictionary(grouping: left, by: \.family).mapValues(\.count)
-            let pick = left.indices.filter { left[$0].family != last }
-                .max { counts[left[$0].family]! < counts[left[$1].family]! } ?? left.startIndex
-            out.append(left.remove(at: pick))
-        }
-        return out
-    }
 }
 
 // MARK: Game
 
+/// Ch. 14's Name the Reagents: the shared BookReagentsGame with this chapter's shelf and reactions
 struct AlcoholReagentsView: View {
-    static let setID = "reagents-alcohol"
-    static var keys: [String] { ALRgtRxn.all.map(\.id) }
-    private static let freeKey = "freeRounds.reagents-alcohol"
-    private let roundLength = 10
-    private let linkLabel = "Review the Ch. 14 summary in the free textbook"
-    private let maxSteps = 3
+    static let reagentSet = BookReagentSet(setID: "reagents-alcohol", title: "Name the Reagents: Alcohols",
+                                    chapterURL: AlcoholBuildView.chapterURL,
+                                    linkLabel: "Review the Ch. 14 summary in the free textbook", items: ALRgtRxn.all)
+    static var setID: String { reagentSet.setID }
+    static var keys: [String] { reagentSet.keys }
 
-    private enum Phase: Equatable { case pick, wrong, right, shown }
-
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage("freeRounds.reagents-alcohol") private var freeRoundsUsed = 0
-    private let plus = PlusStore.shared
-    private let mastery = MasteryStore.shared
-
-    @State private var round: [ALRgtRxn] = []
-    @State private var index = 0
-    @State private var steps: [ALRgt] = []
-    @State private var phase: Phase = .pick
-    @State private var tries = 0
-    @State private var correctCount = 0
-    @State private var showPaywall = false
-    @State private var hintText = ""
-
-    private var roundDone: Bool { !round.isEmpty && index >= round.count }
-    private var locked: Bool { !plus.isPlus && freeRoundsUsed >= 1 }
-
-    var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(spacing: 14) {
-                    if round.isEmpty && locked {
-                        PlusLockedCard(title: "Name the Reagents: Alcohols", things: "reactions", chapterLabel: linkLabel,
-                                       chapterURL: AlcoholBuildView.chapterURL, freeKey: Self.freeKey) { showPaywall = true }
-                    } else if roundDone {
-                        PlusRoundSummary(correct: correctCount, total: round.count, setID: Self.setID, keys: Self.keys, things: "reactions",
-                                         isPlus: plus.isPlus, chapterLabel: linkLabel, chapterURL: AlcoholBuildView.chapterURL,
-                                         next: startRound, paywall: { showPaywall = true }, back: { dismiss() })
-                    } else if index < round.count {
-                        question(round[index])
-                    }
-                }
-                .padding()
-                .frame(maxWidth: 700)
-                .frame(maxWidth: .infinity)
-            }
-            .onChange(of: phase) { _, new in
-                if new != .pick { withAnimation { proxy.scrollTo("why", anchor: .bottom) } }
-            }
-        }
-        .background(Color(.systemGroupedBackground))
-        .navigationTitle("Name the Reagents")
-        .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showPaywall) { NavigationStack { PlusPaywall(context: PaywallContext(correct: correctCount, total: round.count, things: "reactions")) } }
-        .onAppear { if round.isEmpty && !locked { startRound() } }
-        .onChange(of: plus.isPlus) { _, isPlus in if isPlus && round.isEmpty { startRound() } }
-        .sensoryFeedback(trigger: phase) { _, new in
-            switch new {
-            case .right: return .success
-            case .wrong: return .error
-            default: return nil
-            }
-        }
-    }
-
-    // MARK: Question
-
-    private func numbered(_ s: [ALRgt]) -> String {
-        s.count == 1 ? s[0].rawValue : s.enumerated().map { "\($0.offset + 1)) \($0.element.rawValue)" }.joined(separator: "\n")
-    }
-
-    private func molecule(_ image: String, _ name: String, _ role: String) -> some View {
-        VStack(spacing: 2) {
-            StructureImage(name: image, scale: 0.8, label: name)
-                .frame(maxHeight: 110)
-            Text(name).font(.caption).foregroundStyle(.red).lineLimit(2).minimumScaleFactor(0.7)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore).accessibilityLabel("\(role): \(name)")
-    }
-
-    private func question(_ r: ALRgtRxn) -> some View {
-        let border: Color? = switch phase {
-        case .right, .shown: .green
-        case .wrong: .red
-        case .pick: nil
-        }
-        let arrowText: String = phase == .shown ? r.reagents : steps.isEmpty ? "?" : numbered(steps)
-        return VStack(spacing: 14) {
-            HStack {
-                Text("\(index + 1) of \(round.count)").font(.subheadline.bold()).foregroundStyle(.secondary)
-                Spacer()
-                Label("\(correctCount)", systemImage: "checkmark.circle.fill")
-                    .font(.subheadline.bold()).foregroundStyle(.green)
-                    .accessibilityLabel("\(correctCount) correct")
-            }
-            HStack(spacing: 6) {
-                molecule(r.start, r.startName, "Starting material")
-                VStack(spacing: 3) {
-                    Text(arrowText)
-                        .font(steps.isEmpty && phase != .shown ? .title2.bold() : .caption.weight(.semibold))
-                        .foregroundStyle(steps.isEmpty && phase != .shown ? .orange : phase == .shown ? Color(red: 0.05, green: 0.5, blue: 0.2) : .black)
-                        .multilineTextAlignment(.center)
-                        .fixedSize()
-                    Canvas { ctx, size in
-                        var p = Path(); p.move(to: CGPoint(x: 0, y: size.height / 2)); p.addLine(to: CGPoint(x: size.width - 2, y: size.height / 2))
-                        ctx.stroke(p, with: .color(.black), lineWidth: 1.5)
-                        var h = Path(); h.move(to: CGPoint(x: size.width, y: size.height / 2))
-                        h.addLine(to: CGPoint(x: size.width - 9, y: size.height / 2 - 4)); h.addLine(to: CGPoint(x: size.width - 9, y: size.height / 2 + 4))
-                        h.closeSubpath(); ctx.fill(h, with: .color(.black))
-                    }
-                    .frame(width: 70, height: 12)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(steps.isEmpty ? "Reagents: not chosen yet" : "Reagents: " + steps.map(\.spoken).joined(separator: ", then "))
-                molecule(r.product, r.productName, "Product")
-            }
-            .frame(maxWidth: .infinity, minHeight: 90)
-            .paperCard(highlight: border)
-
-            switch phase {
-            case .pick:
-                Text(steps.isEmpty ? "Tap the reagent. For two steps, tap them in order." : "Add a step, or check.")
-                    .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                shelf
-                HStack(spacing: 10) {
-                    Button { _ = steps.popLast() } label: {
-                        Text("Undo").font(.headline).frame(maxWidth: .infinity, minHeight: 48)
-                    }
-                    .buttonStyle(.bordered).tint(.orange)
-                    .disabled(steps.isEmpty)
-                    PlusWideButton(title: "Check") { check(r) }
-                        .disabled(steps.isEmpty)
-                        .opacity(steps.isEmpty ? 0.5 : 1)
-                }
-            case .wrong:
-                result(title: "Not quite", ok: false, line: hintText)
-                HStack(spacing: 10) {
-                    Button { steps = []; phase = .pick } label: {
-                        Text("Try again").font(.headline).frame(maxWidth: .infinity, minHeight: 48)
-                    }
-                    .buttonStyle(.bordered).tint(.orange)
-                    PlusWideButton(title: "Show answer") { phase = .shown }
-                }
-                .id("why")
-            case .right, .shown:
-                let book = r.reagents.replacingOccurrences(of: "\n", with: " ")
-                let title = phase == .shown ? "In the book: \(book)" : tries == 1 ? "Correct!" : "Correct on try \(tries)"
-                let other = phase == .right && steps != r.accepted[0]
-                result(title: title, ok: phase == .right, line: other ? r.note + "\nThat works too. The book shows: " + book : r.note)
-                PlusWideButton(title: index + 1 < round.count ? "Next" : "Finish round") { next() }
-                    .id("why")
-            }
-        }
-    }
-
-    private var shelf: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-            ForEach(ALRgt.allCases) { g in
-                Button {
-                    if steps.count < maxSteps { steps.append(g) }
-                } label: {
-                    Text(g.rawValue).font(.subheadline.weight(.semibold)).foregroundStyle(.black)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .padding(.horizontal, 4)
-                        .paperCard(highlight: steps.contains(g) ? .orange : nil)
-                }
-                .buttonStyle(.plain)
-                .disabled(steps.count >= maxSteps)
-                .accessibilityLabel(g.spoken)
-            }
-        }
-    }
-
-    private func result(title: String, ok: Bool, line: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: ok ? "checkmark.circle.fill" : phase == .shown ? "info.circle.fill" : "xmark.circle.fill")
-                .font(.headline).foregroundStyle(ok ? .green : phase == .shown ? .orange : .red)
-            Text(line).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemGroupedBackground)))
-    }
-
-    // MARK: Flow
-
-    private func check(_ r: ALRgtRxn) {
-        tries += 1
-        let right = r.isRight(steps)
-        if tries == 1 {
-            mastery.record(r.id, setID: Self.setID, firstTry: right)
-            if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer
-            if right { correctCount += 1 }
-        }
-        hintText = right ? "" : r.hint(steps)
-        phase = right ? .right : .wrong
-    }
-
-    private func startRound() {
-        let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys).compactMap(ALRgtRxn.byID)
-        round = ALRgtRxn.spread(Array(order.prefix(roundLength)))
-        #if DEBUG   // screenshots and tests: -firstItem alr-h puts alr-h first
-        if let first = debugFirstItems().lazy.compactMap(ALRgtRxn.byID).first {
-            round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength))
-        }
-        #endif
-        index = 0
-        correctCount = 0
-        resetQuestion()
-    }
-
-    private func resetQuestion() {
-        steps = []
-        tries = 0
-        phase = .pick
-    }
-
-    private func next() {
-        index += 1
-        resetQuestion()
-    }
+    var body: some View { BookReagentsGame(set: Self.reagentSet) }
 }
 
 // MARK: Reaction Tiles (Ch. 14)
 
 extension TilePile {
-    /// Ch. 14: "2° alcohol + PBr₃" ↔ the book's product drawing. Products the book draws alike (the two esters, the two
-    /// ethers, the two alkenes) never share a pile.
-    private static func alcoholTileClass(_ r: ALRgtRxn) -> String {
-        switch r.product {
-        case "alr-dd-pr", "alr-ee-pr": return "ester"
-        case "alr-b-pr", "alr-s-pr": return "ether"
-        case "alr-c-pr", "alr-t-pr": return "alkene"
-        default: return r.product
-        }
-    }
-
+    /// Ch. 14: products the book draws alike (the two esters, the two ethers, the two alkenes) never share a pile
     static var alcohol: TilePile {
-        TilePile(id: "rxn-tiles-ch14", title: "Reaction Tiles: Ch. 14", chapter: "Ch. 14",
-                 chapterURL: AlcoholBuildView.chapterURL,
-                 pairs: ALRgtRxn.all.map { r in
-                     let reagents = r.reagents.contains("1)") ? r.reagents
-                         : r.reagents.replacingOccurrences(of: "\n(", with: " (").replacingOccurrences(of: "\n", with: ", ")
-                     return Pair(key: r.id, a: .text("\(r.startName)\n+ \(reagents)"),
-                                 b: .image(r.product, label: r.productName),
-                                 answerKey: alcoholTileClass(r),
-                                 promptKey: r.id)
-                 },
-                 maxPairs: 8)
+        .bookReactions(id: "rxn-tiles-ch14", title: "Reaction Tiles: Ch. 14", chapter: "Ch. 14", set: AlcoholReagentsView.reagentSet,
+                       sameProduct: ["alr-dd-pr": "ester", "alr-ee-pr": "ester", "alr-b-pr": "ether", "alr-s-pr": "ether",
+                                     "alr-c-pr": "alkene", "alr-t-pr": "alkene"])
     }
 }
