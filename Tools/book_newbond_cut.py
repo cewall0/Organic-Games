@@ -367,4 +367,5 @@ def main():
         open(os.path.join(os.path.dirname(assets.rstrip("/")), "Plus", "NewBondBonds.swift"), "w").write("\n".join(lines) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()

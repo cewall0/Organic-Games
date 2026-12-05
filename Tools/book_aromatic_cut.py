@@ -1,53 +1,50 @@
-"""Cut single structures from the Ch. 21 pages (21.20 roadmap, 21.18 o, 21.22 a–c) at 288 dpi. Each structure owns a
-core box; ink blobs whose centre falls outside it are dropped, red labels are removed by colour, and the roadmap's
-letters (A–W) and problem letters are erased."""
-import fitz, sys, re, numpy as np
-from PIL import Image
-from scipy import ndimage
-doc = fitz.open(sys.argv[1]); out = sys.argv[2]
-S, M = 4, 4
-cores = {
-    "benzene":   (619, 79, 181, 121, 224),
-    "bromo":     (619, 77, 286, 122, 358), "chloro": (619, 139, 286, 182, 358),
-    "nitro":     (619, 199, 286, 245, 358), "sulfonic": (619, 262, 286, 309, 358),
-    "ethyl":     (619, 325, 286, 379, 358), "acetophenone": (619, 424, 271, 482, 358),
-    "benzaldehyde": (619, 485, 271, 536, 358),
-    "aniline":   (619, 159, 374, 204, 441), "diazonium": (619, 262, 374, 327, 444),
-    "arbr":      (619, 95, 521, 141, 588), "arcl": (619, 159, 521, 202, 588), "arf": (619, 222, 521, 265, 588),
-    "ari":       (619, 285, 521, 328, 588), "aroh": (619, 345, 521, 389, 588), "arcn": (619, 409, 521, 452, 588),
-    "benzene2":  (619, 469, 541, 515, 588), "diene": (619, 469, 645, 515, 698),
-    "acetanilide": (618, 150, 196, 202, 275),
-    "mebenzoate": (620, 65, 108, 139, 164), "phenylacetate": (620, 222, 118, 302, 164), "benzoic": (620, 369, 108, 435, 164),
+"""Aromatic, Antiaromatic, or Nonaromatic? (Ch. 20): cut each molecule from the book (red/blue labels and arrows whitened).
+Boxes are in 110-dpi pixels, like the other book_*_cut.py tools.
+
+usage: book_aromatic_cut.py BOOK.pdf OUTDIR [ASSETS]   (ASSETS: Assets.xcassets → Aromaticity/arom-* @2x)"""
+import sys, os, json
+import fitz
+sys.path.insert(0, os.path.dirname(__file__))
+from book_newbond_cut import render, to_image
+
+MOLS = {   # name: (pdf page, x0, y0, x1, y1)
+    # 20.3.4 polygon rule (p. 544)
+    "cyclobutadiene": (568, 350, 515, 410, 580),
+    "cp-cation": (568, 470, 515, 535, 590), "benzene": (568, 590, 505, 660, 585),
+    # 20.3 and 20.4 (p. 546)
+    "20-3a": (570, 120, 215, 225, 255), "20-3b": (570, 290, 185, 375, 250), "20-3c": (570, 440, 185, 545, 255),
+    "20-4a": (570, 128, 340, 185, 405), "20-4b": (570, 265, 345, 355, 410), "20-4c": (570, 425, 345, 475, 410),
+    "20-4e": (570, 705, 312, 825, 415), "20-4f": (570, 100, 415, 210, 480), "20-4h": (570, 432, 420, 495, 485),
+    "cyclopentadiene": (570, 355, 760, 415, 845),
+    # 20.6 (p. 547)
+    "cyclopropene": (571, 345, 145, 400, 220), "cycloheptatrienol": (571, 330, 585, 420, 705),
+    "tropylium": (571, 515, 610, 600, 705), "cot": (571, 283, 795, 363, 877), "cot-dianion": (571, 510, 800, 600, 885),
+    # 20.6 problems and 20.7 heterocycles (p. 548)
+    "cp-anion": (572, 285, 150, 345, 225), "cycloheptatriene": (572, 430, 130, 510, 220), "cp-cation-2": (572, 630, 262, 695, 330),
+    "thiophene": (572, 305, 505, 365, 590), "furan": (572, 395, 505, 455, 590), "pyrrole": (572, 475, 485, 535, 590),
+    "pyridine": (572, 560, 500, 630, 590),
+    # 20.7.1 (p. 549)
+    "piperidine": (573, 275, 350, 350, 460), "pyrrolidine": (573, 485, 360, 546, 458),
 }
-for name, (pno, x0, y0, x1, y1) in cores.items():
-    page = doc[pno]
-    clip = fitz.Rect(x0 - M, y0 - M, x1 + M, y1 + M) & page.rect
-    pm = page.get_pixmap(matrix=fitz.Matrix(S, S), clip=clip)
-    rgb = np.array(Image.frombytes("RGB", (pm.width, pm.height), pm.samples)).astype(np.int16)
-    red = (rgb[..., 0] - np.maximum(rgb[..., 1], rgb[..., 2])) > 25
-    g = rgb.mean(axis=2)
-    g[ndimage.binary_dilation(red, iterations=1)] = 255
-    def px(x, y): return int((x - clip.x0) * S), int((y - clip.y0) * S)
-    for b in page.get_text("dict")["blocks"]:
-        for l in b.get("lines", []):
-            for s in l["spans"]:
-                t = s["text"].strip()
-                letter = (len(t) == 1 and "Bold" in s["font"]) or re.fullmatch(r"[a-z]\)", t)   # roadmap A–W, problem a)
-                if letter and fitz.Rect(s["bbox"]).intersects(clip):
-                    r = fitz.Rect(s["bbox"])
-                    (a0, b0), (a1, b1) = px(r.x0, r.y0), px(r.x1, r.y1)
-                    g[max(0, b0):max(0, b1) + 2, max(0, a0):max(0, a1) + 2] = 255
-    ink = g < 200
-    lab, n = ndimage.label(ndimage.binary_dilation(ink, iterations=3))
-    (cx0, cy0), (cx1, cy1) = px(x0, y0), px(x1, y1)
-    for i, c in enumerate(ndimage.center_of_mass(ink, lab, range(1, n + 1)), start=1):
-        if np.isnan(c[0]): continue
-        if not (cy0 <= c[0] <= cy1 and cx0 <= c[1] <= cx1): g[lab == i] = 255
-    lab2, n2 = ndimage.label(g < 200)
-    for i in range(1, n2 + 1):
-        if (lab2 == i).sum() < 6: g[lab2 == i] = 255
-    ys, xs = np.where(g < 200); P = 8
-    g = np.pad(g[ys.min():ys.max()+1, xs.min():xs.max()+1], P, constant_values=255)
-    a = (255 - g).clip(0, 255).astype(np.uint8)
-    Image.merge("LA", (Image.new("L", (g.shape[1], g.shape[0]), 0), Image.fromarray(a))).save(f"{out}/{name}.png")
-print("ok", len(cores))
+ERASE = {}
+
+
+def main():
+    pdf, out = sys.argv[1], sys.argv[2]
+    assets = sys.argv[3] if len(sys.argv) > 3 else None
+    os.makedirs(out, exist_ok=True)
+    d = fitz.open(pdf)
+    for name, box in MOLS.items():
+        a, _ = render(d, box, True, erase=ERASE.get(name, ()))
+        im, _, _ = to_image(a)
+        nm = "arom-" + name
+        im.save(f"{out}/{nm}.png")
+        if assets:
+            sd = f"{assets}/Aromaticity/{nm}.imageset"; os.makedirs(sd, exist_ok=True)
+            im.save(f"{sd}/{nm}.png")
+            json.dump({"images": [{"filename": f"{nm}.png", "idiom": "universal", "scale": "2x"}],
+                       "info": {"author": "xcode", "version": 1}}, open(f"{sd}/Contents.json", "w"), indent=2)
+
+
+if __name__ == "__main__":
+    main()

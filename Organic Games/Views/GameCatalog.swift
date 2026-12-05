@@ -81,7 +81,7 @@ struct GameTopic: Identifiable, Hashable {
     private static func reactionKeys(_ group: ReactionGroup) -> [String] { OrgReaction.all.filter { $0.group == group }.map(\.id) }
 
     static let all: [GameTopic] = [
-        GameTopic(id: "basics", title: "Basics", subtitle: "Functional groups, charges, hybridization",
+        GameTopic(id: "basics", title: "Basics", subtitle: "Functional groups, charges, hybridization, aromaticity",
                   icon: "atom", tint: .teal, sections: [
                     Section(title: nil, games: [
                         GameEntry(title: "Functional Groups", type: .game1, style: .tiles),
@@ -90,6 +90,10 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Hybridization", type: .game4, style: .tiles),
                         GameEntry(title: "Alkyl Groups", type: .game5, style: .tiles),
                     ]),
+                    Section(title: "Ch. 20 Aromaticity", games: [
+                        GameEntry(title: AromaticityView.title, type: .aromaticity, style: .quiz, isPlus: true,
+                                  mastery: [(AromaticityView.setID, AromaticityView.keys)]),
+                    ], link: textbook("aromatic-antiaromatic-nonaromatic")),
                   ]),
         GameTopic(id: "stereo", title: "Stereochemistry", subtitle: "Chirality, isomers, R and S",
                   icon: "arrow.triangle.2.circlepath", tint: .purple, sections: [

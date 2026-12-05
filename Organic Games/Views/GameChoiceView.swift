@@ -177,6 +177,8 @@ struct GameChoiceView: View {
                     NewBondView(game: .dielsAlder)
                 case .dielsAlderPick:
                     DielsAlderPickView()
+                case .aromaticity:
+                    AromaticityView()
                 case .rxnTilesCh16:
                     TileGameView(pile: .ch16)
                 case .aromaticDirectors:

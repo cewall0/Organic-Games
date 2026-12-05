@@ -933,6 +933,35 @@ final class OrganicGamesUITests: XCTestCase {
         }
     }
 
+    /// Ch. 20 Aromatic, Antiaromatic, or Nonaromatic?: a wrong answer explains; a right one too
+    func test41_Aromaticity() {
+        var app = launch(["-freeRounds.aromaticity-ch20", "0", "-firstItem", "arom-pyrrole"])
+        openTopicGame(app, "Basics", "Antiaromatic")
+        XCTAssertTrue(app.buttons["Nonaromatic"].waitForExistence(timeout: 10))
+        shot(app, "14a Aromatic, pyrrole")
+        app.buttons["Nonaromatic"].tap()
+        XCTAssertTrue(app.staticTexts["It's aromatic"].waitForExistence(timeout: 3))
+        shot(app, "14b Aromatic, pyrrole wrong")
+        app.terminate()
+        for (id, k) in [("arom-20-4b", "Antiaromatic"), ("arom-cot", "Nonaromatic"), ("arom-cot-dianion", "Aromatic"), ("arom-20-3c", "Nonaromatic")] {
+            app = launch(["-freeRounds.aromaticity-ch20", "0", "-firstItem", id])
+            openTopicGame(app, "Basics", "Antiaromatic")
+            XCTAssertTrue(app.buttons[k].waitForExistence(timeout: 10))
+            app.buttons[k].tap()
+            XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+            shot(app, "14c Aromatic, \(id)")
+            app.terminate()
+        }
+    }
+
+    private func openTopicGame(_ app: XCUIApplication, _ topicName: String, _ title: String) {
+        let topic = button(app, containing: topicName); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = button(app, containing: title)
+        var n = 0
+        while !(row.exists && row.isHittable) && n < 10 { app.swipeUp(); n += 1 }
+        row.tap()
+    }
+
     private func openReactionsGame(_ app: XCUIApplication, _ title: String) {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: title)
