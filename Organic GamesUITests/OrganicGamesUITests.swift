@@ -923,6 +923,41 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "12c Decarb, next question")
     }
 
+    /// Ch. 16 reagents: PCC on a 1° alcohol stops at the aldehyde (hint), chromic acid is right; the dithiane ketone needs two alkylations
+    func test37_Ch16Reagents() {
+        let sec = "Ch. 16 Carbonyl Compounds"
+        var app = launch(["-freeRounds.reagents-ch16", "0", "-firstItem", "c16-d"])
+        openCh13(app, "Name the Reagents", section: sec)
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        shot(app, "13a Ch16 reagents, alcohol to acid")
+        app.buttons["P C C"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'stops at the aldehyde'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "13b Ch16 reagents, PCC hint")
+        app.buttons["Try again"].tap()
+        app.buttons["N a 2 C r 2 O 7, H 2 S O 4, chromic acid"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        app.terminate()
+
+        app = launch(["-freeRounds.reagents-ch16", "0", "-firstItem", "c16-dith-ket"])
+        openCh13(app, "Name the Reagents", section: sec)
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        app.buttons["butyl lithium, then R X"].tap(); app.buttons["H g C l 2, H plus, H 2 O"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'second R'")).firstMatch.waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        app.buttons["butyl lithium, then R X"].tap(); app.buttons["butyl lithium, then R X"].tap()
+        app.buttons["H g C l 2, H plus, H 2 O"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "13c Ch16 reagents, dithiane ketone")
+    }
+
+    func test38_Ch16Tiles() {
+        let app = launch(["-freeRounds.rxn-tiles-ch16", "0"])
+        openCh13(app, "Reaction Tiles", section: "Ch. 16 Carbonyl Compounds")
+        XCTAssertTrue(app.buttons["Scramble Remaining Tiles"].waitForExistence(timeout: 10))
+        sleep(1)
+        shot(app, "13d Ch16 reaction tiles")
+    }
+
     /// 1.10 App Store screenshots (TEST_RUNNER_SHOT_SET=appstore110): the new games mid-play, as a Plus member
     func testZ2_AppStoreScreens110() throws {
         guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore110" else { throw XCTSkip("App Store screenshots only on request") }

@@ -171,6 +171,10 @@ struct GameChoiceView: View {
                     NameCondensationView()
                 case .decarbBlitz:
                     DecarbBlitzView()
+                case .rxnReagentsCh16:
+                    Ch16ReagentsView()
+                case .rxnTilesCh16:
+                    TileGameView(pile: .ch16)
                 case .aromaticDirectors:
                     DirectorBlitzView()
                 case .chiralBlitz:

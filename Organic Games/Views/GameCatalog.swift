@@ -172,6 +172,12 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Reaction Tiles", type: .rxnTilesAlcohol, style: .tiles, isPlus: true,
                                   mastery: [("rxn-tiles-ch14", TilePile.alcohol.keys)]),
                     ], link: textbook("alcohol-reaction-summary")),
+                    Section(title: "Ch. 16 Carbonyl Compounds", games: [
+                        GameEntry(title: "Name the Reagents", type: .rxnReagentsCh16, style: .quiz, isPlus: true,
+                                  mastery: [(Ch16ReagentsView.setID, Ch16ReagentsView.keys)]),
+                        GameEntry(title: "Reaction Tiles", type: .rxnTilesCh16, style: .tiles, isPlus: true,
+                                  mastery: [("rxn-tiles-ch16", TilePile.ch16.keys)]),
+                    ], link: textbook("carbonyl-synthesis-summary")),
                     Section(title: "Ch. 17 Carbonyls", games: [
                         GameEntry(title: "Build the Product: Carbonyls", type: .rxnBuildCarbonyl, style: .build, isPlus: true,
                                   mastery: [(CarbonylBuildView.setID, CarbonylBuildView.keys)]),
