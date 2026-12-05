@@ -689,7 +689,7 @@ final class OrganicGamesUITests: XCTestCase {
     func testZ2_AppStoreScreens110() throws {
         guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore110" else { throw XCTSkip("App Store screenshots only on request") }
         let app = XCUIApplication()
-        app.launchArguments = ["-plusDemo", "-completedGames", "1", "-firstItem", "co-u,p33,r08,h04,16k"]
+        app.launchArguments = ["-plusDemo", "-completedGames", "1", "-firstItem", "co-u,p33,r08,h04,16k,ar-K"]
         app.launch()
         Thread.sleep(forTimeInterval: 3.5)
         shot(app, "as1 home")
@@ -747,6 +747,13 @@ final class OrganicGamesUITests: XCTestCase {
         br.press(forDuration: 0.2, thenDragTo: app.buttons["other carbon, up: empty"])
         Thread.sleep(forTimeInterval: 0.5)
         shot(app, "as5 alkene build")
+        back()
+        // Build the Product: Aromatics — ethylbenzene nitration, NO₂ placed para
+        go("Reactions", "Build the Product: Aromatics")
+        XCTAssertTrue(app.buttons["N O 2, nitro"].waitForExistence(timeout: 10))
+        app.buttons["N O 2, nitro"].tap(); app.buttons["para: empty"].tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        shot(app, "as9 aromatic build")
         back()
         // Side-Chain Classes
         go("Biochemistry", "Side-Chain Classes")
