@@ -47,6 +47,7 @@
 		D1A7E5000000000000000212 /* CarbonylReagentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000211 /* CarbonylReagentsView.swift */; };
 		D1A7E5000000000000000214 /* AromaticBuildView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000213 /* AromaticBuildView.swift */; };
 		D1A7E5000000000000000216 /* AlcoholBuildView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000215 /* AlcoholBuildView.swift */; };
+		D1A7E5000000000000000218 /* AlcoholReagentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000217 /* AlcoholReagentsView.swift */; };
 		D1A7E5000000000000000206 /* SideChainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000205 /* SideChainView.swift */; };
 		D1A7E5000000000000000208 /* LookAlikesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000207 /* LookAlikesView.swift */; };
 		D1A7E500000000000000020A /* ChargeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000209 /* ChargeView.swift */; };
@@ -107,6 +108,7 @@
 		D1A7E5000000000000000003 /* Organic GamesUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Organic GamesUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D1A7E5000000000000000213 /* AromaticBuildView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AromaticBuildView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000215 /* AlcoholBuildView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlcoholBuildView.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000217 /* AlcoholReagentsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlcoholReagentsView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000211 /* CarbonylReagentsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CarbonylReagentsView.swift; sourceTree = "<group>"; };
 		D1A7E500000000000000020F /* CarbonylBuildView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CarbonylBuildView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000203 /* AlkyneBuildView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlkyneBuildView.swift; sourceTree = "<group>"; };
@@ -240,6 +242,7 @@
 				D1A7E5000000000000000211 /* CarbonylReagentsView.swift */,
 				D1A7E5000000000000000213 /* AromaticBuildView.swift */,
 				D1A7E5000000000000000215 /* AlcoholBuildView.swift */,
+				D1A7E5000000000000000217 /* AlcoholReagentsView.swift */,
 				D1A7E5000000000000000205 /* SideChainView.swift */,
 				D1A7E5000000000000000207 /* LookAlikesView.swift */,
 				D1A7E5000000000000000209 /* ChargeView.swift */,
@@ -403,6 +406,7 @@
 				D1A7E5000000000000000212 /* CarbonylReagentsView.swift in Sources */,
 				D1A7E5000000000000000214 /* AromaticBuildView.swift in Sources */,
 				D1A7E5000000000000000216 /* AlcoholBuildView.swift in Sources */,
+				D1A7E5000000000000000218 /* AlcoholReagentsView.swift in Sources */,
 				D1A7E5000000000000000206 /* SideChainView.swift in Sources */,
 				D1A7E5000000000000000208 /* LookAlikesView.swift in Sources */,
 				D1A7E500000000000000020A /* ChargeView.swift in Sources */,

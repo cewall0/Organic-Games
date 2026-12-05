@@ -153,6 +153,8 @@ struct GameChoiceView: View {
                     AromaticBuildView()
                 case .alcoholBuild:
                     AlcoholBuildView()
+                case .rxnReagentsAlcohol:
+                    AlcoholReagentsView()
                 case .aromaticDirectors:
                     DirectorBlitzView()
                 case .chiralBlitz:

@@ -819,6 +819,52 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "94 Alcohols, 3° bromide correct")
     }
 
+    /// Alcohol reagents: HBr on a 2° alcohol gets the "HX works best on 3°" hint; PBr₃ is right. Then the alkane:
+    /// LiAlH₄ alone gets the poor-leaving-group hint; TsCl, then LiAlH₄ is right.
+    func test27_AlcoholReagents() {
+        func open(_ first: String) -> XCUIApplication {
+            let app = launch(["-freeRounds.reagents-alcohol", "0", "-firstItem", first])
+            let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+            let build = button(app, containing: "Build the Product: Alcohols")
+            var n = 0
+            while !(build.exists && build.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+            let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Name the Reagents'")).allElementsBoundByIndex
+            let below = rows.filter { $0.isHittable && $0.frame.minY > build.frame.minY }
+            XCTAssertFalse(below.isEmpty, "the Ch. 14 Name the Reagents row")
+            below.min { $0.frame.minY < $1.frame.minY }?.tap()
+            XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+            return app
+        }
+        var app = open("alr-h")
+        shot(app, "95 Alcohol reagents, 2° bromide")
+        app.buttons["H B r"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'HX works best on 3°'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "96 Alcohol reagents, HX hint")
+        app.buttons["Try again"].tap()
+        app.buttons["P B r 3"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "97 Alcohol reagents, PBr3 correct")
+        app.terminate()
+
+        app = open("alr-aa")
+        app.buttons["L i A l H 4"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'poor leaving group'")).firstMatch.waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        app.buttons["T s C l with pyridine"].tap()
+        app.buttons["L i A l H 4"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "98 Alcohol reagents, two steps correct")
+        app.terminate()
+
+        app = open("alr-cc")
+        shot(app, "99 Alcohol reagents, diol cleavage")
+    }
+
     private func openAromatics(_ app: XCUIApplication) {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: "Build the Product: Aromatics")
