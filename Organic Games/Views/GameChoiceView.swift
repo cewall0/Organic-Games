@@ -187,6 +187,8 @@ struct GameChoiceView: View {
                     DrawArrowView()
                 case .resonanceCharge:
                     ResonanceChargeView()
+                case .acidBase:
+                    AcidBaseView()
                 case .rxnTilesCh16:
                     TileGameView(pile: .ch16)
                 case .aromaticDirectors:

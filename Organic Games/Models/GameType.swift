@@ -56,4 +56,5 @@ enum GameType: String {   // raw value: remembering the last game played
     case findElectrophile     // Organic Games Plus: Ch. 8 Find the Electrophile
     case drawArrow            // Organic Games Plus: Ch. 8 Draw the Arrow
     case resonanceCharge      // Organic Games Plus: Ch. 4 Where Does the Charge Go?
+    case acidBase             // Organic Games Plus: Ch. 5 Which Is Stronger?
 }

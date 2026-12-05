@@ -1074,6 +1074,29 @@ final class OrganicGamesUITests: XCTestCase {
         }
     }
 
+    /// Ch. 5 Which Is Stronger?: a wrong pick, then right picks across the four rules and a base pair
+    func test46_AcidBase() {
+        var app = launch(["-freeRounds.acid-base-ch5", "0", "-firstItem", "ab-5-5a"])
+        openTopicGame(app, "Basics", "Which Is Stronger")
+        XCTAssertTrue(app.descendants(matching: .any)["choice-1"].waitForExistence(timeout: 10))
+        shot(app, "19a Acid, phenol pair")
+        app.descendants(matching: .any)["choice-1"].tap()
+        XCTAssertTrue(app.staticTexts["Not this time"].waitForExistence(timeout: 3))
+        shot(app, "19b Acid, wrong")
+        app.terminate()
+        for (id, a) in [("ab-5-4a", 1), ("ab-ethanol-acetic", 1), ("ab-cl3-h3", 0), ("ab-5-6d", 1), ("ab-sp-sp2-sp3", 0), ("ab-5-8e", 1),
+                        ("ab-5-6b", 1), ("ab-5-6c", 0), ("ab-5-5b", 1)] {
+            app = launch(["-freeRounds.acid-base-ch5", "0", "-firstItem", id])
+            openTopicGame(app, "Basics", "Which Is Stronger")
+            XCTAssertTrue(app.descendants(matching: .any)["choice-\(a)"].waitForExistence(timeout: 10))
+            shot(app, "19c Acid, \(id) question")
+            app.descendants(matching: .any)["choice-\(a)"].tap()
+            XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+            shot(app, "19d Acid, \(id) answer")
+            app.terminate()
+        }
+    }
+
     private func openTopicGame(_ app: XCUIApplication, _ topicName: String, _ title: String) {
         let topic = button(app, containing: topicName); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: title)

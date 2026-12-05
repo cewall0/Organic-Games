@@ -94,6 +94,10 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: ResonanceChargeView.title, type: .resonanceCharge, style: .quiz, isPlus: true,
                                   mastery: [(ResonanceChargeView.setID, ResonanceChargeView.keys)]),
                     ], link: textbook("resonance-rules")),
+                    Section(title: "Ch. 5 Acids and Bases", games: [
+                        GameEntry(title: AcidBaseView.title, type: .acidBase, style: .quiz, isPlus: true,
+                                  mastery: [(AcidBaseView.setID, AcidBaseView.keys)]),
+                    ], link: textbook("acid-strength")),
                     Section(title: "Ch. 8 Nucleophiles & Electrophiles", games: [
                         GameEntry(title: NEGame.nucleophile.title, type: .findNucleophile, style: .quiz, isPlus: true,
                                   mastery: [(NEGame.nucleophile.setID, NEGame.nucleophile.keys)]),
