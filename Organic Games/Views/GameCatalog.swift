@@ -183,6 +183,10 @@ struct GameTopic: Identifiable, Hashable {
                     Section(title: "Ch. 21 Aromatic Reactions", games: [
                         GameEntry(title: "Build the Product: Aromatics", type: .aromaticBuild, style: .build, isPlus: true,
                                   mastery: [(AromaticBuildView.setID, AromaticBuildView.keys)]),
+                        GameEntry(title: "Name the Reagents", type: .rxnReagentsCh21, style: .quiz, isPlus: true,
+                                  mastery: [(Ch21ReagentsView.setID, Ch21ReagentsView.keys)]),
+                        GameEntry(title: "Reaction Tiles", type: .rxnTilesCh21, style: .tiles, isPlus: true,
+                                  mastery: [("rxn-tiles-ch21", TilePile.ch21.keys)]),
                         GameEntry(title: "Director Blitz", type: .aromaticDirectors, style: .blitz, isPlus: true,
                                   mastery: [(DirectorBlitzView.setID, DirectorQuestion.all.map(\.id))]),
                     ], link: textbook("aromatic-reactions-introduction")),

@@ -704,16 +704,16 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "9a Alcohol reaction tiles")
     }
 
-    /// Opens the first row named `game` below the Ch. 13 section title
-    private func openCh13(_ app: XCUIApplication, _ game: String) {
+    /// Opens the first row named `game` below a section title (Ch. 13 unless given)
+    private func openCh13(_ app: XCUIApplication, _ game: String, section: String = "Ch. 13 Alcohol Synthesis") {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
-        let header = app.staticTexts["Ch. 13 Alcohol Synthesis"]
+        let header = app.staticTexts[section]
         var n = 0
         while !(header.exists && header.isHittable) && n < 8 { app.swipeUp(); n += 1 }
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
         let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", game)).allElementsBoundByIndex
         let below = rows.filter { $0.isHittable && $0.frame.minY > header.frame.minY }
-        XCTAssertFalse(below.isEmpty, "the Ch. 13 \(game) row")
+        XCTAssertFalse(below.isEmpty, "the \(section) \(game) row")
         below.min { $0.frame.minY < $1.frame.minY }?.tap()
     }
 
@@ -750,6 +750,42 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Scramble Remaining Tiles"].waitForExistence(timeout: 10))
         sleep(1)
         shot(app, "9e Ch13 reaction tiles")
+    }
+
+    /// Ch. 21 reagents: NH₃ on a plain aryl bromide gets the benzyne hint, NaNH₂ is right. KMnO₄ alone on the side
+    /// chains gets "what's next", then KMnO₄ + H⁺ is right.
+    func test31_Ch21Reagents() {
+        let sec = "Ch. 21 Aromatic Reactions"
+        var app = launch(["-freeRounds.reagents-ch21", "0", "-firstItem", "c21-r"])
+        openCh13(app, "Name the Reagents", section: sec)
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        shot(app, "9f Ch21 reagents, benzyne")
+        app.buttons["N H 3, heat, pressure"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'benzyne'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "9g Ch21 reagents, benzyne hint")
+        app.buttons["Try again"].tap()
+        app.buttons["N a N H 2 in N H 3"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        app.terminate()
+
+        app = launch(["-freeRounds.reagents-ch21", "0", "-firstItem", "c21-y"])
+        openCh13(app, "Name the Reagents", section: sec)
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        app.buttons["K M n O 4"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'What step comes next'")).firstMatch.waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        app.buttons["K M n O 4"].tap(); app.buttons["H 3 O plus, acid"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "9h Ch21 reagents, side chain correct")
+    }
+
+    /// Ch. 21 Reaction Tiles: the pile opens
+    func test32_Ch21Tiles() {
+        let app = launch(["-freeRounds.rxn-tiles-ch21", "0"])
+        openCh13(app, "Reaction Tiles", section: "Ch. 21 Aromatic Reactions")
+        XCTAssertTrue(app.buttons["Scramble Remaining Tiles"].waitForExistence(timeout: 10))
+        sleep(1)
+        shot(app, "9i Ch21 reaction tiles")
     }
 
     /// 1.10 App Store screenshots (TEST_RUNNER_SHOT_SET=appstore110): the new games mid-play, as a Plus member
