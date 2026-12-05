@@ -899,13 +899,23 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "12a Decarb, alpha-keto acid")
         app.buttons["Loses CO₂"].tap()
         XCTAssertTrue(app.staticTexts["It keeps its CO₂"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.otherElements["molecule"].label.contains("carbons marked α"))
         shot(app, "12b Decarb, wrong")
+        app.terminate()
+
+        app = launch(["-freeRounds.decarb-blitz-ch18", "0", "-firstItem", "nb-dc-18-10e"])
+        openReactionsGame(app, "Decarboxylation Blitz")
+        XCTAssertTrue(app.buttons["Loses CO₂"].waitForExistence(timeout: 10))
+        app.buttons["Loses CO₂"].tap()
+        XCTAssertTrue(app.staticTexts["It keeps its CO₂"].waitForExistence(timeout: 3))
+        shot(app, "12b2 Decarb, gamma keto acid")
         app.terminate()
 
         app = launch(["-freeRounds.decarb-blitz-ch18", "0", "-firstItem", "nb-dc-18-10a"])
         openReactionsGame(app, "Decarboxylation Blitz")
         XCTAssertTrue(app.buttons["Loses CO₂"].waitForExistence(timeout: 10))
         app.buttons["Loses CO₂"].tap()
+        shot(app, "12b3 Decarb, right with letters")
         XCTAssertTrue(app.staticTexts["2 of 10"].waitForExistence(timeout: 3))
         shot(app, "12c Decarb, next question")
     }

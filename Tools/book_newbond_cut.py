@@ -9,7 +9,7 @@ usage: book_newbond_cut.py BOOK.pdf OUTDIR [ASSETS]
 import sys, os, json, math
 import numpy as np
 import fitz
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
 K = 110 / 72
@@ -79,6 +79,21 @@ STEPS = {   # each molecule of the Reaction Summary's schemes (18.9 i, j, c), to
     "alkylation": [(520, 98, 412, 190, 474), (520, 236, 412, 324, 474), (520, 367, 412, 456, 474)],
 }
 # colored arrows and labels whitened (not on p. 515–516, where the molecules themselves are drawn in color)
+DC_LABELS = {   # image: [(letter, atom spot number from *-atoms.png, or "CH" for the C of a CH₃ label)], from the CO₂H carbon out
+    "nb-dc-18-10a": [("α", 3), ("β", 4)],
+    "nb-dc-18-10b": [("α", 4)],
+    "nb-dc-18-10d": [("α", 3), ("β", 4)],
+    "nb-dc-18-10e": [("α", 1), ("β", 4), ("γ", 5)],
+    "nb-dc-18-12": [("α", 5), ("β", 4), ("γ", 3), ("δ", 2)],
+    "nb-dc-18-9a": [("α", 2), ("β", 4)],
+    "nb-dc-keto-acid-r": [("α", 8), ("β", 2)],
+    "nb-dc-malonic-acid": [("α", 1), ("β", 4)],
+    "nb-dc-michael-diacid": [("α", 5), ("β", 6)],
+    "nb-dc-michael-keto-acid": [("α", 5), ("β", 4), ("γ", 3), ("δ", 2)],
+    "nbm-steps-acetoacetic-3": [("α", 8), ("β", 2)],
+    "nbm-steps-malonic-3": [("α", 8), ("β", 3)],
+    "nbm-steps-malonic-4": [("α", 4), ("β", "CH")],
+}
 WHITEN = {"ethyl-acetate", "ethyl-benzoate", "acetone", "ethyl-benzoate2",
           "acetoacetic-ester", "malonic-ester", "malonate-mvk", "cyclohexanone-mvk"}
 RED_ONLY = {"aldol-oh", "crossed-oh"}   # red arrows touch these; their blue H's are part of the molecule
@@ -130,7 +145,7 @@ def to_color(a):
     safe = np.maximum(alpha, 1)[..., None]
     rgb = np.clip(255 - (255 - a) * 255 / safe, 0, 255)
     rgba = np.dstack([rgb, alpha]).astype(np.uint8)
-    return Image.fromarray(rgba)
+    return Image.fromarray(rgba), top, left
 
 
 def segments(page, clip, erase=()):
@@ -151,6 +166,23 @@ def segments(page, clip, erase=()):
             if math.dist(p, q) < 3: continue
             if any(r.contains(fitz.Point((p.x + q.x) / 2, (p.y + q.y) / 2)) for r in gone): continue
             out.append((p.x, p.y, q.x, q.y))
+    return out
+
+
+def vertices(page, clip, erase=()):
+    """Atom spots: line ends that meet (clustered), plus each lone 'C' label's middle; in PDF points"""
+    pts = [((s[0], s[1])) for s in segments(page, clip, erase)] + [((s[2], s[3])) for s in segments(page, clip, erase)]
+    groups = []
+    for p in pts:
+        for g in groups:
+            if math.dist(p, g[0]) < 4.5: g[1].append(p); break
+        else:
+            groups.append((p, [p]))
+    out = [(sum(q[0] for q in g[1]) / len(g[1]), sum(q[1] for q in g[1]) / len(g[1])) for g in groups]
+    for w in page.get_text("words"):
+        if w[4] == "C" and clip.contains(fitz.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)):
+            c = ((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)
+            out = [o for o in out if math.dist(o, c) > 6] + [c]
     return out
 
 
@@ -181,6 +213,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     d = fitz.open(pdf)
     data = {}
+    atom_spots = {}
     for name, box in {**PRODUCTS, **STARTS}.items():
         a, clip = render(d, box, name in WHITEN, name in RED_ONLY, ERASE.get(name, ()))
         im, top, left = to_image(a)
@@ -191,6 +224,7 @@ def main():
             im.save(f"{sd}/{nm}.png")
             json.dump({"images": [{"filename": f"{nm}.png", "idiom": "universal", "scale": "2x"}],
                        "info": {"author": "xcode", "version": 1}}, open(f"{sd}/Contents.json", "w"), indent=2)
+        if name.startswith("dc-"): atom_spots[nm] = (d[box[0] - 1], box, top, left, im.size)
         if name not in PRODUCTS: continue
         W, H = im.size
         def px(x, y): return ((x - clip.x0) * Z - left, (y - clip.y0) * Z - top)
@@ -212,13 +246,54 @@ def main():
         data[nm] = norm
     for name, box in [*MECHS.items(), *((f"steps-{k}-{i + 1}", b) for k, v in STEPS.items() for i, b in enumerate(v))]:
         a, _ = render(d, box, False, erase=ERASE.get(name, ()))
-        im = to_color(a); nm = "nbm-" + name
+        im, top, left = to_color(a); nm = "nbm-" + name
+        atom_spots[nm] = (d[box[0] - 1], box, top, left, im.size)
         im.save(f"{out}/{nm}.png")
         if assets:
             sd = f"{assets}/NewBond/{nm}.imageset"; os.makedirs(sd, exist_ok=True)
             im.save(f"{sd}/{nm}.png")
             json.dump({"images": [{"filename": f"{nm}.png", "idiom": "universal", "scale": "2x"}],
                        "info": {"author": "xcode", "version": 1}}, open(f"{sd}/Contents.json", "w"), indent=2)
+    # Decarboxylation Blitz: every atom spot numbered (debug), and the α, β, ... labels as fractions of the image
+    labels = {}
+    for nm, (page, box, top, left, (W, H)) in atom_spots.items():
+        if not (nm.startswith("nb-dc-") or nm.startswith("nbm-steps-acetoacetic-") or nm.startswith("nbm-steps-malonic-")): continue
+        clip = fitz.Rect(box[1] / K, box[2] / K, box[3] / K, box[4] / K)
+        vs = vertices(page, clip, ERASE.get(nm.split("-", 1)[1], ()))
+        px = [((x - clip.x0) * Z - left, (y - clip.y0) * Z - top) for x, y in vs]
+        im = Image.open(f"{out}/{nm}.png"); dbg = Image.new("RGB", im.size, "white"); dbg.paste(im, mask=im.split()[3])
+        g = ImageDraw.Draw(dbg)
+        for i, (x, y) in enumerate(px):
+            if nm not in DC_LABELS: g.ellipse([x - 5, y - 5, x + 5, y + 5], fill=(0, 160, 255)); g.text((x + 6, y - 20), str(i), fill=(255, 0, 0), font_size=30)
+        dbg.save(f"{out}/{nm}-atoms.png")
+        if nm in DC_LABELS:
+            segs = segments(page, clip, ERASE.get(nm.split("-", 1)[1], ()))
+            out_l = []
+            placed = []
+            for greek, i in DC_LABELS[nm]:
+                if i == "CH":   # the C of a CH₃ written as text
+                    w = next(w for w in page.get_text("words") if w[4].startswith("CH") and clip.contains(fitz.Point(w[0], w[1])))
+                    v = (w[0] + (w[2] - w[0]) * 0.2, (w[1] + w[3]) / 2)
+                else:
+                    v = vs[i]
+                # put the letter in the emptiest spot around the carbon (least ink in the picture)
+                ink = np.array(im.split()[3], float)
+                cx, cy = (v[0] - clip.x0) * Z - left, (v[1] - clip.y0) * Z - top
+                best = None
+                for k in range(16):
+                    ang = k * math.pi / 8
+                    for r in (34, 44):
+                        X, Y = cx + r * math.cos(ang), cy + r * math.sin(ang)
+                        x0, y0, x1, y1 = int(X - 16), int(Y - 18), int(X + 16), int(Y + 18)
+                        if x0 < 0 or y0 < 0 or x1 > W or y1 > H: continue
+                        score = ink[y0:y1, x0:x1].sum() + r * 20 + sum(4e5 for _, px_, py_ in placed if math.dist((X, Y), (px_, py_)) < 44)
+                        if best is None or score < best[0]: best = (score, X, Y)
+                _, X, Y = best
+                placed.append((greek, X, Y))
+                out_l.append((greek, round(X / W, 4), round(Y / H, 4)))
+                g.text((X - 10, Y - 20), greek, fill=(230, 0, 0), font=ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 34))
+            dbg.save(f"{out}/{nm}-atoms.png")
+            labels[nm] = out_l
     json.dump(data, open(f"{out}/bonds.json", "w"), indent=1)
     if assets:   # the bonds as Swift, so no resource file is needed
         lines = ["// Generated by Tools/book_newbond_cut.py: every bond in each Find the New Bond drawing, as",
@@ -226,6 +301,11 @@ def main():
                  "", "let newBondBonds: [String: [[Double]]] = ["]
         for k, v in data.items():
             lines.append(f'    "{k}": [' + ", ".join("[" + ", ".join(str(x) for x in b) + "]" for b in v) + "],")
+        lines.append("]")
+        lines += ["", "// Decarboxylation Blitz: the Greek letters counted from the CO₂H carbon, as (letter, x, y) in fractions of the image",
+                  "let decarbLabels: [String: [(String, Double, Double)]] = ["]
+        for k, v in labels.items():
+            lines.append(f'    "{k}": [' + ", ".join(f'("{g}", {x}, {y})' for g, x, y in v) + "],")
         lines.append("]")
         open(os.path.join(os.path.dirname(assets.rstrip("/")), "Plus", "NewBondBonds.swift"), "w").write("\n".join(lines) + "\n")
 

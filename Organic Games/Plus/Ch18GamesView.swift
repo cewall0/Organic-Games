@@ -350,7 +350,7 @@ struct DecarbBlitzView: View {
                     .font(.subheadline.bold()).foregroundStyle(.green)
                     .accessibilityLabel("\(correctCount) correct")
             }
-            StructureImage(name: q.id, scale: 1.3, label: q.what)
+            DecarbPicture(item: q, showLetters: picked != nil)
                 .frame(maxWidth: .infinity, minHeight: 150, maxHeight: 230)
                 .padding(.vertical, 8)
                 .paperCard()
@@ -392,7 +392,8 @@ struct DecarbBlitzView: View {
         if right {
             correctCount += 1
             let current = index
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { if index == current { next() } }
+            // long enough to see the α, β letters
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { if index == current { next() } }
         }
         mastery.record(q.id, setID: Self.setID, firstTry: right)
         if !plus.isPlus { freeRoundsUsed = max(freeRoundsUsed, 1) }   // the free round counts from the first answer
@@ -414,5 +415,37 @@ struct DecarbBlitzView: View {
     private func next() {
         picked = nil
         index += 1
+    }
+}
+
+/// The book's drawing; after an answer, red α, β, γ, δ on the carbons counted out from the CO₂H carbon
+private struct DecarbPicture: View {
+    let item: DecarbItem
+    let showLetters: Bool
+
+    var body: some View {
+        let size = UIImage(named: item.id)?.size ?? CGSize(width: 150, height: 100)
+        let letters = decarbLabels[item.id] ?? []
+        Image(item.id).resizable().interpolation(.high)
+            .aspectRatio(size, contentMode: .fit)
+            .overlay {
+                if showLetters {
+                    GeometryReader { geo in
+                        let k = geo.size.width / size.width
+                        ForEach(Array(letters.enumerated()), id: \.offset) { _, l in
+                            Text(l.0).font(.system(size: 17 * k, weight: .semibold)).foregroundStyle(.red)
+                                .position(x: l.1 * geo.size.width, y: l.2 * geo.size.height)
+                        }
+                    }
+                    .transition(.opacity)
+                }
+            }
+            .animation(.easeIn(duration: 0.2), value: showLetters)
+            .frame(maxWidth: size.width * 1.3, maxHeight: min(230, size.height * 1.3))
+            .accessibilityElement()
+            .accessibilityLabel(showLetters && !letters.isEmpty
+                                ? "\(item.what), carbons marked " + letters.map(\.0).joined(separator: ", ")
+                                : item.what)
+            .accessibilityIdentifier("molecule")
     }
 }
