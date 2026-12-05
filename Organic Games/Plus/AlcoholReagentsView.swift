@@ -16,7 +16,7 @@ import SwiftUI
 // MARK: Model
 
 enum ALRgt: String, CaseIterable, Identifiable {
-    case na = "Na", h2so4 = "H₂SO₄", hplus = "H⁺"
+    case na = "Na", h2so4 = "H₂SO₄ / H⁺"
     case socl2 = "SOCl₂", pbr3 = "PBr₃", pi2 = "P/I₂"
     case hcl = "HCl", hbr = "HBr", hi = "HI"
     case lucas = "HCl, ZnCl₂", tscl = "TsCl, pyridine", mscl = "MsCl, pyridine"
@@ -31,8 +31,7 @@ enum ALRgt: String, CaseIterable, Identifiable {
     var spoken: String {
         switch self {
         case .na: return "N a, sodium"
-        case .h2so4: return "H 2 S O 4"
-        case .hplus: return "H plus"
+        case .h2so4: return "H 2 S O 4, or H plus, acid"
         case .socl2: return "S O C l 2"
         case .pbr3: return "P B r 3"
         case .pi2: return "P and I 2"
@@ -137,10 +136,10 @@ struct ALRgtRxn: Identifiable {
                  reagents: "Na\n(or NaH, K, KH)", accepted: [[.na]],
                  note: "Alkoxide: Na (or NaH, K, KH) takes the H off the O."),
         ALRgtRxn(id: "alr-b", start: "alr-b-sm", product: "alr-b-pr", startName: "two alcohols", productName: "ether",
-                 reagents: "H₂SO₄", accepted: [[.h2so4], [.hplus]],
+                 reagents: "H₂SO₄", accepted: [[.h2so4]],
                  note: "Ether: with H₂SO₄, two alcohols lose a water molecule (−H₂O) and join through the O."),
         ALRgtRxn(id: "alr-c", start: "alr-c-sm", product: "alr-c-pr", startName: "alcohol", productName: "alkene",
-                 reagents: "H₂SO₄", accepted: [[.h2so4], [.hplus], [.tscl, .kotbu], [.mscl, .kotbu]],
+                 reagents: "H₂SO₄", accepted: [[.h2so4], [.tscl, .kotbu], [.mscl, .kotbu]],
                  hints: [.kotbu: "OH⁻ is a poor leaving group, so a base can't push it off. Dehydration with acid (H₂SO₄) turns the OH into water, which leaves."],
                  note: "Alkene: H₂SO₄ turns the OH into H₂O, a good leaving group, and the alcohol loses water (dehydration)."),
         // d–l) OH to halide (Table 2)
@@ -182,12 +181,12 @@ struct ALRgtRxn: Identifiable {
                  note: "Alkane: TsCl turns the OH into a tosylate, then LiAlH₄'s H⁻ pushes the OTs off. The OH is replaced by H."),
         // bb) pinacol, cc) periodic acid
         ALRgtRxn(id: "alr-bb", start: "alr-bb-sm", product: "alr-bb-pr", startName: "pinacol", productName: "pinacolone",
-                 reagents: "H⁺", accepted: [[.hplus], [.h2so4]],
+                 reagents: "H⁺", accepted: [[.h2so4]],
                  hints: [.hio4: "HIO₄ cuts a diol's C–C bond into two carbonyls. Here the carbons stay joined: a methyl moved over."],
                  note: "Pinacol rearrangement: H⁺ makes one OH leave as water, a methyl shifts to the carbocation, and the other OH becomes C=O."),
         ALRgtRxn(id: "alr-cc", start: "alr-cc-sm", product: "alr-cc-pr", startName: "diol", productName: "ketone + aldehyde",
                  reagents: "HIO₄", accepted: [[.hio4]],
-                 hints: [.hplus: "Acid would rearrange the diol (pinacol). Here the C–C bond between the OH carbons is cut."],
+                 hints: [.h2so4: "Acid would rearrange the diol (pinacol). Here the C–C bond between the OH carbons is cut."],
                  note: "Periodic acid cleavage: HIO₄ cuts the C–C bond between the two OH carbons. Each becomes a C=O."),
         // dd, ee) esters
         ALRgtRxn(id: "alr-dd", start: "alr-ee-acid", product: "alr-dd-pr", startName: "carboxylic acid", productName: "ester",
