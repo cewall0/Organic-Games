@@ -90,6 +90,14 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Hybridization", type: .game4, style: .tiles),
                         GameEntry(title: "Alkyl Groups", type: .game5, style: .tiles),
                     ]),
+                    Section(title: "Ch. 8 Nucleophiles & Electrophiles", games: [
+                        GameEntry(title: NEGame.nucleophile.title, type: .findNucleophile, style: .quiz, isPlus: true,
+                                  mastery: [(NEGame.nucleophile.setID, NEGame.nucleophile.keys)]),
+                        GameEntry(title: NEGame.electrophile.title, type: .findElectrophile, style: .quiz, isPlus: true,
+                                  mastery: [(NEGame.electrophile.setID, NEGame.electrophile.keys)]),
+                        GameEntry(title: DrawArrowView.title, type: .drawArrow, style: .quiz, isPlus: true,
+                                  mastery: [(DrawArrowView.setID, DrawArrowView.keys)]),
+                    ], link: textbook("finding-nucleophilic-sites")),
                     Section(title: "Ch. 20 Aromaticity", games: [
                         GameEntry(title: AromaticityView.title, type: .aromaticity, style: .quiz, isPlus: true,
                                   mastery: [(AromaticityView.setID, AromaticityView.keys)]),

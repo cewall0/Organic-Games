@@ -52,4 +52,7 @@ enum GameType: String {   // raw value: remembering the last game played
     case dielsAlder           // Organic Games Plus: Ch. 19 Diels–Alder: Find the New Bonds
     case dielsAlderPick       // Organic Games Plus: Ch. 19 Diels–Alder: Pick the Product
     case aromaticity          // Organic Games Plus: Ch. 20 Aromatic, Antiaromatic, or Nonaromatic?
+    case findNucleophile      // Organic Games Plus: Ch. 8 Find the Nucleophile
+    case findElectrophile     // Organic Games Plus: Ch. 8 Find the Electrophile
+    case drawArrow            // Organic Games Plus: Ch. 8 Draw the Arrow
 }

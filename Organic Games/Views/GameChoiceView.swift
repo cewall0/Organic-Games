@@ -179,6 +179,12 @@ struct GameChoiceView: View {
                     DielsAlderPickView()
                 case .aromaticity:
                     AromaticityView()
+                case .findNucleophile:
+                    NucElecView(game: .nucleophile)
+                case .findElectrophile:
+                    NucElecView(game: .electrophile)
+                case .drawArrow:
+                    DrawArrowView()
                 case .rxnTilesCh16:
                     TileGameView(pile: .ch16)
                 case .aromaticDirectors:

@@ -954,6 +954,94 @@ final class OrganicGamesUITests: XCTestCase {
         }
     }
 
+    /// Ch. 8 Find the Nucleophile: a wrong site, then the right one and the answer key; metals, π bonds, lone pairs
+    func test42_FindNucleophile() {
+        var app = launch(["-freeRounds.find-nucleophile-ch8", "0", "-firstItem", "ne-buli"])
+        openTopicGame(app, "Basics", "Find the Nucleophile")
+        XCTAssertTrue(app.descendants(matching: .any)["site-3"].waitForExistence(timeout: 10))
+        shot(app, "15a Nucleophile, BuLi")
+        app.descendants(matching: .any)["site-0"].tap()
+        XCTAssertTrue(app.staticTexts["Not that one"].waitForExistence(timeout: 3))
+        shot(app, "15b Nucleophile, wrong")
+        app.buttons["Try again"].tap()
+        app.descendants(matching: .any)["site-3"].tap()
+        XCTAssertTrue(app.staticTexts["Correct, after a miss"].waitForExistence(timeout: 3))
+        shot(app, "15c Nucleophile, BuLi answer")
+        app.terminate()
+        for (id, site) in [("ne-thf", 5), ("ne-nacc", 3), ("ne-alh4-ion", 0), ("ne-benzene", 2), ("ne-bumgbr", 13), ("ne-kotbu", 8)] {
+            app = launch(["-freeRounds.find-nucleophile-ch8", "0", "-firstItem", id])
+            openTopicGame(app, "Basics", "Find the Nucleophile")
+            XCTAssertTrue(app.descendants(matching: .any)["site-\(site)"].waitForExistence(timeout: 10))
+            shot(app, "15d Nucleophile, \(id) question")
+            app.descendants(matching: .any)["site-\(site)"].tap()
+            XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+            shot(app, "15e Nucleophile, \(id) answer")
+            app.terminate()
+        }
+    }
+
+    /// Ch. 8 Find the Electrophile: a wrong site, then the right one; then every molecule's answer
+    func test43_FindElectrophile() {
+        var app = launch(["-freeRounds.find-electrophile-ch8", "0", "-firstItem", "el-acetone"])
+        openTopicGame(app, "Basics", "Find the Electrophile")
+        XCTAssertTrue(app.descendants(matching: .any)["site-8"].waitForExistence(timeout: 10))
+        shot(app, "16a Electrophile, acetone")
+        app.descendants(matching: .any)["site-3"].tap()
+        XCTAssertTrue(app.staticTexts["Not that one"].waitForExistence(timeout: 3))
+        shot(app, "16b Electrophile, wrong")
+        app.buttons["Try again"].tap()
+        app.descendants(matching: .any)["site-8"].tap()
+        XCTAssertTrue(app.staticTexts["Correct, after a miss"].waitForExistence(timeout: 3))
+        shot(app, "16c Electrophile, acetone answer")
+        app.terminate()
+        for (id, site) in [("el-tbu-cation", 8), ("el-hcl", 1), ("el-h2so4", 12), ("el-alcl3", 7), ("el-ch3br", 2), ("el-propanol", 5),
+                           ("el-co2", 3), ("el-borane", 13), ("el-epoxide", 5), ("el-mesylate", 19), ("el-ester", 9), ("el-febr3", 7), ("el-iodide", 10)] {
+            app = launch(["-freeRounds.find-electrophile-ch8", "0", "-firstItem", id])
+            openTopicGame(app, "Basics", "Find the Electrophile")
+            XCTAssertTrue(app.descendants(matching: .any)["site-\(site)"].waitForExistence(timeout: 10))
+            shot(app, "16d Electrophile, \(id) question")
+            app.descendants(matching: .any)["site-\(site)"].tap()
+            XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+            shot(app, "16e Electrophile, \(id) answer")
+            app.terminate()
+        }
+    }
+
+    /// Ch. 8 Draw the Arrow: a wrong start, then start and end; then every pair
+    func test44_DrawArrow() {
+        var app = launch(["-freeRounds.draw-arrow-ch8", "0", "-firstItem", "ar-grignard-acetone"])
+        openTopicGame(app, "Basics", "Draw the Arrow")
+        XCTAssertTrue(app.descendants(matching: .any)["site-12"].waitForExistence(timeout: 10))
+        shot(app, "17a Arrow, Grignard")
+        app.descendants(matching: .any)["site-12"].tap()   // the right molecule first: a nudge, not a miss
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "That's the right molecule")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "17a2 Arrow, right molecule first")
+        app.descendants(matching: .any)["site-8"].tap()
+        XCTAssertTrue(app.staticTexts["Not that one"].waitForExistence(timeout: 3))
+        shot(app, "17b Arrow, wrong start")
+        app.buttons["Try again"].tap()
+        app.descendants(matching: .any)["site-1"].tap()
+        shot(app, "17c Arrow, start picked")
+        app.descendants(matching: .any)["site-12"].tap()
+        XCTAssertTrue(app.staticTexts["Correct, after a miss"].waitForExistence(timeout: 3))
+        shot(app, "17d Arrow, Grignard answer")
+        app.terminate()
+        for (id, s, e) in [("ar-meo-methyl", 6, 7), ("ar-propynide-acetone", 6, 11), ("ar-amide-hcl", 3, 6), ("ar-alkene-bh3", 0, 8),
+                           ("ar-alkene-br", 0, 5), ("ar-acetone-h2so4", 9, 16), ("ar-nacc-acetone", 3, 13), ("ar-hydride-formaldehyde", 3, 5),
+                           ("ar-nh3-proton", 6, 9), ("ar-nacc-ch3br", 3, 11), ("ar-benzene-alcl3", 2, 9), ("ar-benzene-no2", 4, 8),
+                           ("ar-epoxide-proton", 3, 4), ("ar-water-tbu", 6, 8)] {
+            app = launch(["-freeRounds.draw-arrow-ch8", "0", "-firstItem", id])
+            openTopicGame(app, "Basics", "Draw the Arrow")
+            XCTAssertTrue(app.descendants(matching: .any)["site-\(s)"].waitForExistence(timeout: 10))
+            shot(app, "17e Arrow, \(id) question")
+            app.descendants(matching: .any)["site-\(s)"].tap()
+            app.descendants(matching: .any)["site-\(e)"].tap()
+            XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+            shot(app, "17f Arrow, \(id) answer")
+            app.terminate()
+        }
+    }
+
     private func openTopicGame(_ app: XCUIApplication, _ topicName: String, _ title: String) {
         let topic = button(app, containing: topicName); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: title)
