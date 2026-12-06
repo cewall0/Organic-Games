@@ -202,6 +202,10 @@ struct GameTopic: Identifiable, Hashable {
                     Section(title: "Ch. 15 Ethers & Epoxides", games: [
                         GameEntry(title: "Triangle Reactions", type: .triangle, style: .quiz, isPlus: true,
                                   mastery: [(TriangleView.setID, TriangleView.keys)]),
+                        GameEntry(title: "Name the Reagents", type: .rxnReagentsCh15, style: .quiz, isPlus: true,
+                                  mastery: [(Ch15ReagentsView.setID, Ch15ReagentsView.keys)]),
+                        GameEntry(title: "Reaction Tiles", type: .rxnTilesCh15, style: .tiles, isPlus: true,
+                                  mastery: [("rxn-tiles-ch15", TilePile.ch15.keys)]),
                     ], link: textbook("triangle-reactions")),
                     Section(title: "Ch. 16 Carbonyl Compounds", games: [
                         GameEntry(title: "Name the Reagents", type: .rxnReagentsCh16, style: .quiz, isPlus: true,

@@ -1560,4 +1560,53 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Ch. 7 Stereochemistry"].waitForExistence(timeout: 5))
         shot(app, "27 Stereochemistry section")
     }
+
+    /// Ch. 15 reagents: NaOCH₃ on 15.5's epoxide gets the base-side hint, then H⁺, CH₃OH is right; the bromohydrin
+    /// route to 15.4's epoxide (Br₂, H₂O then NaOH) is taken
+    func test52_Ch15Reagents() {
+        let sec = "Ch. 15 Ethers & Epoxides"
+        var app = launch(["-freeRounds.reagents-ch15", "0", "-firstItem", "c15-5b"])
+        openCh13(app, "Name the Reagents", section: sec)
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        shot(app, "28a Ch15 reagents, epoxide + methanol")
+        app.buttons["sodium methoxide in methanol"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'less hindered'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "28b Ch15 reagents, base-side hint")
+        app.buttons["Try again"].tap()
+        app.buttons["acid in methanol"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "28c Ch15 reagents, correct")
+        app.terminate()
+
+        app = launch(["-freeRounds.reagents-ch15", "0", "-firstItem", "c15-4a"])
+        openCh13(app, "Name the Reagents", section: sec)
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        for r in ["B r 2 in water", "N a O H"] { app.buttons[r].tap() }
+        shot(app, "28d Ch15 reagents, bromohydrin route")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "28e Ch15 reagents, bromohydrin route correct")
+        app.terminate()
+
+        // a general-R reaction: R–X alone on a thiol gets the make-the-thiolate hint, then NaOH, R–X is right
+        app = launch(["-freeRounds.reagents-ch15", "0", "-firstItem", "c15-i3"])
+        openCh13(app, "Name the Reagents", section: sec)
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        shot(app, "28g Ch15 reagents, thiol to sulfide")
+        app.buttons["R X, an alkyl halide"].tap(); app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'thiolate'")).firstMatch.waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        for r in ["N a O H", "R X, an alkyl halide"] { app.buttons[r].tap() }
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct on try 2'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "28h Ch15 reagents, thiol to sulfide correct")
+    }
+
+    func test53_Ch15Tiles() {
+        let app = launch(["-freeRounds.rxn-tiles-ch15", "0"])
+        openCh13(app, "Reaction Tiles", section: "Ch. 15 Ethers & Epoxides")
+        XCTAssertTrue(app.buttons["Scramble Remaining Tiles"].waitForExistence(timeout: 10))
+        sleep(1)
+        shot(app, "28f Ch15 reaction tiles")
+    }
 }
