@@ -183,6 +183,8 @@ struct GameChoiceView: View {
                     ChairBuildView()
                 case .chairFlip:
                     ChairFlipView()
+                case .chairDraw:
+                    ChairDrawView()
                 case .findNucleophile:
                     NucElecView(game: .nucleophile)
                 case .findElectrophile:

@@ -1612,6 +1612,87 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "31g Flip, wrong carbon hint")
     }
 
+    /// Draw the Chair: drags out bonds from each carbon. Directions come from the carbons' own positions:
+    /// axial straight up (up carbons, odd) or down; equatorial parallel to the ring bond one carbon over.
+    func test56_ChairDraw() {
+        let app = launch(["-freeRounds.draw-chair", "0"])
+        openTopicGame(app, "Basics", "Draw the Chair")
+        let c0 = app.descendants(matching: .any)["pen-carbon-0"]
+        XCTAssertTrue(c0.waitForExistence(timeout: 10))
+        shot(app, "32a Draw, empty")
+        func pos(_ k: Int) -> CGPoint { let f = app.descendants(matching: .any)["pen-carbon-\(k % 6)"].frame; return CGPoint(x: f.midX, y: f.midY) }
+        func axial(_ k: Int) -> CGVector { CGVector(dx: 0, dy: k % 2 == 1 ? -55 : 55) }
+        func eq(_ k: Int) -> CGVector {
+            let a = pos(k + 1), b = pos(k + 2), l = hypot(b.x - a.x, b.y - a.y)
+            var d = CGVector(dx: (b.x - a.x) / l * 55, dy: (b.y - a.y) / l * 55)
+            if (d.dy > 0) != (k % 2 == 1) { d = CGVector(dx: -d.dx, dy: -d.dy) }
+            return d
+        }
+        func draw(_ k: Int, _ v: CGVector) {
+            let s = app.descendants(matching: .any)["pen-carbon-\(k)"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            s.press(forDuration: 0.05, thenDragTo: s.withOffset(v))
+        }
+        func has(_ text: String) -> Bool { app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 3) }
+
+        // 6.19 axial: carbon 2 (a down carbon) drawn up
+        for k in 0..<6 { draw(k, k == 2 ? CGVector(dx: 0, dy: -55) : axial(k)) }
+        app.buttons["Check"].tap()
+        XCTAssertTrue(has("is a down carbon, so its axial bond goes straight down"))
+        shot(app, "32b Draw, axial wrong way")
+        app.buttons["Try again"].tap()
+        draw(2, axial(2))
+        shot(app, "32c Draw, axial built")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts["Right on try 2"].waitForExistence(timeout: 3))
+        app.buttons["Next"].tap()
+
+        // 6.20 equatorial: carbon 5 leaned the wrong way (the book's "down right"), then the M and W
+        XCTAssertTrue(c0.waitForExistence(timeout: 5))
+        for k in 0..<6 { let v = eq(k); draw(k, k == 5 ? CGVector(dx: -v.dx, dy: v.dy) : v) }
+        app.buttons["Check"].tap()
+        XCTAssertTrue(has("Look for the “M” and “W”"))
+        shot(app, "32d Draw, M and W hint")
+        app.buttons["Try again"].tap()
+        draw(5, eq(5))
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts["Right on try 2"].waitForExistence(timeout: 3))
+        shot(app, "32e Draw, equatorial right")
+        app.buttons["Next"].tap()
+
+        // 6.21 all twelve, clean
+        XCTAssertTrue(c0.waitForExistence(timeout: 5))
+        for k in 0..<6 { draw(k, axial(k)); draw(k, eq(k)) }
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+        shot(app, "32f Draw, all twelve")
+        app.buttons["Next"].tap()
+
+        // flipped chair, axial, clean
+        XCTAssertTrue(c0.waitForExistence(timeout: 5))
+        for k in 0..<6 { draw(k, axial(k)) }
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+        app.buttons["Next"].tap()
+
+        // flipped chair, equatorial: carbon 0 (a down carbon) drawn down; a missing one; then Show answer
+        XCTAssertTrue(c0.waitForExistence(timeout: 5))
+        for k in 0..<5 { let v = eq(k); draw(k, k == 0 ? CGVector(dx: -v.dx, dy: -v.dy) : v) }
+        app.buttons["Check"].tap()
+        XCTAssertTrue(has("For every up carbon, an equatorial bond is drawn down"))
+        shot(app, "32g Draw, flipped wrong side")
+        app.buttons["Show answer"].tap()
+        XCTAssertTrue(app.staticTexts["Here's the chair"].waitForExistence(timeout: 3))
+        shot(app, "32h Draw, flipped answer")
+        app.buttons["Next"].tap()
+
+        // flipped chair, all twelve
+        XCTAssertTrue(c0.waitForExistence(timeout: 5))
+        for k in 0..<6 { draw(k, axial(k)); draw(k, eq(k)) }
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+        shot(app, "32i Draw, flipped all twelve")
+    }
+
     private func openAlcohols(_ app: XCUIApplication) {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: "Build the Product: Alcohols")
