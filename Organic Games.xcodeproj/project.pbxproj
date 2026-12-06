@@ -62,6 +62,7 @@
 		D1A7E5000000000000000236 /* AcidBaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000235 /* AcidBaseView.swift */; };
 		D1A7E5000000000000000238 /* Ch22ReagentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000237 /* Ch22ReagentsView.swift */; };
 		D1A7E5000000000000000240 /* TriangleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000239 /* TriangleView.swift */; };
+		D1A7E5000000000000000242 /* TriangleSites.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000241 /* TriangleSites.swift */; };
 		D1A7E5000000000000000224 /* Ch18GamesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000223 /* Ch18GamesView.swift */; };
 		D1A7E5000000000000000220 /* NewBondView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E500000000000000021F /* NewBondView.swift */; };
 		D1A7E500000000000000021A /* BookReagentsGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000219 /* BookReagentsGame.swift */; };
@@ -139,6 +140,7 @@
 		D1A7E5000000000000000235 /* AcidBaseView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AcidBaseView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000237 /* Ch22ReagentsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Ch22ReagentsView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000239 /* TriangleView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TriangleView.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000241 /* TriangleSites.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TriangleSites.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000223 /* Ch18GamesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Ch18GamesView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000221 /* NewBondBonds.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NewBondBonds.swift; sourceTree = "<group>"; };
 		D1A7E500000000000000021F /* NewBondView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NewBondView.swift; sourceTree = "<group>"; };
@@ -292,6 +294,7 @@
 				D1A7E5000000000000000235 /* AcidBaseView.swift */,
 				D1A7E5000000000000000237 /* Ch22ReagentsView.swift */,
 				D1A7E5000000000000000239 /* TriangleView.swift */,
+				D1A7E5000000000000000241 /* TriangleSites.swift */,
 				D1A7E500000000000000021F /* NewBondView.swift */,
 				D1A7E5000000000000000219 /* BookReagentsGame.swift */,
 				D1A7E5000000000000000205 /* SideChainView.swift */,
@@ -474,6 +477,7 @@
 				D1A7E5000000000000000236 /* AcidBaseView.swift in Sources */,
 				D1A7E5000000000000000238 /* Ch22ReagentsView.swift in Sources */,
 				D1A7E5000000000000000240 /* TriangleView.swift in Sources */,
+				D1A7E5000000000000000242 /* TriangleSites.swift in Sources */,
 				D1A7E500000000000000021A /* BookReagentsGame.swift in Sources */,
 				D1A7E5000000000000000206 /* SideChainView.swift in Sources */,
 				D1A7E5000000000000000208 /* LookAlikesView.swift in Sources */,
@@ -646,7 +650,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEVELOPMENT_ASSET_PATHS = "\"Organic Games/Preview Content\"";
 				DEVELOPMENT_TEAM = YZ8ZVD6D26;
 				ENABLE_PREVIEWS = YES;
@@ -681,7 +685,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEVELOPMENT_ASSET_PATHS = "\"Organic Games/Preview Content\"";
 				DEVELOPMENT_TEAM = YZ8ZVD6D26;
 				ENABLE_PREVIEWS = YES;

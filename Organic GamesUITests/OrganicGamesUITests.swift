@@ -1203,6 +1203,7 @@ final class OrganicGamesUITests: XCTestCase {
     }
 
     /// Opens Triangle Reactions (a one-game section, so scroll until its own row can be tapped)
+    private var shotTaken = false
     private func openTriangle(_ app: XCUIApplication) {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Triangle Reactions'")).firstMatch
@@ -1210,6 +1211,10 @@ final class OrganicGamesUITests: XCTestCase {
         while !(row.exists && row.isHittable) && n < 10 { app.swipeUp(velocity: .slow); n += 1 }
         XCTAssertTrue(row.isHittable, "the Triangle Reactions row")
         row.tap()
+        let play = app.buttons["Play game"]
+        XCTAssertTrue(play.waitForExistence(timeout: 10))
+        if !shotTaken { shot(app, "23 Triangle, intro card"); shotTaken = true }
+        play.tap()
     }
 
     /// Triangle Reactions: the Grignard on 15.5's epoxide (a wrong tap at the more substituted carbon gets the strong-criminal hint),
@@ -1235,7 +1240,16 @@ final class OrganicGamesUITests: XCTestCase {
         app = launch(["-freeRounds.triangle-reactions", "0", "-firstItem", "tr-11-5c"])
         openTriangle(app)
         XCTAssertTrue(app.descendants(matching: .any)["site-0"].waitForExistence(timeout: 10))
-        shot(app, "23d Triangle, bromohydrin")
+        shot(app, "23d Triangle, bromonium to tap")
+        app.descendants(matching: .any)["site-0"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+        shot(app, "23e Triangle, bromohydrin right")
+        app.terminate()
+
+        app = launch(["-freeRounds.triangle-reactions", "0", "-firstItem", "tr-15-11b"])
+        openTriangle(app)
+        XCTAssertTrue(app.descendants(matching: .any)["site-0"].waitForExistence(timeout: 10))
+        shot(app, "23f Triangle, mercurinium to tap")
     }
 
     /// Ch. 16 reagents: PCC on a 1° alcohol stops at the aldehyde (hint), chromic acid is right; the dithiane ketone needs two alkylations

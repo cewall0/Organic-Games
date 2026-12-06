@@ -32,11 +32,20 @@ struct TRItem: Identifiable {
     /// an alkene: the triangle (mercurinium or bromonium) isn't drawn, it forms first
     var ring: String? { reagents.contains("Hg") ? "mercurinium" : reagents.contains("Br₂") ? "bromonium" : nil }
     var prompt: String {
-        if let ring { return "The C=C first becomes a + \(ring) triangle. Which of its carbons does \(nucleophile) attack? Tap it." }
+        if ring != nil { return "Which carbon of the triangle does \(nucleophile) attack? Tap it." }
         return "Which carbon of the triangle does \(nucleophile) attack? Tap it."
     }
     var answerImage: String { id + "-answer" }
-    var pickerSites: [(String, Double, Double, Double, Double)] { sites.map { ("C", $0.0, $0.1, $0.0, $0.1) } }
+    /// an alkene's triangle intermediate (made from its drawing): the picture to tap, with its two carbons
+    var triangleImage: String? { triangleIntermediateSites[id] == nil ? nil : id + "-tri" }
+    var pickerSites: [(String, Double, Double, Double, Double)] {
+        (triangleIntermediateSites[id] ?? sites).map { ("C", $0.0, $0.1, $0.0, $0.1) }
+    }
+    /// the first step only: it makes the triangle ("1. Hg(OAc)₂, H₂O" → "Hg(OAc)₂, H₂O")
+    var firstStep: String {
+        let line = reagents.split(separator: "\n").first.map(String.init) ?? reagents
+        return line.hasPrefix("1. ") || line.hasPrefix("1) ") ? String(line.dropFirst(3)) : line
+    }
 
     var hint: String {
         switch triangle {
@@ -135,6 +144,7 @@ struct TriangleView: View {
     @State private var phase: Phase = .pick
     @State private var correctCount = 0
     @State private var showPaywall = false
+    @State private var showIntro = true
 
     private var roundDone: Bool { !round.isEmpty && index >= round.count }
     private var locked: Bool { !plus.isPlus && freeRoundsUsed >= 1 }
@@ -143,7 +153,9 @@ struct TriangleView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 14) {
-                    if round.isEmpty && locked {
+                    if showIntro {
+                        intro
+                    } else if round.isEmpty && locked {
                         PlusLockedCard(title: Self.title, things: "reactions", chapterLabel: linkLabel,
                                        chapterURL: Self.chapterURL, freeKey: "freeRounds.\(Self.setID)") { showPaywall = true }
                     } else if roundDone {
@@ -200,13 +212,32 @@ struct TriangleView: View {
                     .font(.subheadline.bold()).foregroundStyle(.green)
                     .accessibilityLabel("\(correctCount) correct")
             }
-            HStack(spacing: 18) {
-                SitePicker(image: q.image, name: q.name, sites: q.pickerSites, marks: marks(q), enabled: phase == .pick) { tap(q, $0) }
-                VStack(spacing: 4) {
-                    Text(q.reagents).font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading).foregroundStyle(.black)
-                    Image(systemName: "arrow.right").font(.title2).foregroundStyle(.black)
+            Group {
+                if let tri = q.triangleImage, let ring = q.ring {
+                    // an alkene: its first step makes the + triangle, and that's what gets tapped
+                    VStack(spacing: 8) {
+                        HStack(spacing: 14) {
+                            StructureImage(name: q.image, scale: 1.0, label: q.name).frame(maxHeight: 90)
+                            VStack(spacing: 2) {
+                                Text(q.firstStep).font(.subheadline.weight(.semibold)).foregroundStyle(.black)
+                                Image(systemName: "arrow.right").font(.title2).foregroundStyle(.black)
+                            }
+                            .fixedSize()
+                        }
+                        Image(systemName: "arrow.down").font(.title3).foregroundStyle(.black)
+                        SitePicker(image: tri, name: "\(ring) ion", sites: q.pickerSites, marks: marks(q), enabled: phase == .pick) { tap(q, $0) }
+                        Text("\(ring) ion").font(.caption).foregroundStyle(.red)
+                    }
+                } else {
+                    HStack(spacing: 18) {
+                        SitePicker(image: q.image, name: q.name, sites: q.pickerSites, marks: marks(q), enabled: phase == .pick) { tap(q, $0) }
+                        VStack(spacing: 4) {
+                            Text(q.reagents).font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading).foregroundStyle(.black)
+                            Image(systemName: "arrow.right").font(.title2).foregroundStyle(.black)
+                        }
+                        .fixedSize()
+                    }
                 }
-                .fixedSize()
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
@@ -214,7 +245,6 @@ struct TriangleView: View {
             .environment(\.colorScheme, .light)
             Text(q.fromKey ? "Exercise \(q.source)" : "From the book, \(q.source)")
                 .font(.caption).foregroundStyle(.secondary)
-            if index == 0 && phase == .pick { aboutCard }
 
             switch phase {
             case .pick:
@@ -249,17 +279,24 @@ struct TriangleView: View {
         }
     }
 
-    /// Where this way of teaching comes from: Dr. Wallace's own story, taught in his textbook
-    private var aboutCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label("Dr. Wallace's triangle reactions", systemImage: "triangle").font(.subheadline.bold())
-            Text("A way of teaching these reactions you'll only find in WallaceWay Organic: the triangle is a victim holding up a + sign (money) or an O sign (none), and the nucleophile is a weak or a strong criminal.")
-                .font(.subheadline).fixedSize(horizontal: false, vertical: true)
-            Link("Read Triangle Reactions at organicchemistryguide.com", destination: Self.chapterURL).font(.subheadline)
+    /// Shown each time the game opens: where this way of teaching comes from (Dr. Wallace's own story, in his
+    /// textbook), a link to it, and the button to start
+    private var intro: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label("Dr. Wallace's Triangle Reactions", systemImage: "triangle").font(.title3.bold())
+            Text("WallaceWay Organic, Dr. Wallace's free textbook, teaches these reactions in a unique way: with triangle intermediates and an analogy.")
+                .font(.body).fixedSize(horizontal: false, vertical: true)
+            Text("If you'd like to learn it that way, read it first. If you don't need it, that's fine: just play.")
+                .font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Link(destination: Self.chapterURL) {
+                Label("Read Triangle Reactions at organicchemistryguide.com", systemImage: "book")
+                    .font(.subheadline.weight(.semibold))
+            }
+            PlusWideButton(title: "Play game") { showIntro = false }
         }
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemGroupedBackground)))
+        .paperCard(highlight: nil)
     }
 
     private func tap(_ q: TRItem, _ site: Int) {
