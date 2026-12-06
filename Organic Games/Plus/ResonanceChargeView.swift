@@ -26,7 +26,15 @@ struct RSItem: Identifiable {
         switch ask {
         case .plus: "Tap every atom that shares the + charge."
         case .minus: "Tap every atom that shares the − charge."
-        case .partialPlus: "No charge drawn: tap every atom that is partially positive."
+        case .partialPlus: "Tap every atom that is partially positive."
+        }
+    }
+    /// What to look for, in big type above the molecule (Dr. Wallace: the gray prompt alone was easy to miss)
+    var goal: (symbol: String, title: String) {
+        switch ask {
+        case .plus: ("+", "Find the + charge")
+        case .minus: ("−", "Find the − charge")
+        case .partialPlus: ("δ+", "No charge drawn: find the δ+ atoms")
         }
     }
 
@@ -153,6 +161,7 @@ struct ResonanceChargeView: View {
                     .font(.subheadline.bold()).foregroundStyle(.green)
                     .accessibilityLabel("\(correctCount) correct")
             }
+            goalBanner(q)
             VStack(spacing: 6) {
                 SitePicker(image: q.id, name: q.name, sites: q.sites, marks: marks(q), enabled: phase == .pick) { toggle($0) }
                 Text(q.name).font(.caption).foregroundStyle(.red)
@@ -199,6 +208,25 @@ struct ResonanceChargeView: View {
                     .id("why")
             }
         }
+    }
+
+    private func goalBanner(_ q: RSItem) -> some View {
+        let tint: Color = q.ask == .minus ? .blue : .indigo
+        return HStack(spacing: 12) {
+            Text(q.goal.symbol)
+                .font(.system(size: q.ask == .partialPlus ? 20 : 28, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(tint))
+                .accessibilityHidden(true)
+            Text(q.goal.title).font(.title3.bold()).foregroundStyle(tint)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14).fill(tint.opacity(0.12)))
+        .accessibilityElement(children: .combine)
     }
 
     private func result(_ title: String, ok: Bool, line: String) -> some View {
