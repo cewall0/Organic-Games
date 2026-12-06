@@ -21,7 +21,7 @@ import SwiftUI
 // MARK: Model
 
 enum ChairPiece: String, CaseIterable, Identifiable {
-    case methyl, ethyl, propyl, isopropyl, tBu, bromo
+    case methyl, ethyl, propyl, isopropyl, tBu, bromo, chloro, fluoro
     var id: String { rawValue }
 
     /// The tile's name, the way the book's names spell it
@@ -39,6 +39,8 @@ enum ChairPiece: String, CaseIterable, Identifiable {
         case .isopropyl: "CH(CH₃)₂"
         case .tBu: "C(CH₃)₃"
         case .bromo: "Br"
+        case .chloro: "Cl"
+        case .fluoro: "F"
         }
     }
     /// How much the group dislikes being axial (kcal/mol, standard values); only the order matters here,
@@ -51,6 +53,8 @@ enum ChairPiece: String, CaseIterable, Identifiable {
         case .isopropyl: 2.2
         case .tBu: 4.9
         case .bromo: 0.4
+        case .chloro: 0.5
+        case .fluoro: 0.25
         }
     }
     static let rows: [[ChairPiece]] = [[.methyl, .ethyl, .propyl], [.isopropyl, .tBu, .bromo]]
@@ -267,6 +271,7 @@ struct ChairBoard: View {
     var showSpots = true
     var showEmptyBonds = true
     var markAxial = false            // axial groups in red, with the axial H's they crowd
+    var numbers: [Int: Int] = [:]    // drawing position → carbon number, drawn inside the ring as the book does
     var armed: ChairPiece? = nil
     var hover: ChairSite? = nil
     var tap: (ChairSite) -> Void = { _ in }
@@ -304,7 +309,7 @@ struct ChairBoard: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(ChairGeo.spoken(s)): \(filled?.name ?? "empty")")
+        .accessibilityLabel("\(numbers[s.carbon].map { "carbon \($0), \(s.axial ? "axial" : "equatorial") \(ChairGeo.pointsUp(s) ? "up" : "down")" } ?? ChairGeo.spoken(s)): \(filled?.name ?? "empty")")
         .accessibilityHint(armed != nil ? "Places the selected group" : filled != nil ? "Removes the group" : "Select a group first")
     }
 
@@ -333,6 +338,14 @@ struct ChairBoard: View {
         let v = { (k: Int) in ChairLayout.vertex(k, mirrored: mirrored) }
         for e in 0..<6 { line(&ctx, v(e), v((e + 1) % 6), ink) }
         let c = ChairLayout.center
+        for (k, n) in numbers {
+            // in the open space between the carbon's axial and equatorial bonds
+            let a = ChairLayout.dir(ChairSite(carbon: k, axial: true), mirrored: mirrored)
+            let e = ChairLayout.dir(ChairSite(carbon: k, axial: false), mirrored: mirrored)
+            let l = max(hypot(a.x + e.x, a.y + e.y), 0.01)
+            let p = v(k), q = CGPoint(x: p.x + (a.x + e.x) / l * 22, y: p.y + (a.y + e.y) / l * 22)
+            ctx.draw(Text("\(n)").font(.system(size: 18, weight: .semibold)).foregroundStyle(Color.blue), at: q)
+        }
         // the H's crowded by axial groups (1,3-diaxial), drawn first so groups sit on top
         var crowded = Set<ChairSite>()
         if markAxial {
@@ -367,6 +380,8 @@ struct ChairBoard: View {
             switch p {
             case .methyl: label(&ctx, "CH₃", "H₃C", at: end, d, color)
             case .bromo: label(&ctx, "Br", "Br", at: end, d, color)
+            case .chloro: label(&ctx, "Cl", "Cl", at: end, d, color)
+            case .fluoro: label(&ctx, "F", "F", at: end, d, color)
             case .ethyl:
                 line(&ctx, end, step(end, rot(d, sign), l2), color)
             case .propyl:

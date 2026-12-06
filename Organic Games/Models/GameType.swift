@@ -64,4 +64,5 @@ enum GameType: String {   // raw value: remembering the last game played
     case acidBase             // Organic Games Plus: Ch. 5 Which Is Stronger?
     case triangle             // Organic Games Plus: Ch. 11/14/15 Triangle Reactions
     case chairBuild           // Organic Games Plus: Ch. 6 Build the Chair
+    case chairFlip            // Organic Games Plus: Ch. 6 Chair Flip
 }

@@ -1563,6 +1563,55 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "30j Chair, 6.25b flip")
     }
 
+    /// Ch. 6 Chair Flip: trans-1-isopropyl-3-methyl. Keep the isopropyl axial (hint), then flip right, then pick the flipped chair.
+    func test55_ChairFlip() {
+        var app = launch(["-freeRounds.chair-flip", "0", "-firstItem", "cf-t13ipme"])
+        openTopicGame(app, "Basics", "Chair Flip")
+        let c1ax = app.buttons["carbon 1, axial down: empty"]
+        XCTAssertTrue(c1ax.waitForExistence(timeout: 10))
+        shot(app, "31a Flip, start")
+        func put(_ piece: String, _ spot: String) { app.buttons[piece].tap(); app.buttons[spot].tap() }
+        put("isopropyl", "carbon 1, axial down: empty")
+        put("methyl", "carbon 3, axial down: empty")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "still axial")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "31b Flip, kept axial hint")
+        app.buttons["Try again"].tap()
+        app.buttons["Clear"].tap()
+        put("isopropyl", "carbon 1, equatorial up: empty")
+        put("methyl", "carbon 3, axial down: empty")
+        shot(app, "31c Flip, built")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts["Flipped right on try 2"].waitForExistence(timeout: 3))
+        shot(app, "31d Flip, pick")
+        app.buttons["Flipped chair"].tap()
+        XCTAssertTrue(app.staticTexts["Right chair"].waitForExistence(timeout: 3))
+        shot(app, "31e Flip, picked")
+        app.terminate()
+
+        // a clean one: trans-1,4-dimethyl diaxial → diequatorial
+        app = launch(["-freeRounds.chair-flip", "0", "-firstItem", "cf-t14me"])
+        openTopicGame(app, "Basics", "Chair Flip")
+        XCTAssertTrue(app.buttons["carbon 1, equatorial up: empty"].waitForExistence(timeout: 10))
+        put("methyl", "carbon 1, equatorial up: empty")
+        put("methyl", "carbon 4, equatorial down: empty")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts["Flipped right!"].waitForExistence(timeout: 3))
+        app.buttons["Flipped chair"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+        shot(app, "31f Flip, trans-1,4 correct")
+        app.terminate()
+
+        // wrong carbon hint
+        app = launch(["-freeRounds.chair-flip", "0", "-firstItem", "cf-me-ax"])
+        openTopicGame(app, "Basics", "Chair Flip")
+        XCTAssertTrue(app.buttons["carbon 2, equatorial down: empty"].waitForExistence(timeout: 10))
+        put("methyl", "carbon 2, equatorial down: empty")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "stays on carbon 1")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "31g Flip, wrong carbon hint")
+    }
+
     private func openAlcohols(_ app: XCUIApplication) {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: "Build the Product: Alcohols")
