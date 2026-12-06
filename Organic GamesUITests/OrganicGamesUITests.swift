@@ -711,7 +711,10 @@ final class OrganicGamesUITests: XCTestCase {
         let header = app.staticTexts[section]
         var n = 0
         while !(header.exists && header.isHittable) && n < 8 { app.swipeUp(); n += 1 }
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+        // nudge the section up only if its header sits low on screen; a nudge from near the top scrolls it away
+        if header.exists && header.frame.minY > app.frame.height * 0.5 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+        }
         let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", game)).allElementsBoundByIndex
         let below = rows.filter { $0.isHittable && $0.frame.minY > header.frame.minY }
         XCTAssertFalse(below.isEmpty, "the \(section) \(game) row")
@@ -1373,6 +1376,129 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(bar.waitForExistence(timeout: 10)); Thread.sleep(forTimeInterval: 0.8)
         bar.tap(); Thread.sleep(forTimeInterval: 0.45)
         shot(app, "as8 chemical shifts")
+    }
+
+    /// 1.11 App Store screenshots: one fresh launch per screen, Plus unlocked
+    func testZ3_AppStoreScreens111() throws {
+        guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore111" else { throw XCTSkip("App Store screenshots only on request") }
+        func start(_ first: String) -> XCUIApplication {
+            let app = XCUIApplication()
+            app.launchArguments = ["-plusDemo", "-completedGames", "1", "-firstItem", first]
+            app.launch(); Thread.sleep(forTimeInterval: 2.5)
+            let noTrack = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Ask App Not to Track"]
+            if noTrack.exists { noTrack.tap(); Thread.sleep(forTimeInterval: 1) }
+            return app
+        }
+        func site(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+        var app = start("co-u")
+        Thread.sleep(forTimeInterval: 1)
+        shot(app, "as1 home")
+        app.terminate()
+
+        // Ch. 8 Draw the Arrow: Grignard + acetone, answered
+        app = start("ar-grignard-acetone")
+        openTopicGame(app, "Basics", "Draw the Arrow")
+        XCTAssertTrue(site(app, "site-1").waitForExistence(timeout: 10))
+        shot(app, "as2q arrow question")
+        site(app, "site-1").tap(); site(app, "site-12").tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3)); Thread.sleep(forTimeInterval: 0.6)
+        shot(app, "as2 arrow")
+        app.terminate()
+
+        // Ch. 4 Where Does the Charge Go?: 4.4, right set picked, then checked
+        app = start("rs-4-4")
+        openTopicGame(app, "Basics", "Where Does the Charge Go")
+        XCTAssertTrue(site(app, "site-0").waitForExistence(timeout: 10))
+        for i in [0, 2, 4] { site(app, "site-\(i)").tap() }
+        Thread.sleep(forTimeInterval: 0.4)
+        shot(app, "as3q charge picked")
+        button(app, containing: "Check").tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3)); Thread.sleep(forTimeInterval: 0.6)
+        shot(app, "as3 charge")
+        app.terminate()
+
+        // Ch. 5 Which Is Stronger?
+        app = start("ab-sp-sp2-sp3")
+        openTopicGame(app, "Basics", "Which Is Stronger")
+        XCTAssertTrue(site(app, "choice-0").waitForExistence(timeout: 10)); Thread.sleep(forTimeInterval: 0.6)
+        shot(app, "as4q acid question")
+        site(app, "choice-0").tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3)); Thread.sleep(forTimeInterval: 0.6)
+        shot(app, "as4 acid")
+        app.terminate()
+
+        // Ch. 15 Name the Reagents: bromohydrin route picked
+        app = start("c15-4a")
+        openCh13(app, "Name the Reagents", section: "Ch. 15 Ethers & Epoxides")
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        for r in ["B r 2 in water", "N a O H"] { app.buttons[r].tap() }
+        Thread.sleep(forTimeInterval: 0.5)
+        shot(app, "as5 ch15 reagents")
+        app.terminate()
+
+        // Triangle Reactions: bromonium opened by water
+        app = start("tr-11-5c")
+        openTriangle(app)
+        XCTAssertTrue(site(app, "site-0").waitForExistence(timeout: 10))
+        shot(app, "as6q triangle question")
+        site(app, "site-0").tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3)); Thread.sleep(forTimeInterval: 0.6)
+        shot(app, "as6 triangle")
+        app.terminate()
+
+        // Ch. 18 Find the New Bond: Robinson annulation, both bonds
+        app = start("nb-robinson")
+        openReactionsGame(app, "Find the New Bond")
+        XCTAssertTrue(site(app, "bond-6").waitForExistence(timeout: 10))
+        shot(app, "as7q robinson question")
+        site(app, "bond-6").tap(); site(app, "bond-10").tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3)); Thread.sleep(forTimeInterval: 0.6)
+        shot(app, "as7 robinson")
+        app.terminate()
+
+        // Ch. 19 Diels–Alder: endo, both bonds found, "Made from"
+        app = start("nb-da-endo")
+        openReactionsGame(app, "Diels–Alder")
+        XCTAssertTrue(site(app, "bond-1").waitForExistence(timeout: 10))
+        shot(app, "as8q diels-alder question")
+        site(app, "bond-1").tap(); site(app, "bond-6").tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3)); Thread.sleep(forTimeInterval: 0.6)
+        shot(app, "as8 diels-alder")
+        app.terminate()
+
+        // Ch. 20 Aromaticity: cyclooctatetraene dianion
+        app = start("arom-cot-dianion")
+        openTopicGame(app, "Basics", "Antiaromatic")
+        XCTAssertTrue(app.buttons["Aromatic"].waitForExistence(timeout: 10)); Thread.sleep(forTimeInterval: 0.6)
+        shot(app, "as9q aromatic question")
+        app.buttons["Aromatic"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3)); Thread.sleep(forTimeInterval: 0.6)
+        shot(app, "as9 aromatic")
+        app.terminate()
+
+        // Build the Product: Carbonyls (from 1.10)
+        app = start("co-u")
+        openReactionsGame(app, "Build the Product: Carbonyls")
+        XCTAssertTrue(app.buttons["two single bonds"].waitForExistence(timeout: 10))
+        app.buttons["two single bonds"].tap()
+        app.buttons["O H"].press(forDuration: 0.2, thenDragTo: app.buttons["top spot: empty"])
+        app.buttons["C H 3"].press(forDuration: 0.2, thenDragTo: app.buttons["bottom spot: empty"])
+        app.buttons["C H 3"].press(forDuration: 0.2, thenDragTo: app.buttons["right spot: O ethyl"])
+        Thread.sleep(forTimeInterval: 0.5)
+        shot(app, "as10 carbonyl build")
+    }
+
+    /// App Store screenshot: the free Functional Groups tile game
+    func testZ4_TilesShot() throws {
+        guard ProcessInfo.processInfo.environment["SHOT_SET"] == "tiles" else { throw XCTSkip("App Store screenshots only on request") }
+        let app = XCUIApplication()
+        app.launchArguments = ["-plusDemo", "-completedGames", "1"]
+        app.launch(); Thread.sleep(forTimeInterval: 2.5)
+        let noTrack = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Ask App Not to Track"]
+        if noTrack.exists { noTrack.tap(); Thread.sleep(forTimeInterval: 1) }
+        openTopicGame(app, "Basics", "Functional Groups")
+        Thread.sleep(forTimeInterval: 2)
+        shot(app, "tiles start")
     }
 
     private func openAlcohols(_ app: XCUIApplication) {
