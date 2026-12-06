@@ -51,7 +51,8 @@ final class OrganicGamesUITests: XCTestCase {
     }
 
     private func button(_ app: XCUIApplication, containing text: String) -> XCUIElement {
-        app.buttons.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        // not the home screen's "Continue, <last game>" card, which can hold the same word ("Triangle Reactions")
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT (label BEGINSWITH 'Continue')", text)).firstMatch
     }
 
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication, tries: Int = 6) {
@@ -1199,6 +1200,42 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Scramble Remaining Tiles"].waitForExistence(timeout: 10))
         sleep(1)
         shot(app, "22f Ch22 reaction tiles")
+    }
+
+    /// Opens Triangle Reactions (a one-game section, so scroll until its own row can be tapped)
+    private func openTriangle(_ app: XCUIApplication) {
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Triangle Reactions'")).firstMatch
+        var n = 0
+        while !(row.exists && row.isHittable) && n < 10 { app.swipeUp(velocity: .slow); n += 1 }
+        XCTAssertTrue(row.isHittable, "the Triangle Reactions row")
+        row.tap()
+    }
+
+    /// Triangle Reactions: the Grignard on 15.5's epoxide (a wrong tap at the more substituted carbon gets the strong-criminal hint),
+    /// then the acid + methanol on the same epoxide (right at the more substituted carbon)
+    func test49_Triangle() {
+        var app = launch(["-freeRounds.triangle-reactions", "0", "-firstItem", "tr-15-5d"])
+        openTriangle(app)
+        XCTAssertTrue(app.descendants(matching: .any)["site-0"].waitForExistence(timeout: 10))
+        shot(app, "23a Triangle, Grignard on an epoxide")
+        app.descendants(matching: .any)["site-0"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'strong criminal'")).firstMatch.waitForExistence(timeout: 3))
+        shot(app, "23b Triangle, wrong carbon hint")
+        app.terminate()
+
+        app = launch(["-freeRounds.triangle-reactions", "0", "-firstItem", "tr-15-5b"])
+        openTriangle(app)
+        XCTAssertTrue(app.descendants(matching: .any)["site-0"].waitForExistence(timeout: 10))
+        app.descendants(matching: .any)["site-0"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+        shot(app, "23c Triangle, acid and methanol right")
+        app.terminate()
+
+        app = launch(["-freeRounds.triangle-reactions", "0", "-firstItem", "tr-11-5c"])
+        openTriangle(app)
+        XCTAssertTrue(app.descendants(matching: .any)["site-0"].waitForExistence(timeout: 10))
+        shot(app, "23d Triangle, bromohydrin")
     }
 
     /// Ch. 16 reagents: PCC on a 1° alcohol stops at the aldehyde (hint), chromic acid is right; the dithiane ketone needs two alkylations

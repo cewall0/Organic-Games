@@ -191,6 +191,8 @@ struct GameChoiceView: View {
                     AcidBaseView()
                 case .rxnTilesCh16:
                     TileGameView(pile: .ch16)
+                case .triangle:
+                    TriangleView()
                 case .rxnReagentsCh22:
                     Ch22ReagentsView()
                 case .rxnTilesCh22:

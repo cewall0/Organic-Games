@@ -192,6 +192,10 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Reaction Tiles", type: .rxnTilesAlcohol, style: .tiles, isPlus: true,
                                   mastery: [("rxn-tiles-ch14", TilePile.alcohol.keys)]),
                     ], link: textbook("alcohol-reaction-summary")),
+                    Section(title: "Ch. 15 Ethers & Epoxides", games: [
+                        GameEntry(title: "Triangle Reactions", type: .triangle, style: .quiz, isPlus: true,
+                                  mastery: [(TriangleView.setID, TriangleView.keys)]),
+                    ], link: textbook("triangle-reactions")),
                     Section(title: "Ch. 16 Carbonyl Compounds", games: [
                         GameEntry(title: "Name the Reagents", type: .rxnReagentsCh16, style: .quiz, isPlus: true,
                                   mastery: [(Ch16ReagentsView.setID, Ch16ReagentsView.keys)]),
