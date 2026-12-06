@@ -25,7 +25,7 @@ struct FlipItem: Identifiable {
     func number(_ k: Int) -> Int { (((k - c1) * step) % 6 + 6) % 6 + 1 }
     /// Carbon numbers by drawing position, on the first chair and on the flipped chair
     var startNumbers: [Int: Int] { Dictionary(uniqueKeysWithValues: (0..<6).map { ($0, number($0)) }) }
-    var flipNumbers: [Int: Int] { Dictionary(uniqueKeysWithValues: (0..<6).map { (((1 - $0) % 6 + 6) % 6, number($0)) }) }
+    var flipNumbers: [Int: Int] { Dictionary(uniqueKeysWithValues: (0..<6).map { (ChairGeo.flipCarbon($0), number($0)) }) }
 
     enum Stable: String, CaseIterable { case first, flipped, same
         var label: String { switch self { case .first: "First chair"; case .flipped: "Flipped chair"; case .same: "Same energy" } }
@@ -55,7 +55,7 @@ struct FlipItem: Identifiable {
     func grade(_ s: ChairState) -> Verdict {
         if s.isEmpty { return .empty }
         if s == flipped { return .right }
-        let flipCarbonOf = { (k: Int) in ((1 - k) % 6 + 6) % 6 }
+        let flipCarbonOf = ChairGeo.flipCarbon
         for (site, p) in s where flipped[site] != p {
             let n = flipNumbers[site.carbon] ?? 0
             if flipped[ChairSite(carbon: site.carbon, axial: !site.axial)] == p {

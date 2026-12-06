@@ -76,11 +76,13 @@ enum ChairGeo {
     static let allSites: [ChairSite] = (0..<6).flatMap { [ChairSite(carbon: $0, axial: true), ChairSite(carbon: $0, axial: false)] }
 
     /// A chair flip: every axial group becomes equatorial and every equatorial group axial; up stays up.
-    /// Drawn on the mirror-image chair (the book's flipped drawing), carbon k lands on carbon (1 − k) there,
-    /// which keeps the ring order (and handedness) and swaps up and down carbons.
+    /// Drawn on the mirror-image chair (the book's flipped drawing), carbon k lands on carbon (3 − k) there:
+    /// the footrest (left tip) flips up, the headrest (right tip) flips down, and every carbon keeps its
+    /// left-to-right place and its front or back edge, as in the real motion (same handedness).
+    static func flipCarbon(_ k: Int) -> Int { ((3 - k) % 6 + 6) % 6 }
     static func flipped(_ s: ChairState) -> ChairState {
         var out = ChairState()
-        for (site, p) in s { out[ChairSite(carbon: ((1 - site.carbon) % 6 + 6) % 6, axial: !site.axial)] = p }
+        for (site, p) in s { out[ChairSite(carbon: flipCarbon(site.carbon), axial: !site.axial)] = p }
         return out
     }
 
