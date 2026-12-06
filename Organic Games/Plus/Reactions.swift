@@ -4,7 +4,7 @@
 //
 //  End-of-chapter reaction summaries: starting material, reagents and product drawings cut from the textbook's
 //  own figures. Ch. 11 (organicchemistryguide.com 11.25, Assets.xcassets/Reactions) with the two-step acetylide
-//  sequences split into single steps; Ch. 9 and 10 from the book PDF (Assets.xcassets/ReactionsCh9, @3x).
+//  sequences split into single steps; Ch. 9 and Ch. 10 from the book PDF (Assets.xcassets/ReactionsCh9, @3x).
 //  Reactions with the same product share a productName, so a question never offers two right answers.
 //
 
@@ -12,7 +12,8 @@ import SwiftUI
 
 enum ReactionGroup: String, CaseIterable {
     case alkene, propyne, butyne, acetylide, metathesis     // Ch. 11
-    case allylic, alcoholToHalide, dihalide                 // Ch. 9–10
+    case allylic, alcoholToHalide                          // Ch. 9
+    case dihalide                                           // Ch. 10 (all its eliminations)
 
     /// Groups whose products make fair distractors for each other
     var family: Int {
@@ -26,7 +27,8 @@ enum ReactionGroup: String, CaseIterable {
 
     var chapter: ReactionChapter {
         switch self {
-        case .allylic, .alcoholToHalide, .dihalide: return .ch9
+        case .allylic, .alcoholToHalide: return .ch9
+        case .dihalide: return .ch10
         default: return .ch11
         }
     }
@@ -34,11 +36,12 @@ enum ReactionGroup: String, CaseIterable {
 
 /// One chapter's reaction summary: its own games and mastery
 enum ReactionChapter: String {
-    case ch9 = "9", ch11 = "11"
+    case ch9 = "9", ch10 = "10", ch11 = "11"
 
     var url: URL {
         switch self {
         case .ch9: return URL(string: "https://organicchemistryguide.com/alkyl-halide-reaction-summary/")!
+        case .ch10: return URL(string: "https://organicchemistryguide.com/alkene-alkyne-synthesis-summary/")!
         case .ch11: return URL(string: "https://organicchemistryguide.com/alkene-alkyne-reaction-summary/")!
         }
     }
@@ -94,8 +97,6 @@ struct OrgReaction: Identifiable, Hashable {
         "r9g": ["r9j", "r9m"], "r9j": ["r9g", "r9m"], "r9m": ["r9g", "r9j"],
         "r9h": ["r9k", "r9n"], "r9k": ["r9h", "r9n"], "r9n": ["r9h", "r9k"],
         "r9i": ["r9l", "r9o"], "r9l": ["r9i", "r9o"], "r9o": ["r9i", "r9l"],
-        // Ch. 10: alkyne (two E2) vs alkene (dehalogenation, dehydration)
-        "r10c": ["r10f", "r10h"], "r10d": ["r10g", "r10h"], "r10f": ["r10c", "r10h"], "r10g": ["r10d", "r10h"], "r10h": ["r10f", "r10c"],
     ]
 
     private func pick(_ count: Int, _ keep: (OrgReaction) -> Bool) -> [OrgReaction] {
@@ -109,7 +110,7 @@ struct OrgReaction: Identifiable, Hashable {
         return picks
     }
 
-    /// Exact wrong reagents for Ch. 9 questions. Every choice has the product's halogen in it, so students have to
+    /// Exact wrong reagents for Ch. 9 and Ch. 10 questions. Every choice has the product's halogen in it, so students have to
     /// tell 1°/2° reagents (SOCl₂, PBr₃, P/I₂) from 3° ones (HX), and the halide salt or X₂ traps from both.
     private static let reagentTraps: [String: [String]] = [
         "r9g": ["r9i", "x-nacl", "x-cl2"], "r9h": ["r9i", "x-nacl", "x-cl2"], "r9i": ["r9g", "x-nacl", "x-cl2"],
@@ -117,6 +118,15 @@ struct OrgReaction: Identifiable, Hashable {
         "r9m": ["r9o", "r10f", "x-i2"], "r9n": ["r9o", "r10f", "x-i2"], "r9o": ["r9m", "r10f", "x-i2"],
         // allylic bromination vs adding across the C=C
         "r9e": ["x-br2-ccl4", "r9l", "r9j"], "r9f": ["x-br2-ccl4", "r9l", "r9j"],
+        // Ch. 10: exact wrong reagents. NaI, KI and Zn all dehalogenate, so they are never wrong answers for each
+        // other; strong bases (NaOEt, KOᵗBu) are never wrong answers for the alkyne (they could do it too).
+        "r10c": ["r10f", "r10h", "r10g"], "r10d": ["r10g", "r10h", "r10f"],
+        "r10f": ["r10c", "r10h", "r10i"], "r10g": ["r10d", "r10h", "r10j"], "r10h": ["r10f", "r10c", "r10j"],
+        "r10i": ["r10j", "r10l", "r10m"], "r10j": ["r10i", "r10l", "r10m"],
+        "r10k": ["r10c", "r10l", "r10j"], "r10m": ["r10c", "r10l", "r10i"], "r10l": ["r10i", "r10j", "r10m"],
+        "r10n": ["r10j", "r10l", "r10m"], "r10o": ["r10c", "r10l", "r10m"], "r10p": ["r10c", "r10l", "r10j"],
+        "r10q": ["r10i", "r10j", "r10m"], "r10r": ["r10c", "r10l", "r10i"], "r10s": ["r10l", "r10m", "r10k"],
+        "r10t": ["r10i", "r10j", "r10k"],
     ]
 
     /// Reagents that only ever appear as wrong answers (text cut from the book: Tools/book_reagent_text.py)
@@ -147,9 +157,9 @@ struct OrgReaction: Identifiable, Hashable {
 
     /// A reaction cut from the book PDF (bk-<id>-sm/reagents/product)
     private static func book(_ id: String, _ group: ReactionGroup, _ name: String, _ reagents: String, _ product: String,
-                             _ note: String, caption: String, makes: String? = nil) -> OrgReaction {
+                             _ note: String, caption: String, makes: String? = nil, reagentsFrom: String? = nil) -> OrgReaction {
         OrgReaction(id: id, group: group, name: name, note: note, reagents: reagents, productName: product,
-                    smImage: "bk-\(id)-sm", reagentsImage: "bk-\(id)-reagents", productImage: "bk-\(id)-product",
+                    smImage: "bk-\(id)-sm", reagentsImage: "bk-\(reagentsFrom ?? id)-reagents", productImage: "bk-\(id)-product",
                     caption: caption, makes: makes)
     }
 
@@ -213,6 +223,45 @@ struct OrgReaction: Identifiable, Hashable {
         book("r10h", .dihalide, "Acid-catalyzed dehydration", "H₂SO₄", "3-ethyl-2-methyl-2-pentene",
              "H₂SO₄ protonates the OH, water leaves, and loss of H⁺ gives the more substituted alkene (Saytzeff).",
              caption: "alcohol"),
+        // 10.10 a–e, from the answer key (Tools/book_ch10_key_cut.py)
+        book("r10i", .dihalide, "E2 with a small base (Saytzeff)", "NaOEt", "3-ethyl-2-methyl-2-pentene",
+             "Ethoxide is a strong, small base. E2 removes the H that gives the more substituted C=C: the Saytzeff product.",
+             caption: "3° alkyl bromide"),
+        book("r10j", .dihalide, "E2 with a bulky base (Hofmann)", "KOᵗBu", "3-ethyl-2-methyl-1-pentene",
+             "tert-Butoxide is a strong, bulky base. It reaches the less hindered CH₃ hydrogens, so E2 gives the less substituted C=C: the Hofmann product.",
+             caption: "3° alkyl bromide"),
+        book("r10k", .dihalide, "Dehalogenation with zinc", "Zn, acetic acid", "3-ethyl-2-methyl-2-pentene",
+             "Zinc removes the two Br atoms from neighboring carbons, forming a C=C.",
+             caption: "vicinal dibromide"),
+        book("r10l", .dihalide, "Acid-catalyzed dehydration", "H₂SO₄", "cyclopentene",
+             "H₂SO₄ protonates the OH, water leaves, and loss of H⁺ gives the alkene (E1).",
+             caption: "alcohol"),
+        book("r10m", .dihalide, "Dehalogenation with KI", "KI", "(E)-3,4-dimethyl-3-hexene",
+             "I⁻ removes the two Br atoms from neighboring carbons. They leave anti (anti-coplanar), which decides which groups end up on the same side of the C=C.",
+             caption: "vicinal dibromide"),
+        // 10.18, 10.19 and 10.21 d have no answer key: each product is made from the problem's own drawing
+        // (Tools/book_ch10_elim_make.py), and the reagent text is reused from the cuts above
+        book("r10n", .dihalide, "E2 with NaOH (Saytzeff)", "NaOH", "ethylidenecyclohexane",
+             "NaOH is a strong, unhindered base. E2 removes the ring H, giving the more substituted C=C: the Saytzeff product.",
+             caption: "2° alkyl bromide", reagentsFrom: "r10c"),
+        book("r10o", .dihalide, "E2 with a bulky base (Hofmann)", "KOᵗBu", "vinylcyclohexane",
+             "tert-Butoxide is bulky. It takes an H from the less hindered CH₃, giving the less substituted C=C: the Hofmann product.",
+             caption: "2° alkyl bromide", reagentsFrom: "r10j"),
+        book("r10p", .dihalide, "Dehalogenation with zinc", "Zn, acetic acid", "cyclopentene",
+             "Zinc removes the two Br atoms from neighboring carbons, forming a C=C in the ring.",
+             caption: "vicinal dibromide", reagentsFrom: "r10k"),
+        book("r10q", .dihalide, "Acid-catalyzed dehydration", "H₂SO₄", "styrene",
+             "H₂SO₄ protonates the OH and water leaves, giving a benzylic carbocation. Loss of H⁺ gives the C=C conjugated with the ring (E1).",
+             caption: "alcohol", reagentsFrom: "r10l"),
+        book("r10r", .dihalide, "Dehalogenation with KI", "KI", "4-methylcyclohexene",
+             "I⁻ removes the two trans Br atoms (anti-coplanar when both are axial), forming a C=C in the ring.",
+             caption: "vicinal dibromide", reagentsFrom: "r10m"),
+        book("r10s", .dihalide, "E2 with KOᵗBu", "KOᵗBu", "(E)-2-pentene",
+             "Both β carbons are the same here, so even a bulky base gives 2-pentene. E2 favors the more stable trans (E) alkene.",
+             caption: "2° alkyl bromide", reagentsFrom: "r10j"),
+        book("r10t", .dihalide, "Acid-catalyzed dehydration", "H₂SO₄", "cyclohexene",
+             "H₂SO₄ protonates the OH, water leaves, and loss of H⁺ gives cyclohexene (E1).",
+             caption: "alcohol", reagentsFrom: "r10l"),
     ]
 
     private static let ch11: [OrgReaction] = [

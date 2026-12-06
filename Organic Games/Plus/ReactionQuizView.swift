@@ -2,7 +2,7 @@
 //  ReactionQuizView.swift
 //  Organic Games
 //
-//  Organic Games Plus: multiple-choice questions on one chapter's reaction summary (Ch. 9–10 or Ch. 11).
+//  Organic Games Plus: multiple-choice questions on one chapter's reaction summary (Ch. 9, 10 or 11).
 //  Predict the Product: starting material and reagents shown, pick the product from four drawings.
 //  Name the Reagents: starting material and product shown, pick the reagents.
 //  Metathesis and polymerization are left out of both for now: each starts from its own compound, so the
@@ -170,7 +170,7 @@ struct ReactionQuizView: View {
                 FreeRoundPitch(correct: correctCount, total: round.count, things: "reactions")
                 wideButton("See Plus plans") { showPaywall = true }
             }
-            Link("Review the \(chapter == .ch9 ? "Ch. 9–10" : "Ch. 11") summary in the free textbook", destination: chapter.url).font(.subheadline)
+            Link("Review the Ch. \(chapter.rawValue) summary in the free textbook", destination: chapter.url).font(.subheadline)
             Button("Back to games") { dismiss() }.font(.subheadline)
         }
         .padding(.top, 30)
@@ -185,7 +185,7 @@ struct ReactionQuizView: View {
                 .multilineTextAlignment(.center).font(.subheadline)
             FreeRoundReturn(key: "freeRounds.\(setID)")
             wideButton("See Plus plans") { showPaywall = true }
-            Link("Review the \(chapter == .ch9 ? "Ch. 9–10" : "Ch. 11") summary in the free textbook", destination: chapter.url).font(.subheadline)
+            Link("Review the Ch. \(chapter.rawValue) summary in the free textbook", destination: chapter.url).font(.subheadline)
         }
         .padding(.top, 40)
     }

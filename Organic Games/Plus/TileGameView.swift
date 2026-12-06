@@ -3,7 +3,7 @@
 //  Organic Games
 //
 //  Organic Games Plus: the lazy tile-clearing game, with text tiles (a bond and its IR peak) or drawings
-//  (reagents and the product they make, with the starting material shown above the pile, or, for Ch. 9–10,
+//  (reagents and the product they make, with the starting material shown above the pile, or, for Ch. 9 and 10,
 //  a whole transformation and the reagents that do it).
 //  Like the picture games, the whole set is piled up, overlapping, and drawn pair by pair, so the top
 //  two tiles always match and can be cleared. A slight tilt keeps the tiles readable. A pair is mastered
@@ -80,12 +80,12 @@ extension TilePile {
                   header: reactions.first.map { .image($0.smImage, label: "Starting material") })
     }
 
-    /// Ch. 9–10: each transformation (starting material → product) ↔ the reagents that do it. A pile has each
+    /// Ch. 9 and Ch. 10: each transformation (starting material → product) ↔ the reagents that do it. A pile has each
     /// reagent set once (SOCl₂ for the 1° or the 2° alcohol), so SOCl₂ sits next to HCl, PBr₃ next to HBr...
     init(chapter: ReactionChapter) {
         let reactions = chapter.reactions
-        self.init(id: "rxn-tiles-ch\(chapter.rawValue)", title: "Reaction Tiles: Ch. \(chapter == .ch9 ? "9–10" : chapter.rawValue)",
-                  chapter: chapter == .ch9 ? "Ch. 9–10" : "Ch. \(chapter.rawValue)", chapterURL: chapter.url,
+        self.init(id: "rxn-tiles-ch\(chapter.rawValue)", title: "Reaction Tiles: Ch. \(chapter.rawValue)",
+                  chapter: "Ch. \(chapter.rawValue)", chapterURL: chapter.url,
                   pairs: reactions.map { r in
                       Pair(key: r.id, a: .reaction(sm: r.smImage, product: r.productImage, label: "\(r.caption ?? "") to \(r.productName)"),
                            b: .image(r.reagentsImage, label: r.reagents), answerKey: r.reagents, promptKey: r.productName) })

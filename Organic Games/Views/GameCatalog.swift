@@ -83,13 +83,12 @@ struct GameTopic: Identifiable, Hashable {
     static let all: [GameTopic] = [
         GameTopic(id: "basics", title: "Basics", subtitle: "Functional groups, charges, hybridization, aromaticity",
                   icon: "atom", tint: .teal, sections: [
-                    Section(title: nil, games: [
+                    Section(title: "Ch. 2 Bonding and Structure", games: [
                         GameEntry(title: "Functional Groups", type: .game1, style: .tiles),
                         GameEntry(title: "Functional Group Suffixes", type: .game2, style: .tiles),
                         GameEntry(title: "Formal Charges", type: .game3, style: .tiles),
                         GameEntry(title: "Hybridization", type: .game4, style: .tiles),
-                        GameEntry(title: "Alkyl Groups", type: .game5, style: .tiles),
-                    ]),
+                    ], link: textbook("functional-group-study-cards")),
                     Section(title: "Ch. 4 Resonance", games: [
                         GameEntry(title: ResonanceChargeView.title, type: .resonanceCharge, style: .quiz, isPlus: true,
                                   mastery: [(ResonanceChargeView.setID, ResonanceChargeView.keys)]),
@@ -98,7 +97,10 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: AcidBaseView.title, type: .acidBase, style: .quiz, isPlus: true,
                                   mastery: [(AcidBaseView.setID, AcidBaseView.keys)]),
                     ], link: textbook("acid-strength")),
-                    Section(title: "Ch. 8 Nucleophiles & Electrophiles", games: [
+                    Section(title: "Ch. 6 Alkanes", games: [
+                        GameEntry(title: "Alkyl Groups", type: .game5, style: .tiles),
+                    ], link: textbook("alkane-nomenclature")),
+                    Section(title: "Ch. 8 Organic Reaction Basics", games: [
                         GameEntry(title: NEGame.nucleophile.title, type: .findNucleophile, style: .quiz, isPlus: true,
                                   mastery: [(NEGame.nucleophile.setID, NEGame.nucleophile.keys)]),
                         GameEntry(title: NEGame.electrophile.title, type: .findElectrophile, style: .quiz, isPlus: true,
@@ -113,29 +115,28 @@ struct GameTopic: Identifiable, Hashable {
                   ]),
         GameTopic(id: "stereo", title: "Stereochemistry", subtitle: "Chirality, isomers, R and S",
                   icon: "arrow.triangle.2.circlepath", tint: .purple, sections: [
-                    Section(title: "Ch. 7 Chirality and Isomers", games: [
+                    // In the book's order: 7.2 chirality, 7.3 R and S, 7.4 Fischer projections, 7.5 types of isomers
+                    Section(title: "Ch. 7 Stereochemistry", games: [
                         GameEntry(title: "Chiral or Achiral?", type: .chiralBlitz, style: .blitz, isPlus: true,
                                   mastery: [(ChiralBlitzView.setID, ChiralBlitzView.keys)]),
                         GameEntry(title: "Spot the Stereocenters", type: .spotStereocenters, style: .quiz, isPlus: true,
                                   mastery: [(SpotStereocentersView.setID, SpotStereocentersView.keys)]),
-                        GameEntry(title: "Isomer Match", type: .isomerMatch, style: .quiz, isPlus: true,
-                                  mastery: [(IsomerMatchView.setID, IsomerMatchView.keys)]),
-                    ], link: textbook("stereochemistry-introduction")),
-                    Section(title: "Ch. 7 R and S", games: [
                         GameEntry(title: "R & S Stereochemistry", type: .game7, style: .blitz),
                         GameEntry(title: "Fischer R and S", type: .fischerRS, style: .quiz, isPlus: true,
                                   mastery: [(FischerRSView.setID, FischerRSView.keys)]),
-                    ], link: textbook("r-and-s-nomenclature")),
+                        GameEntry(title: "Isomer Match", type: .isomerMatch, style: .quiz, isPlus: true,
+                                  mastery: [(IsomerMatchView.setID, IsomerMatchView.keys)]),
+                    ], link: textbook("stereochemistry-introduction")),
                   ]),
         GameTopic(id: "spectroscopy", title: "Spectroscopy", subtitle: "IR, mass spec and NMR",
                   icon: "waveform.path.ecg", tint: .blue, sections: [
-                    Section(title: "Ch. 3 IR spectroscopy", games: [
+                    Section(title: "Ch. 3 IR Spectroscopy", games: [
                         GameEntry(title: "Name That Spectrum", type: .irSpectra, style: .quiz, isPlus: true,
                                   mastery: [(NameThatSpectrumView.setID, IRSpectrum.all.map(\.id))]),
                         GameEntry(title: "IR Tile Match", type: .irTiles, style: .tiles, isPlus: true,
                                   mastery: [("ir-tiles", studySetKeys("ir-tiles"))]),
                     ], link: textbook("infrared-spectroscopy")),
-                    Section(title: "Ch. 3 Mass spectrometry", games: [
+                    Section(title: "Ch. 3 Mass Spectrometry", games: [
                         GameEntry(title: "Name That Pattern", type: .msPatterns, style: .quiz, isPlus: true,
                                   mastery: [(NameThatPatternView.setID, MSAtom.allCases.map(\.rawValue))]),
                         GameEntry(title: "Mass Spec Tile Match", type: .msTiles, style: .tiles, isPlus: true,
@@ -158,7 +159,7 @@ struct GameTopic: Identifiable, Hashable {
                   icon: "arrow.right.circle", tint: .orange, sections: [
                     // No Predict the Product here: the summary's wrong products differ only by halogen or skeleton,
                     // so they were too easy. Product questions for Ch. 9 belong in a mechanism game (SN1/SN2/E1/E2).
-                    Section(title: "Ch. 9–10 Alkyl Halides & Eliminations", games: [
+                    Section(title: "Ch. 9 Alkyl Halides", games: [
                         GameEntry(title: "Which Mechanism?", type: .mechanism, style: .quiz, isPlus: true,
                                   mastery: [(MechanismView.setID, MechanismQuestion.all.map(\.id))]),
                         GameEntry(title: "Name the Reagents", type: .rxn9Reagents, style: .quiz, isPlus: true,
@@ -166,7 +167,13 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Reaction Tiles", type: .rxn9Tiles, style: .tiles, isPlus: true,
                                   mastery: [("rxn-tiles-ch9", ReactionChapter.ch9.reactions.map(\.id))]),
                     ], link: textbook("alkyl-halides-introduction")),
-                    Section(title: "Ch. 11 Alkenes & Alkynes", games: [
+                    Section(title: "Ch. 10 Alkenes & Alkynes", games: [
+                        GameEntry(title: "Name the Reagents", type: .rxn10Reagents, style: .quiz, isPlus: true,
+                                  mastery: [(ReactionQuizView.Mode.reagents.setID(.ch10), ReactionQuizView.Mode.reagents.reactions(.ch10).map(\.id))]),
+                        GameEntry(title: "Reaction Tiles", type: .rxn10Tiles, style: .tiles, isPlus: true,
+                                  mastery: [("rxn-tiles-ch10", ReactionChapter.ch10.reactions.map(\.id))]),
+                    ], link: textbook("alkenes-and-alkynes")),
+                    Section(title: "Ch. 11 Alkene & Alkyne Reactions", games: [
                         GameEntry(title: "Predict the Product", type: .rxnPredict, style: .quiz, isPlus: true,
                                   mastery: [(ReactionQuizView.Mode.product.setID(.ch11), ReactionQuizView.Mode.product.reactions(.ch11).map(\.id))]),
                         GameEntry(title: "Build the Product: Alkenes", type: .rxnBuild, style: .build, isPlus: true,
@@ -202,7 +209,7 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Reaction Tiles", type: .rxnTilesCh16, style: .tiles, isPlus: true,
                                   mastery: [("rxn-tiles-ch16", TilePile.ch16.keys)]),
                     ], link: textbook("carbonyl-synthesis-summary")),
-                    Section(title: "Ch. 17 Carbonyls", games: [
+                    Section(title: "Ch. 17 Carbonyl Reactions", games: [
                         GameEntry(title: "Build the Product: Carbonyls", type: .rxnBuildCarbonyl, style: .build, isPlus: true,
                                   mastery: [(CarbonylBuildView.setID, CarbonylBuildView.keys)]),
                         GameEntry(title: "Name the Reagents", type: .rxnReagentsCarbonyl, style: .quiz, isPlus: true,
@@ -224,7 +231,7 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: DielsAlderPickView.title, type: .dielsAlderPick, style: .quiz, isPlus: true,
                                   mastery: [(DielsAlderPickView.setID, DielsAlderPickView.keys)]),
                     ], link: textbook("diels-alder")),
-                    Section(title: "Ch. 21 Aromatic Reactions", games: [
+                    Section(title: "Ch. 21 Aromatic Compound Reactions", games: [
                         GameEntry(title: "Build the Product: Aromatics", type: .aromaticBuild, style: .build, isPlus: true,
                                   mastery: [(AromaticBuildView.setID, AromaticBuildView.keys)]),
                         GameEntry(title: "Name the Reagents", type: .rxnReagentsCh21, style: .quiz, isPlus: true,
@@ -234,7 +241,7 @@ struct GameTopic: Identifiable, Hashable {
                         GameEntry(title: "Director Blitz", type: .aromaticDirectors, style: .blitz, isPlus: true,
                                   mastery: [(DirectorBlitzView.setID, DirectorQuestion.all.map(\.id))]),
                     ], link: textbook("aromatic-reactions-introduction")),
-                    Section(title: "Ch. 22 Amines & Nitriles", games: [
+                    Section(title: "Ch. 22 Amines and Nitriles", games: [
                         GameEntry(title: "Name the Reagents", type: .rxnReagentsCh22, style: .quiz, isPlus: true,
                                   mastery: [(Ch22ReagentsView.setID, Ch22ReagentsView.keys)]),
                         GameEntry(title: "Reaction Tiles", type: .rxnTilesCh22, style: .tiles, isPlus: true,

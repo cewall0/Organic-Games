@@ -239,6 +239,10 @@ struct GameChoiceView: View {
                     ReactionQuizView(mode: .reagents, chapter: .ch9)
                 case .rxn9Tiles:
                     TileGameView(pile: TilePile(chapter: .ch9))
+                case .rxn10Reagents:
+                    ReactionQuizView(mode: .reagents, chapter: .ch10)
+                case .rxn10Tiles:
+                    TileGameView(pile: TilePile(chapter: .ch10))
                 case .rxnTilesAlkene:
                     TileGameView(pile: TilePile(reactions: .alkene))
                 case .rxnTilesPropyne:

@@ -756,7 +756,7 @@ final class OrganicGamesUITests: XCTestCase {
     /// Ch. 21 reagents: NH₃ on a plain aryl bromide gets the benzyne hint, NaNH₂ is right. KMnO₄ alone on the side
     /// chains gets "what's next", then KMnO₄ + H⁺ is right.
     func test31_Ch21Reagents() {
-        let sec = "Ch. 21 Aromatic Reactions"
+        let sec = "Ch. 21 Aromatic Compound Reactions"
         var app = launch(["-freeRounds.reagents-ch21", "0", "-firstItem", "c21-r"])
         openCh13(app, "Name the Reagents", section: sec)
         XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
@@ -783,7 +783,7 @@ final class OrganicGamesUITests: XCTestCase {
     /// Ch. 21 Reaction Tiles: the pile opens
     func test32_Ch21Tiles() {
         let app = launch(["-freeRounds.rxn-tiles-ch21", "0"])
-        openCh13(app, "Reaction Tiles", section: "Ch. 21 Aromatic Reactions")
+        openCh13(app, "Reaction Tiles", section: "Ch. 21 Aromatic Compound Reactions")
         XCTAssertTrue(app.buttons["Scramble Remaining Tiles"].waitForExistence(timeout: 10))
         sleep(1)
         shot(app, "9i Ch21 reaction tiles")
@@ -1167,7 +1167,7 @@ final class OrganicGamesUITests: XCTestCase {
 
     /// Ch. 22 reagents: the 4-step alcohol → amine (NH₃ first gets the PCC hint); NaCN on a diazonium salt gets the CuCN hint
     func test47_Ch22Reagents() {
-        let sec = "Ch. 22 Amines & Nitriles"
+        let sec = "Ch. 22 Amines and Nitriles"
         var app = launch(["-freeRounds.reagents-ch22", "0", "-firstItem", "c22-5b"])
         openCh13(app, "Name the Reagents", section: sec)
         XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
@@ -1196,7 +1196,7 @@ final class OrganicGamesUITests: XCTestCase {
 
     func test48_Ch22Tiles() {
         let app = launch(["-freeRounds.rxn-tiles-ch22", "0"])
-        openCh13(app, "Reaction Tiles", section: "Ch. 22 Amines & Nitriles")
+        openCh13(app, "Reaction Tiles", section: "Ch. 22 Amines and Nitriles")
         XCTAssertTrue(app.buttons["Scramble Remaining Tiles"].waitForExistence(timeout: 10))
         sleep(1)
         shot(app, "22f Ch22 reaction tiles")
@@ -1521,5 +1521,43 @@ final class OrganicGamesUITests: XCTestCase {
         app.buttons["Check"].tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct!'")).firstMatch.waitForExistence(timeout: 3))
         shot(app, "89 Aromatics, aniline correct")
+    }
+
+    /// Ch. 9 and Ch. 10 are separate sections; Ch. 10's Name the Reagents and Reaction Tiles open
+    func test50_Ch10Split() {
+        let app = launch([])
+        let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
+        XCTAssertTrue(app.staticTexts["Ch. 9 Alkyl Halides"].waitForExistence(timeout: 5))
+        shot(app, "24 Reactions, Ch. 9 and Ch. 10 sections")
+        let header = app.staticTexts["Ch. 10 Alkenes & Alkynes"]
+        var n = 0
+        while !(header.exists && header.isHittable) && n < 6 { app.swipeUp(velocity: .slow); n += 1 }
+        XCTAssertTrue(header.exists, "the Ch. 10 section")
+        shot(app, "24a Reactions, Ch. 10 section")
+        func row(_ title: String) -> XCUIElement {
+            let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).allElementsBoundByIndex
+            return rows.filter { $0.isHittable && $0.frame.minY > header.frame.minY }.min { $0.frame.minY < $1.frame.minY }!
+        }
+        row("Name the Reagents").tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        shot(app, "24b Ch. 10 Name the Reagents")
+        app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8)
+        row("Reaction Tiles").tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        shot(app, "24c Ch. 10 Reaction Tiles")
+    }
+
+    /// Basics and Stereochemistry section titles (the book's chapter titles)
+    func test51_SectionTitles() {
+        let app = launch([])
+        let basics = button(app, containing: "Basics"); XCTAssertTrue(basics.waitForExistence(timeout: 10)); basics.tap()
+        XCTAssertTrue(app.staticTexts["Ch. 2 Bonding and Structure"].waitForExistence(timeout: 5))
+        shot(app, "26 Basics sections")
+        app.swipeUp(velocity: .slow)
+        shot(app, "26a Basics sections, lower")
+        app.navigationBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8)
+        let stereo = button(app, containing: "Stereochemistry"); XCTAssertTrue(stereo.waitForExistence(timeout: 5)); stereo.tap()
+        XCTAssertTrue(app.staticTexts["Ch. 7 Stereochemistry"].waitForExistence(timeout: 5))
+        shot(app, "27 Stereochemistry section")
     }
 }
