@@ -1775,6 +1775,47 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "33j Newman, shown")
     }
 
+    /// Name the Alkane: 2,3-dimethylhexane step by step (short chain, wrong end, missing di-), then a fix-the-name round.
+    func test58_AlkaneName() {
+        var app = launch(["-freeRounds.name-alkane", "0", "-firstItem", "6-2b"])
+        openTopicGame(app, "Basics", "Name the Alkane")
+        func atom(_ i: Int) -> XCUIElement { app.buttons["atom-\(i)"] }
+        func has(_ text: String) -> Bool { app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 3) }
+        XCTAssertTrue(atom(0).waitForExistence(timeout: 10))
+        shot(app, "34a Alkane, start")
+        for i in [1, 0, 2, 3] { atom(i).tap() }
+        app.buttons["Check chain"].tap()
+        XCTAssertTrue(has("Longer base chains exist"))
+        shot(app, "34b Alkane, longer chains exist")
+        app.buttons["Clear"].tap()
+        for i in [3, 2, 0, 5, 6, 7] { atom(i).tap() }
+        app.buttons["Check chain"].tap()
+        XCTAssertTrue(app.staticTexts["Step 2: Number it"].waitForExistence(timeout: 3))
+        atom(7).tap()
+        XCTAssertTrue(has("end closest to a substituent"))
+        shot(app, "34c Alkane, wrong end")
+        atom(3).tap()
+        XCTAssertTrue(app.staticTexts["Step 3: Name it"].waitForExistence(timeout: 3))
+        for t in ["2", "3", "methyl", "hexane"] { app.buttons[t].tap() }
+        app.buttons["Check name"].tap()
+        XCTAssertTrue(has("di = 2"))
+        shot(app, "34d Alkane, needs di")
+        app.buttons["Back"].tap(); app.buttons["Back"].tap()
+        for t in ["di", "methyl", "hexane"] { app.buttons[t].tap() }
+        app.buttons["Check name"].tap()
+        XCTAssertTrue(has("2,3-dimethylhexane"))
+        shot(app, "34e Alkane, named")
+        app.terminate()
+
+        app = launch(["-freeRounds.name-alkane", "0", "-firstItem", "fx-6-2-3-alpha"])
+        openTopicGame(app, "Basics", "Name the Alkane")
+        XCTAssertTrue(app.buttons["Not in alphabetical order"].waitForExistence(timeout: 10))
+        shot(app, "34f Alkane, fix the name")
+        app.buttons["Not in alphabetical order"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+        shot(app, "34g Alkane, fixed")
+    }
+
     private func openAlcohols(_ app: XCUIApplication) {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: "Build the Product: Alcohols")

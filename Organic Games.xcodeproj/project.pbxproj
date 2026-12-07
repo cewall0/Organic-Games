@@ -68,6 +68,8 @@
 		D1A7E5000000000000000248 /* ChairFlipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000247 /* ChairFlipView.swift */; };
 		D1A7E5000000000000000250 /* ChairDrawView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000249 /* ChairDrawView.swift */; };
 		D1A7E5000000000000000252 /* NewmanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000251 /* NewmanView.swift */; };
+		D1A7E5000000000000000254 /* AlkaneNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000253 /* AlkaneNameView.swift */; };
+		D1A7E5000000000000000256 /* AlkaneNameData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000255 /* AlkaneNameData.swift */; };
 		D1A7E5000000000000000224 /* Ch18GamesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000223 /* Ch18GamesView.swift */; };
 		D1A7E5000000000000000220 /* NewBondView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E500000000000000021F /* NewBondView.swift */; };
 		D1A7E500000000000000021A /* BookReagentsGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000219 /* BookReagentsGame.swift */; };
@@ -151,6 +153,8 @@
 		D1A7E5000000000000000247 /* ChairFlipView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChairFlipView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000249 /* ChairDrawView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChairDrawView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000251 /* NewmanView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NewmanView.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000253 /* AlkaneNameView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlkaneNameView.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000255 /* AlkaneNameData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlkaneNameData.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000223 /* Ch18GamesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Ch18GamesView.swift; sourceTree = "<group>"; };
 		D1A7E5000000000000000221 /* NewBondBonds.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NewBondBonds.swift; sourceTree = "<group>"; };
 		D1A7E500000000000000021F /* NewBondView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NewBondView.swift; sourceTree = "<group>"; };
@@ -310,6 +314,8 @@
 				D1A7E5000000000000000247 /* ChairFlipView.swift */,
 				D1A7E5000000000000000249 /* ChairDrawView.swift */,
 				D1A7E5000000000000000251 /* NewmanView.swift */,
+				D1A7E5000000000000000253 /* AlkaneNameView.swift */,
+				D1A7E5000000000000000255 /* AlkaneNameData.swift */,
 				D1A7E500000000000000021F /* NewBondView.swift */,
 				D1A7E5000000000000000219 /* BookReagentsGame.swift */,
 				D1A7E5000000000000000205 /* SideChainView.swift */,
@@ -498,6 +504,8 @@
 				D1A7E5000000000000000248 /* ChairFlipView.swift in Sources */,
 				D1A7E5000000000000000250 /* ChairDrawView.swift in Sources */,
 				D1A7E5000000000000000252 /* NewmanView.swift in Sources */,
+				D1A7E5000000000000000254 /* AlkaneNameView.swift in Sources */,
+				D1A7E5000000000000000256 /* AlkaneNameData.swift in Sources */,
 				D1A7E500000000000000021A /* BookReagentsGame.swift in Sources */,
 				D1A7E5000000000000000206 /* SideChainView.swift in Sources */,
 				D1A7E5000000000000000208 /* LookAlikesView.swift in Sources */,
