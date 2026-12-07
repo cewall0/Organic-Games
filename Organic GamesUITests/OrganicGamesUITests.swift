@@ -1693,6 +1693,88 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "32i Draw, flipped all twelve")
     }
 
+    /// Newman Projections: build butane anti (gauche first), 2-methylpentane most stable, totally eclipsed after
+    /// picking staggered, a name-it round, and Show answer.
+    func test57_Newman() {
+        func open(_ first: String) -> XCUIApplication {
+            let app = launch(["-freeRounds.newman", "0", "-firstItem", first])
+            openTopicGame(app, "Basics", "Newman Projections")
+            return app
+        }
+        func tile(_ app: XCUIApplication, _ start: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch }
+        func spot(_ app: XCUIApplication, _ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ":")).firstMatch }
+        func put(_ app: XCUIApplication, _ piece: String, _ where_: String) { tile(app, piece).tap(); spot(app, where_).tap() }
+        func has(_ app: XCUIApplication, _ text: String) -> Bool { app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 3) }
+
+        var app = open("bu-anti")
+        XCTAssertTrue(app.buttons["Staggered"].waitForExistence(timeout: 10))
+        shot(app, "33a Newman, start")
+        app.buttons["Staggered"].tap()
+        put(app, "CH₃, methyl", "front bond at 12 o'clock")
+        put(app, "CH₃, methyl", "back bond at 2 o'clock")
+        shot(app, "33b Newman, gauche built")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(has(app, "That's gauche"))
+        shot(app, "33c Newman, that's gauche")
+        app.buttons["Try again"].tap()
+        spot(app, "back bond at 2 o'clock").tap()
+        put(app, "CH₃, methyl", "back bond at 6 o'clock")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts["Right on try 2"].waitForExistence(timeout: 3))
+        shot(app, "33d Newman, anti right")
+        app.terminate()
+
+        app = open("mpe-most")
+        XCTAssertTrue(app.buttons["Staggered"].waitForExistence(timeout: 10))
+        app.buttons["Staggered"].tap()
+        put(app, "CH₃, methyl", "front bond at 12 o'clock")
+        put(app, "CH₃, methyl", "front bond at 4 o'clock")
+        put(app, "CH₂CH₃, ethyl", "back bond at 2 o'clock")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(has(app, "farther apart"))
+        shot(app, "33e Newman, not lowest")
+        app.buttons["Try again"].tap()
+        spot(app, "back bond at 2 o'clock").tap()
+        put(app, "CH₂CH₃, ethyl", "back bond at 6 o'clock")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts["Right on try 2"].waitForExistence(timeout: 3))
+        shot(app, "33f Newman, 2-methylpentane right")
+        app.terminate()
+
+        app = open("bu-tot")
+        XCTAssertTrue(app.buttons["Staggered"].waitForExistence(timeout: 10))
+        app.buttons["Staggered"].tap()
+        put(app, "CH₃, methyl", "front bond at 12 o'clock")
+        put(app, "CH₃, methyl", "back bond at 6 o'clock")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(has(app, "Eclipsed forms have each back bond lined up"))
+        app.buttons["Try again"].tap()
+        app.buttons["Eclipsed"].tap()
+        spot(app, "back bond at 12 o'clock").tap()
+        put(app, "CH₃, methyl", "back bond at 12 o'clock")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts["Right on try 2"].waitForExistence(timeout: 3))
+        shot(app, "33g Newman, totally eclipsed")
+        app.terminate()
+
+        app = open("n-bu-gauche")
+        XCTAssertTrue(app.buttons["Anti"].waitForExistence(timeout: 10))
+        shot(app, "33h Newman, name it")
+        app.buttons["Anti"].tap()
+        XCTAssertTrue(app.staticTexts["It's gauche"].waitForExistence(timeout: 3))
+        shot(app, "33i Newman, it's gauche")
+        app.terminate()
+
+        app = open("dmb-most")
+        XCTAssertTrue(app.buttons["Eclipsed"].waitForExistence(timeout: 10))
+        app.buttons["Eclipsed"].tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(has(app, "The most stable conformation is staggered"))
+        app.buttons["Show answer"].tap()
+        XCTAssertTrue(app.staticTexts["Here's one answer"].waitForExistence(timeout: 3))
+        shot(app, "33j Newman, shown")
+    }
+
     private func openAlcohols(_ app: XCUIApplication) {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: "Build the Product: Alcohols")

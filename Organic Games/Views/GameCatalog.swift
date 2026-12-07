@@ -99,6 +99,8 @@ struct GameTopic: Identifiable, Hashable {
                     ], link: textbook("acid-strength")),
                     Section(title: "Ch. 6 Alkanes", games: [
                         GameEntry(title: "Alkyl Groups", type: .game5, style: .tiles),
+                        GameEntry(title: NewmanView.title, type: .newman, style: .quiz, isPlus: true,
+                                  mastery: [(NewmanView.setID, NewmanView.keys)]),
                         GameEntry(title: ChairDrawView.title, type: .chairDraw, style: .quiz, isPlus: true,
                                   mastery: [(ChairDrawView.setID, ChairDrawView.keys)]),
                         GameEntry(title: ChairFlipView.title, type: .chairFlip, style: .quiz, isPlus: true,
