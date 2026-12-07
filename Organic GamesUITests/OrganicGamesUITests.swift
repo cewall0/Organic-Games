@@ -1816,6 +1816,64 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "34g Alkane, fixed")
     }
 
+    /// Cycloalkanes in Name the Alkane: base ring, number #1 then #2 (tie → alphabet, short way), cis/trans tiles
+    func test59_AlkaneRing() {
+        var app = launch(["-freeRounds.name-alkane", "0", "-firstItem", "6-14a"])
+        openTopicGame(app, "Basics", "Name the Alkane")
+        func atom(_ i: Int) -> XCUIElement { app.buttons["atom-\(i)"] }
+        func has(_ text: String) -> Bool { app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 3) }
+        XCTAssertTrue(app.staticTexts["Step 1: Find the base ring"].waitForExistence(timeout: 10))
+        shot(app, "35a Ring, start")
+        for i in [0, 1, 5, 4, 3, 2] { atom(i).tap() }
+        app.buttons["Check chain"].tap()
+        XCTAssertTrue(app.staticTexts["Step 2: Number the ring"].waitForExistence(timeout: 3))
+        atom(3).tap()
+        XCTAssertTrue(has("first in the alphabet"))
+        shot(app, "35b Ring, tie goes to the alphabet")
+        atom(5).tap()
+        XCTAssertTrue(app.staticTexts["Now tap the carbon that should be #2."].waitForExistence(timeout: 3))
+        atom(1).tap()
+        XCTAssertTrue(has("the short way"))
+        shot(app, "35c Ring, long way")
+        atom(4).tap()
+        XCTAssertTrue(app.staticTexts["Step 3: Name it"].waitForExistence(timeout: 3))
+        for t in ["cis", "1", "ethyl", "3", "propyl", "cyclohexane"] { app.buttons[t].tap() }
+        app.buttons["Check name"].tap()
+        XCTAssertTrue(has("opposite faces"))
+        shot(app, "35d Ring, cis or trans")
+        for _ in 0..<6 { app.buttons["Back"].tap() }
+        for t in ["trans", "1", "ethyl", "3", "propyl", "cyclohexane"] { app.buttons[t].tap() }
+        app.buttons["Check name"].tap()
+        XCTAssertTrue(has("trans-1-ethyl-3-propylcyclohexane"))
+        shot(app, "35e Ring, named")
+        app.terminate()
+
+        app = launch(["-freeRounds.name-alkane", "0", "-firstItem", "6-13c"])
+        openTopicGame(app, "Basics", "Name the Alkane")
+        XCTAssertTrue(atom(7).waitForExistence(timeout: 10))
+        for i in [7, 8, 9] { atom(i).tap() }
+        app.buttons["Check chain"].tap()
+        XCTAssertTrue(has("Pick the bigger ring"))
+        shot(app, "35f Ring, bigger ring")
+        app.buttons["Clear"].tap()
+        for i in [0, 1, 6, 5, 4, 3, 2] { atom(i).tap() }
+        app.buttons["Check chain"].tap()
+        XCTAssertTrue(app.staticTexts["Step 3: Name it"].waitForExistence(timeout: 3))
+        for t in ["cyclopropyl", "cycloheptane"] { app.buttons[t].tap() }
+        app.buttons["Check name"].tap()
+        XCTAssertTrue(has("cyclopropylcycloheptane"))
+        shot(app, "35g Ring, two rings named")
+        app.terminate()
+
+        app = launch(["-freeRounds.name-alkane", "0", "-firstItem", "fx-6-12c-stereo"])
+        openTopicGame(app, "Basics", "Name the Alkane")
+        XCTAssertTrue(app.buttons["cis and trans are mixed up"].waitForExistence(timeout: 10))
+        shot(app, "35h Ring, fix the name")
+        app.buttons["cis and trans are mixed up"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3))
+        shot(app, "35i Ring, fixed")
+    }
+
     private func openAlcohols(_ app: XCUIApplication) {
         let topic = button(app, containing: "Reactions"); XCTAssertTrue(topic.waitForExistence(timeout: 10)); topic.tap()
         let row = button(app, containing: "Build the Product: Alcohols")

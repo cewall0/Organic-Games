@@ -9,7 +9,8 @@
 //  Plus "Fix the name" rounds: a student's name with one mistake; pick what's wrong.
 //  Molecules are the answer-key structures of 6.2, 6.3 and 6.5 and the 6.2.3 example, traced from the book's
 //  vector drawings (AlkaneNameData.swift); every name was checked against the answer key.
-//  Built 2026-12-06 at Dr. Wallace's request.
+//  Built 2026-12-06 at Dr. Wallace's request. Cycloalkanes added 2026-12-07 (6.5: the book's named ring drawings,
+//  AlkaneRingData.swift): tap the base ring, tap #1 then #2 when there are two groups, cis-/trans- tiles.
 //
 
 import SwiftUI
@@ -26,7 +27,15 @@ struct AlkaneMol: Identifiable {
     let chains: [[Int]]          // every right base chain, ordered from carbon #1
     let candidates: [[Int]]      // longest chains with the most substituents (some number worse)
     let groups: [([Int], String)]
+    // cycloalkanes (6.5)
+    var ring: [Int]? = nil               // the base ring's carbons in order around the ring
+    var styles: [Int] = []               // per bond: 0 line, 1 wedge, 2 dash (narrow end at the bond's first atom)
+    var labels: [Int: (String, Int)] = [:]   // atoms drawn as text (CH₃, CH₂CH₃), text to the right (1) or left (-1)
+    var stereo: String? = nil            // "cis" / "trans" when the drawing has wedges or dashes
 
+    var isRing: Bool { ring != nil }
+    /// One group on a ring: the book leaves the number off (isopropylcyclopentane)
+    var singleRingGroup: Bool { isRing && groups.count == 1 && groups[0].0.count == 1 }
     var length: Int { chains[0].count }
     func neighbors(_ a: Int) -> [Int] { bonds.compactMap { $0.0 == a ? $0.1 : $0.1 == a ? $0.0 : nil } }
     /// How many branches come off this chain
@@ -50,15 +59,21 @@ struct AlkaneMol: Identifiable {
         return path.count == sel.count ? path : nil
     }
 
-    static func byID(_ id: String) -> AlkaneMol? { alkaneMolecules.first { $0.id == id } }
+    static var all: [AlkaneMol] { alkaneMolecules + ringMolecules }
+    static func byID(_ id: String) -> AlkaneMol? { all.first { $0.id == id } }
     static let parents = ["", "methane", "ethane", "propane", "butane", "pentane", "hexane", "heptane", "octane", "nonane", "decane", "undecane"]
 }
 
 struct AlkaneFix: Identifiable {
     enum Mistake: String, CaseIterable {
-        case chain, end, alpha, locant
+        case chain, end, alpha, locant, base, ringNumber, stereo
+        static let chainChoices: [Mistake] = [.chain, .end, .alpha, .locant]
+        static let ringChoices: [Mistake] = [.base, .ringNumber, .stereo, .alpha]
         var choice: String {
             switch self {
+            case .base: "The wrong part is the base"
+            case .ringNumber: "Numbered the long way around the ring"
+            case .stereo: "cis and trans are mixed up"
             case .chain: "The base chain isn't the longest"
             case .end: "Numbered from the wrong end"
             case .alpha: "Not in alphabetical order"
@@ -71,6 +86,9 @@ struct AlkaneFix: Identifiable {
             case .end: "Rule 2: we want the smallest numbers we can get, so begin numbering the chain from the end closest to a substituent."
             case .alpha: "Rule 5: put substituents in alphabetical order, not including the di-, tri-, tetra- prefixes."
             case .locant: "Rule 4: every substituent gets a number. Two methyls on carbon 2 are 2,2-dimethyl, not 2-dimethyl."
+            case .base: "The part with more carbons is the base: a ring bigger than the chain on it, or the bigger of two rings. The smaller part is a branch ending in -yl, like isopropyl or cyclopropyl."
+            case .ringNumber: "Carbon #1 gets a substituent. Then go around the ring the short way, toward the next substituent, so the numbers are as small as possible."
+            case .stereo: "cis means both groups are on the same face of the ring (both wedges, or both dashes). trans means opposite faces (one wedge and one dash)."
             }
         }
     }
@@ -82,11 +100,11 @@ struct AlkaneFix: Identifiable {
 
 /// A tile in the name being built
 enum NameTile: Hashable {
-    case num(Int), pre(String), group(String), parent(String)
+    case num(Int), pre(String), group(String), parent(String), stereo(String)
     var text: String {
         switch self {
         case .num(let n): "\(n)"
-        case .pre(let s), .group(let s), .parent(let s): s
+        case .pre(let s), .group(let s), .parent(let s), .stereo(let s): s
         }
     }
     static func render(_ t: [NameTile]) -> String {
@@ -96,6 +114,7 @@ enum NameTile: Hashable {
             case (.num?, .num): s += ","
             case (.num?, _): s += "-"
             case (.group?, .num): s += "-"
+            case (.stereo?, _): s += "-"
             default: break
             }
             s += x.text; prev = x
@@ -113,28 +132,48 @@ enum AlkaneGrade {
         if tiles.isEmpty { return "Tap the tiles to build the name." }
         // parse: numbers, an optional di/tri…, a group; repeated; the parent last
         var groups: [(locs: [Int], pre: String, name: String)] = []
-        var locs: [Int] = [], pre = "", parent: String? = nil
-        let shape = "Build it as numbers, then di-, tri- if needed, then the group, and the base chain name last, like 3-ethyl-2,2-dimethylhexane."
-        for t in tiles {
+        var locs: [Int] = [], pre = "", parent: String? = nil, stereo: String? = nil
+        let shape = m.isRing
+            ? "Build it as cis- or trans- first (only if there are wedges or dashes), then numbers, di-, tri- if needed, the groups, and the ring name last, like cis-1,2-dimethylcyclohexane."
+            : "Build it as numbers, then di-, tri- if needed, then the group, and the base chain name last, like 3-ethyl-2,2-dimethylhexane."
+        for (i, t) in tiles.enumerated() {
             if parent != nil { return shape }
             switch t {
+            case .stereo(let x): if i != 0 { return shape }; stereo = x
             case .num(let n): if !pre.isEmpty { return shape }; locs.append(n)
             case .pre(let p): if !pre.isEmpty { return shape }; pre = p
             case .group(let g): groups.append((locs, pre, g)); locs = []; pre = ""
             case .parent(let p): if !locs.isEmpty || !pre.isEmpty { return shape }; parent = p
             }
         }
-        guard let parent else { return "End the name with the base chain: it has \(m.length) carbons." }
+        guard let parent else { return m.isRing ? "End the name with the base ring: cyclo- plus the name for \(m.length) carbons." : "End the name with the base chain: it has \(m.length) carbons." }
         if !locs.isEmpty || !pre.isEmpty { return shape }
-        if parent != m.parent { return "Count the base chain again: it has \(m.length) carbons, so the name ends in \(m.parent)." }
+        if parent != m.parent {
+            return m.isRing ? "Count the base ring again: it has \(m.length) carbons, so the name ends in \(m.parent)."
+                            : "Count the base chain again: it has \(m.length) carbons, so the name ends in \(m.parent)."
+        }
+        if m.isRing {
+            if m.stereo == nil && stereo != nil { return "There are no wedges or dashes in this drawing, so leave off cis and trans." }
+            if m.stereo != nil, stereo == nil {
+                return "The two groups are drawn with wedges or dashes, so the name starts with cis- or trans-. Look at which face each group is on."
+            }
+            if let want = m.stereo, stereo != want {
+                return "cis means both groups are on the same face of the ring (both wedges, or both dashes). trans means opposite faces (one wedge and one dash)."
+            }
+        }
         let names = groups.map(\.name)
         if Set(names).count < names.count {
             return "If there is more than one of the same kind of substituent, put them together with di-, tri-: 2,3-dimethyl, not 2-methyl-3-methyl."
         }
         let want = Dictionary(uniqueKeysWithValues: m.groups.map { ($0.1, $0.0) })
         if Set(names) != Set(want.keys) {
-            return "Name every branch off the base chain (Rule 3): one carbon is methyl, two is ethyl, three is propyl, or isopropyl for the “Y”."
+            return m.isRing
+                ? "Name every branch off the base ring: one carbon is methyl, two is ethyl, three is propyl or isopropyl for the “Y”, and a ring branch ends in -yl, like cyclopropyl."
+                : "Name every branch off the base chain (Rule 3): one carbon is methyl, two is ethyl, three is propyl, or isopropyl for the “Y”."
         }
+        // one group on a ring: no number needed (the book also accepts 1-isopropylcyclopentane)
+        if m.singleRingGroup, let g = groups.first, g.pre.isEmpty, g.locs.isEmpty || g.locs == [1] { return nil }
+        if m.singleRingGroup { return "With only one group on the ring, it is on carbon #1, so no number is needed: isopropylcyclopentane." }
         for g in groups {
             let n = want[g.name]!.count
             if g.locs.isEmpty || (g.locs.count < n && g.pre == mult[n]) {
@@ -146,7 +185,8 @@ enum AlkaneGrade {
             if g.locs.count != n { return "Count the \(g.name) groups again." }
         }
         for g in groups where g.locs.sorted() != want[g.name]! {
-            return "The numbers don't match the numbered chain. Read each group's carbon number off the chain."
+            return m.isRing ? "The numbers don't match the numbered ring. Read each group's carbon number off the ring."
+                            : "The numbers don't match the numbered chain. Read each group's carbon number off the chain."
         }
         if names != names.sorted(by: { alphaKey($0) < alphaKey($1) }) {
             return "Put substituents in alphabetical order, not including the di-, tri-, tetra- prefixes: 3-ethyl-2,2-dimethylhexane, not 2,2-dimethyl-3-ethylhexane."
@@ -162,11 +202,17 @@ struct AlkaneBoard: View {
     var selected: Set<Int> = []
     var chain: [Int]? = nil           // highlighted base chain
     var numbered = false              // show the chain's numbers (chain[0] is #1)
+    var firstOnly: Int? = nil         // ring numbering in progress: just a "1" on this carbon
     var tappable = false
     var tap: (Int) -> Void = { _ in }
 
     private var pad: Double { 0.9 }
-    private var w: Double { (mol.atoms.map(\.0).max() ?? 1) + 2 * pad }
+    /// room for CH₃ / CH₂CH₃ text beside its bond
+    private func labelRoom(_ side: Int) -> Double {
+        mol.labels.values.filter { $0.1 == side }.map { Double($0.0.count) * 0.21 }.max() ?? 0
+    }
+    private var padL: Double { pad + labelRoom(-1) }
+    private var w: Double { (mol.atoms.map(\.0).max() ?? 1) + padL + pad + labelRoom(1) }
     private var h: Double { (mol.atoms.map(\.1).max() ?? 1) + 2 * pad }
 
     var body: some View {
@@ -176,7 +222,7 @@ struct AlkaneBoard: View {
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, _ in draw(&ctx, k, ox) }
                 if tappable {
-                    ForEach(mol.atoms.indices, id: \.self) { i in
+                    ForEach(mol.atoms.indices.filter { mol.labels[$0] == nil }, id: \.self) { i in
                         Button { tap(i) } label: {
                             Circle().fill(Color.white.opacity(0.001)).frame(width: 40, height: 40).contentShape(Circle())
                         }
@@ -194,13 +240,19 @@ struct AlkaneBoard: View {
     }
 
     private func pt(_ i: Int, _ k: Double, _ ox: Double) -> CGPoint {
-        CGPoint(x: ox + (mol.atoms[i].0 + pad) * k, y: (mol.atoms[i].1 + pad) * k)
+        CGPoint(x: ox + (mol.atoms[i].0 + padL) * k, y: (mol.atoms[i].1 + pad) * k)
     }
 
     private func draw(_ ctx: inout GraphicsContext, _ k: Double, _ ox: Double) {
         let p = { (i: Int) in pt(i, k, ox) }
         // the base chain, like the book's blue boxes
-        if let chain {
+        if let ring = mol.ring, chain != nil {
+            let rs = Set(ring)
+            for (a, b) in mol.bonds where rs.contains(a) && rs.contains(b) {
+                var path = Path(); path.move(to: p(a)); path.addLine(to: p(b))
+                ctx.stroke(path, with: .color(Color.blue.opacity(0.22)), style: StrokeStyle(lineWidth: k * 0.42, lineCap: .round))
+            }
+        } else if let chain {
             var path = Path(); path.move(to: p(chain[0])); for a in chain.dropFirst() { path.addLine(to: p(a)) }
             ctx.stroke(path, with: .color(Color.blue.opacity(0.22)), style: StrokeStyle(lineWidth: k * 0.42, lineCap: .round, lineJoin: .round))
         } else if selected.count > 1 {
@@ -209,27 +261,67 @@ struct AlkaneBoard: View {
                 ctx.stroke(path, with: .color(Color.blue.opacity(0.22)), style: StrokeStyle(lineWidth: k * 0.42, lineCap: .round))
             }
         }
-        for (a, b) in mol.bonds {
-            var path = Path(); path.move(to: p(a)); path.addLine(to: p(b))
-            ctx.stroke(path, with: .color(.black), style: StrokeStyle(lineWidth: max(2.5, k * 0.055), lineCap: .round))
+        let lw = max(2.5, k * 0.055)
+        for (n, (a, b)) in mol.bonds.enumerated() {
+            let style = n < mol.styles.count ? mol.styles[n] : 0
+            let pa = p(a), pb = p(b)
+            let dx = pb.x - pa.x, dy = pb.y - pa.y, len = max(hypot(dx, dy), 1)
+            let nx = -dy / len, ny = dx / len, half = k * 0.11
+            switch style {
+            case 1:   // wedge: narrow at a, wide at b
+                var path = Path()
+                path.move(to: pa)
+                path.addLine(to: CGPoint(x: pb.x + nx * half, y: pb.y + ny * half))
+                path.addLine(to: CGPoint(x: pb.x - nx * half, y: pb.y - ny * half))
+                path.closeSubpath()
+                ctx.fill(path, with: .color(.black))
+            case 2:   // dash: short lines that widen toward b
+                let count = 7
+                for j in 1...count {
+                    let t = Double(j) / Double(count), w = half * t
+                    let c = CGPoint(x: pa.x + dx * t, y: pa.y + dy * t)
+                    var path = Path()
+                    path.move(to: CGPoint(x: c.x + nx * w, y: c.y + ny * w))
+                    path.addLine(to: CGPoint(x: c.x - nx * w, y: c.y - ny * w))
+                    ctx.stroke(path, with: .color(.black), style: StrokeStyle(lineWidth: max(1.5, lw * 0.6), lineCap: .round))
+                }
+            default:
+                var path = Path(); path.move(to: pa); path.addLine(to: pb)
+                ctx.stroke(path, with: .color(.black), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+            }
+        }
+        for (i, lab) in mol.labels {
+            let c = p(i)
+            let text = ctx.resolve(Text(lab.0).font(.system(size: max(14, k * 0.34))).foregroundStyle(.black))
+            ctx.draw(text, at: CGPoint(x: c.x + Double(lab.1) * 3, y: c.y), anchor: lab.1 > 0 ? .leading : .trailing)
         }
         if tappable {
-            for i in mol.atoms.indices {
+            for i in mol.atoms.indices where mol.labels[i] == nil {
                 let c = p(i), r = selected.contains(i) ? 7.0 : 5.0
                 ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)),
                          with: .color(selected.contains(i) ? Color.blue : Color.orange.opacity(0.45)))
             }
         }
-        if numbered, let chain {
-            for (n, a) in chain.enumerated() {
+        let shown: [Int]? = firstOnly.map { [$0] } ?? (numbered ? chain : nil)
+        if let shown {
+            for (n, a) in shown.enumerated() {
                 // in the widest open gap between the carbon's bonds
                 let angs = mol.neighbors(a).map { b in atan2(mol.atoms[b].1 - mol.atoms[a].1, mol.atoms[b].0 - mol.atoms[a].0) }.sorted()
                 var best = -Double.pi / 2
+                // ring carbons: only gaps that face out of the ring, like the book
+                var outward: Double? = nil
+                if let ring = mol.ring, ring.contains(a) {
+                    let cx = ring.map { mol.atoms[$0].0 }.reduce(0, +) / Double(ring.count)
+                    let cy = ring.map { mol.atoms[$0].1 }.reduce(0, +) / Double(ring.count)
+                    outward = atan2(mol.atoms[a].1 - cy, mol.atoms[a].0 - cx)
+                }
                 if angs.count == 1 { best = angs[0] + .pi } else if angs.count > 1 {
                     var gap = -1.0
                     for (i, x) in angs.enumerated() {
                         let y = i + 1 < angs.count ? angs[i + 1] : angs[0] + 2 * .pi
-                        if y - x > gap { gap = y - x; best = (x + y) / 2 }
+                        let mid = (x + y) / 2
+                        if let o = outward, cos(mid - o) <= 0 { continue }
+                        if y - x > gap { gap = y - x; best = mid }
                     }
                 }
                 let dx = cos(best), dy = sin(best)
@@ -245,7 +337,8 @@ struct AlkaneBoard: View {
 
 struct AlkaneNameView: View {
     static let setID = "name-alkane"
-    static var keys: [String] { alkaneMolecules.map(\.id) + alkaneFixes.map(\.id) }
+    static var keys: [String] { AlkaneMol.all.map(\.id) + (alkaneFixes + ringFixes).map(\.id) }
+    static let ringKeys = Set(ringMolecules.map(\.id) + ringFixes.map(\.id))
     static let title = "Name the Alkane"
     static let chapterURL = URL(string: "https://organicchemistryguide.com/alkane-nomenclature/")!
     private static let freeKey = "freeRounds.name-alkane"
@@ -268,6 +361,7 @@ struct AlkaneNameView: View {
     @State private var selected: Set<Int> = []
     @State private var chain: [Int]? = nil
     @State private var numbered = false
+    @State private var ringStart: Int? = nil     // ring numbering: carbon #1 tapped, waiting for #2
     @State private var tiles: [NameTile] = []
     @State private var hint: String?
     @State private var misses = 0
@@ -347,12 +441,14 @@ struct AlkaneNameView: View {
         VStack(spacing: 10) {
             header
             switch step {
+            case .chain where m.isRing: card("Step 1: Find the base ring", "Tap every carbon of the ring the name is built on.")
             case .chain: card("Step 1: Find the base chain", "Tap every carbon of the longest continuous chain.")
+            case .number where m.isRing: card("Step 2: Number the ring", ringStart == nil ? "Tap the carbon that should be #1." : "Now tap the carbon that should be #2.")
             case .number: card("Step 2: Number it", "Tap the carbon that should be #1.")
             case .name: card("Step 3: Name it", "Tap the tiles in order. Dashes and commas are added for you.")
             default: card("Name the alkane", "")
             }
-            AlkaneBoard(mol: m, selected: selected, chain: chain, numbered: numbered,
+            AlkaneBoard(mol: m, selected: selected, chain: chain, numbered: numbered, firstOnly: ringStart,
                         tappable: step == .chain || step == .number, tap: { tapAtom($0, m) })
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity)
@@ -370,9 +466,9 @@ struct AlkaneNameView: View {
                     .buttonStyle(.bordered).tint(.orange).disabled(selected.isEmpty)
                     PlusWideButton(title: "Check chain") { checkChain(m) }
                 }
-                if hint != nil { showMe { selected = Set(m.chains[0]); chain = m.chains[0]; advance(.number) } }
+                if hint != nil { showMe { selected = Set(m.chains[0]); chain = m.chains[0]; afterBase(m) } }
             case .number:
-                if hint != nil { showMe { if let c = chain { let right = m.chains.first { Set($0) == Set(c) } ?? m.chains[0]; chain = right }; numbered = true; advance(.name) } }
+                if hint != nil { showMe { if let c = chain { let right = m.chains.first { Set($0) == Set(c) } ?? m.chains[0]; chain = right }; numbered = true; ringStart = nil; advance(.name) } }
             case .name:
                 nameBuilder(m)
             case .done:
@@ -393,8 +489,11 @@ struct AlkaneNameView: View {
     }
 
     private func nameBuilder(_ m: AlkaneMol) -> some View {
-        let groupsAvailable = ["methyl", "ethyl", "propyl", "isopropyl", "butyl", "tert-butyl"]
-        let parents = [m.length - 1, m.length, m.length + 1].filter { $0 >= 3 && $0 < AlkaneMol.parents.count }.map { AlkaneMol.parents[$0] }
+        let groupsAvailable = m.isRing
+            ? ["methyl", "ethyl", "propyl", "isopropyl", "isobutyl", "tert-butyl", "cyclopropyl", "cyclobutyl", "cyclopentyl"]
+            : ["methyl", "ethyl", "propyl", "isopropyl", "butyl", "tert-butyl"]
+        let parents = [m.length - 1, m.length, m.length + 1].filter { $0 >= 3 && $0 < AlkaneMol.parents.count }
+            .map { (m.isRing ? "cyclo" : "") + AlkaneMol.parents[$0] }
         return VStack(spacing: 10) {
             Text(tiles.isEmpty ? "…" : NameTile.render(tiles))
                 .font(.title3.bold())
@@ -403,6 +502,7 @@ struct AlkaneNameView: View {
                 .padding(8)
                 .paperCard(highlight: .orange)
                 .accessibilityLabel("Your name: \(tiles.isEmpty ? "empty" : NameTile.render(tiles))")
+            if m.isRing { tileRow([NameTile.stereo("cis"), .stereo("trans")]) }
             tileRow((1...max(m.length, 2)).map { NameTile.num($0) }, small: true)
             tileRow(["di", "tri", "tetra"].map { NameTile.pre($0) })
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
@@ -439,6 +539,8 @@ struct AlkaneNameView: View {
         case .chain:
             if selected.contains(i) { selected.remove(i) } else { selected.insert(i) }
             hint = nil
+        case .number where m.isRing:
+            ringTap(i, m)
         case .number:
             guard let c = chain else { return }
             if i != c.first && i != c.last {
@@ -462,7 +564,64 @@ struct AlkaneNameView: View {
         }
     }
 
+    /// Base found: two or more groups on a ring (or any chain) get numbered; one group on a ring needs no number
+    private func afterBase(_ m: AlkaneMol) { advance(m.singleRingGroup ? .name : .number) }
+
+    private func checkRing(_ m: AlkaneMol) {
+        let rs = Set(m.ring ?? [])
+        if selected == rs { chain = m.chains[0]; afterBase(m); return }
+        misses += 1
+        let inner = { (a: Int) in m.neighbors(a).filter { self.selected.contains($0) }.count }
+        if selected.count >= 3, selected.isDisjoint(with: rs), selected.allSatisfy({ inner($0) == 2 }) {
+            hint = "Pick the bigger ring: the part with more carbons is the base. The smaller ring is a branch, named with -yl, like cyclopropyl."
+        } else if !selected.isSubset(of: rs) && m.asPath(selected) != nil {
+            hint = "Here the ring has more carbons than the chain on it, so the ring is the base: cyclo- plus the alkane name."
+        } else if selected.isSubset(of: rs) {
+            hint = "Keep going: tap every carbon all the way around the ring."
+        } else {
+            hint = "Tap only the carbons in the base ring, all the way around."
+        }
+    }
+
+    /// The ring in order, starting at #1 and going toward #2
+    private func ringOrder(_ m: AlkaneMol, _ first: Int, _ second: Int) -> [Int] {
+        let rs = Set(m.ring ?? [])
+        var order = [first, second]
+        while order.count < rs.count, let n = m.neighbors(order.last!).first(where: { rs.contains($0) && !order.contains($0) }) { order.append(n) }
+        return order
+    }
+
+    private func ringTap(_ i: Int, _ m: AlkaneMol) {
+        let rs = Set(m.ring ?? [])
+        guard let s = ringStart else {
+            guard rs.contains(i) else { hint = "Number the carbons of the base ring."; misses += 1; return }
+            if !m.chains.contains(where: { $0[0] == i }) {
+                misses += 1
+                hint = m.neighbors(i).contains(where: { !rs.contains($0) })
+                    ? "Both groups could be #1, and the numbers come out the same. When it's a tie, the group first in the alphabet gets #1."
+                    : "Carbon #1 always has a substituent on it."
+                return
+            }
+            ringStart = i; hint = nil
+            return
+        }
+        if i == s { ringStart = nil; hint = nil; return }
+        guard rs.contains(i), m.neighbors(s).contains(i) else {
+            hint = "Carbon #2 is right next to carbon #1, one step around the ring."; misses += 1; return
+        }
+        let order = ringOrder(m, s, i)
+        if m.chains.contains(order) {
+            chain = order; numbered = true; ringStart = nil; advance(.name)
+        } else {
+            misses += 1
+            let other = [s] + order.dropFirst().reversed()
+            let mine = m.locants(order).map(String.init).joined(separator: ","), theirs = m.locants(other).map(String.init).joined(separator: ",")
+            hint = "Go around the ring the short way, toward the next substituent. This way the groups get \(mine); the other way they get \(theirs)."
+        }
+    }
+
     private func checkChain(_ m: AlkaneMol) {
+        if m.isRing { checkRing(m); return }
         guard selected.count >= 2 else { hint = "Tap every carbon along the base chain."; return }
         guard let path = m.asPath(selected) else {
             hint = "The base chain is one continuous chain of carbons, end to end, with no branches in it."; misses += 1; return
@@ -508,14 +667,14 @@ struct AlkaneNameView: View {
             .frame(maxWidth: .infinity)
             .padding(12)
             .paperCard()
-            AlkaneBoard(mol: m, chain: step == .chain ? nil : m.chains[0], numbered: step != .chain)
+            AlkaneBoard(mol: m, chain: step == .chain ? nil : m.chains[0], numbered: step != .chain && !m.singleRingGroup)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity)
                 .paperCard()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Skeletal structure, \(m.atoms.count) carbons")
             VStack(spacing: 8) {
-                ForEach(AlkaneFix.Mistake.allCases, id: \.self) { mistakeButton($0, f) }
+                ForEach(m.isRing ? AlkaneFix.Mistake.ringChoices : AlkaneFix.Mistake.chainChoices, id: \.self) { mistakeButton($0, f) }
             }
             if case .picked(let s) = step {
                 result(title: s == f.mistake ? "Correct!" : "Not quite", ok: s == f.mistake,
@@ -571,14 +730,16 @@ struct AlkaneNameView: View {
 
     private func item(_ id: String) -> Item? {
         if let m = AlkaneMol.byID(id) { return .build(m) }
-        if let f = alkaneFixes.first(where: { $0.id == id }), let m = AlkaneMol.byID(f.mol) { return .fix(f, m) }
+        if let f = (alkaneFixes + ringFixes).first(where: { $0.id == id }), let m = AlkaneMol.byID(f.mol) { return .fix(f, m) }
         return nil
     }
 
     private func startRound() {
-        // six to name step by step and four to fix, in the order the mastery tracker prefers
+        // six to name step by step (two of them rings) and four to fix (one a ring), in the order the mastery tracker prefers
         let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys)
-        let builds = order.filter { !$0.hasPrefix("fx-") }.prefix(6), fixes = order.filter { $0.hasPrefix("fx-") }.prefix(4)
+        let ring = { (id: String) in Self.ringKeys.contains(id) }
+        let builds = order.filter { !$0.hasPrefix("fx-") && !ring($0) }.prefix(4) + order.filter { !$0.hasPrefix("fx-") && ring($0) }.prefix(2)
+        let fixes = order.filter { $0.hasPrefix("fx-") && !ring($0) }.prefix(3) + order.filter { $0.hasPrefix("fx-") && ring($0) }.prefix(1)
         round = (Array(builds) + Array(fixes)).compactMap(item).shuffled()
         #if DEBUG   // screenshots and tests: -firstItem 6-2b (or fx-6-2b-end) puts it first
         if let first = debugFirstItems().lazy.compactMap(item).first {
@@ -595,6 +756,7 @@ struct AlkaneNameView: View {
         selected = []
         chain = nil
         numbered = false
+        ringStart = nil
         tiles = []
         hint = nil
         misses = 0
