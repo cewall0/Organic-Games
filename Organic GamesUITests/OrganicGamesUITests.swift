@@ -1488,6 +1488,34 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "as10 carbonyl build")
     }
 
+    /// 1.12 App Store screenshots: home (new count) and Ch. 6 Build the Chair, built right
+    func testZ5_AppStoreScreens112() throws {
+        guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore112" else { throw XCTSkip("App Store screenshots only on request") }
+        func start(_ first: String) -> XCUIApplication {
+            let app = XCUIApplication()
+            app.launchArguments = ["-plusDemo", "-completedGames", "1", "-firstItem", first]
+            app.launch(); Thread.sleep(forTimeInterval: 2.5)
+            let noTrack = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Ask App Not to Track"]
+            if noTrack.exists { noTrack.tap(); Thread.sleep(forTimeInterval: 1) }
+            return app
+        }
+        var app = start("co-u")
+        Thread.sleep(forTimeInterval: 1)
+        shot(app, "as1 home")
+        app.terminate()
+
+        app = start("ch-t13ipme")
+        openTopicGame(app, "Basics", "Build the Chair")
+        XCTAssertTrue(app.buttons["upper left carbon, equatorial down: empty"].waitForExistence(timeout: 10))
+        app.buttons["isopropyl"].tap(); app.buttons["upper left carbon, equatorial down: empty"].tap()
+        app.buttons["methyl"].tap(); app.buttons["right carbon, axial up: empty"].tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        shot(app, "ch6 chair built")
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.staticTexts["Correct!"].waitForExistence(timeout: 3)); Thread.sleep(forTimeInterval: 0.6)
+        shot(app, "ch6 chair correct")
+    }
+
     /// App Store screenshot: the free Functional Groups tile game
     func testZ4_TilesShot() throws {
         guard ProcessInfo.processInfo.environment["SHOT_SET"] == "tiles" else { throw XCTSkip("App Store screenshots only on request") }
