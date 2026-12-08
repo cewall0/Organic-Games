@@ -30,12 +30,12 @@ enum NPiece: String, CaseIterable, Identifiable {
         case .b: "B"
         }
     }
-    /// Written from the left side of a bond so the bonded C touches it (H₃C–, H₃CH₂C–), as the book does (6.8 d)
+    /// Written from the left side of a bond: CH₃–, CH₃CH₂–, CH₃CH₂CH₂– (Chad 12-08)
     var leftText: String {
         switch self {
-        case .methyl: "H₃C"
-        case .ethyl: "H₃CH₂C"
-        case .propyl: "H₃CH₂CH₂C"
+        case .methyl: "CH₃"
+        case .ethyl: "CH₃CH₂"
+        case .propyl: "CH₃CH₂CH₂"
         default: text
         }
     }
@@ -405,7 +405,7 @@ struct NewmanBoard: View {
             let q = CGPoint(x: b.x + u.x * 4, y: b.y + u.y * 4)
             let color: Color = p == nil ? .black : pieceColor
             let t = p?.text ?? "H", lt = p?.leftText ?? "H"
-            // a long label (H₃CH₂CH₂C on a left bond) shrinks to stay inside the picture
+            // a long label (CH₃CH₂CH₂ on a left bond) shrinks to stay inside the picture
             let W = NewmanLayout.size.width
             func font(_ text: String, room: CGFloat) -> Font {
                 let w = ctx.resolve(Text(text).font(.system(size: 22))).measure(in: CGSize(width: 600, height: 100)).width

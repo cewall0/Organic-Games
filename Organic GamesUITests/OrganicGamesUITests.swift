@@ -1741,7 +1741,7 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "33f Newman, 2-methylpentane right")
         app.terminate()
 
-        // left-side labels: the bond meets the C (H₃CH₂C–, H₃CH₂CH₂C–), as the book writes them
+        // left-side labels: CH₃CH₂–, CH₃CH₂CH₂– (Chad 12-08), shrunk to fit
         app = open("mpe-most")
         XCTAssertTrue(app.buttons["Staggered"].waitForExistence(timeout: 10))
         app.buttons["Staggered"].tap()
