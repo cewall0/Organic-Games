@@ -30,12 +30,12 @@ enum NPiece: String, CaseIterable, Identifiable {
         case .b: "B"
         }
     }
-    /// Written from the left side of a bond (H₃C–), as the book does
+    /// Written from the left side of a bond so the bonded C touches it (H₃C–, H₃CH₂C–), as the book does (6.8 d)
     var leftText: String {
         switch self {
         case .methyl: "H₃C"
-        case .ethyl: "CH₃CH₂"
-        case .propyl: "CH₃CH₂CH₂"
+        case .ethyl: "H₃CH₂C"
+        case .propyl: "H₃CH₂CH₂C"
         default: text
         }
     }
