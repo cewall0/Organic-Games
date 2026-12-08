@@ -16,20 +16,25 @@ from book_nucelec_cut import circles, atoms
 # name: (pdf page, question box, answer box): answers to exercises pp. 637-640 = PDF 661-664
 MOLS = {
     "4-3a": (661, (95, 620, 164, 685), (99, 615, 280, 686)),
-    "4-3b": (661, (297, 612, 350, 682), (297, 612, 535, 684)),
+    "4-3b": (661, (297, 612, 362, 682), (297, 612, 535, 684)),
     "4-4": (661, (99, 728, 272, 782), (99, 783, 318, 830)),
-    "4-5": (661, (103, 887, 176, 960), (103, 970, 193, 1045)),
+    "4-5": (661, (103, 887, 184, 960), (103, 970, 193, 1045)),
     "4-6": (662, (128, 135, 188, 238), (603, 168, 672, 262)),
     "4-7": (662, (85, 328, 240, 390), (100, 400, 268, 460)),
     "4-8": (662, (96, 535, 165, 662), (105, 660, 190, 785)),
     "4-9": (662, (158, 832, 252, 926), (155, 828, 482, 926)),
-    "4-10": (662, (135, 1000, 249, 1097), (135, 985, 472, 1097)),
-    "4-11": (663, (96, 140, 166, 232), (135, 264, 216, 345)),
+    "4-10": (662, (135, 1000, 266, 1100), (135, 985, 472, 1097)),
+    "4-11": (663, (96, 140, 176, 232), (135, 264, 216, 345)),
     "4-12": (663, (135, 412, 205, 530), (135, 535, 216, 660)),
     "4-13": (664, (135, 150, 276, 226), (138, 268, 278, 345)),
     "4-15": (664, (143, 520, 306, 580), (135, 584, 316, 632)),
 }
 AERASE = {}
+# question crops, in pixels of the rendered crop (after the arrows are whitened): the reaction arrow's head and a
+# leftover piece of a curved arrow come in when a box is widened to keep a ring or a charge whole (2026-12-08)
+QERASE = {"4-5": [(186, 85, 214, 112)], "4-10": [(300, 120, 345, 182)], "4-11": [(192, 120, 211, 150)]}
+# ring bonds nicked where a curved arrow crossed them: drawn back whole, (x1, y1, x2, y2, width)
+QLINE = {"4-5": [(136, 33, 167, 97, 3)], "4-11": [(75, 92, 140, 140, 3)]}
 
 
 def black(dr):
@@ -123,6 +128,12 @@ def main():
         a, clip = render(d, (pg, *qbox), True)
         raw, _ = render(d, (pg, *qbox), False)
         a = restore(page, clip, a, raw)
+        for x0, y0, x1, y1 in QERASE.get(name, ()):
+            a[y0:y1, x0:x1] = 255
+        if name in QLINE:
+            L = Image.fromarray(a.astype(np.uint8)); g = ImageDraw.Draw(L)
+            for x0, y0, x1, y1, w in QLINE[name]: g.line([x0, y0, x1, y1], fill=(0, 0, 0), width=w)
+            a = np.array(L).astype(int)
         im, top, left = to_image(a)
         nm = "rs-" + name
         save(im, nm, out, assets)

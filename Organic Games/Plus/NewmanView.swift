@@ -404,15 +404,20 @@ struct NewmanBoard: View {
             let u = NewmanLayout.unit(NewmanLayout.drawnAngle(s, eclipsed: e))
             let q = CGPoint(x: b.x + u.x * 4, y: b.y + u.y * 4)
             let color: Color = p == nil ? .black : pieceColor
-            let font = Font.system(size: 22)
             let t = p?.text ?? "H", lt = p?.leftText ?? "H"
-            if u.x > 0.3 { ctx.draw(Text(t).font(font).foregroundStyle(color), at: q, anchor: .leading) }
-            else if u.x < -0.3 { ctx.draw(Text(lt).font(font).foregroundStyle(color), at: q, anchor: .trailing) }
+            // a long label (H₃CH₂CH₂C on a left bond) shrinks to stay inside the picture
+            let W = NewmanLayout.size.width
+            func font(_ text: String, room: CGFloat) -> Font {
+                let w = ctx.resolve(Text(text).font(.system(size: 22))).measure(in: CGSize(width: 600, height: 100)).width
+                return .system(size: w > room ? max(13, 22 * room / w) : 22)
+            }
+            if u.x > 0.3 { ctx.draw(Text(t).font(font(t, room: W - q.x - 2)).foregroundStyle(color), at: q, anchor: .leading) }
+            else if u.x < -0.3 { ctx.draw(Text(lt).font(font(lt, room: q.x - 2)).foregroundStyle(color), at: q, anchor: .trailing) }
             else {
                 // straight up or down: the bonded atom (the first letter, the C of CH₂CH₃) sits on the bond, not the middle of the label
-                let half = ctx.resolve(Text(String(t.prefix(1))).font(font)).measure(in: CGSize(width: 200, height: 100)).width / 2
+                let half = ctx.resolve(Text(String(t.prefix(1))).font(.system(size: 22))).measure(in: CGSize(width: 200, height: 100)).width / 2
                 let at = CGPoint(x: q.x - half, y: q.y)
-                ctx.draw(Text(t).font(font).foregroundStyle(color), at: at, anchor: u.y < 0 ? .bottomLeading : .topLeading)
+                ctx.draw(Text(t).font(font(t, room: W - at.x - 2)).foregroundStyle(color), at: at, anchor: u.y < 0 ? .bottomLeading : .topLeading)
             }
         }
     }

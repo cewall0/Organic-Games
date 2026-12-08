@@ -176,8 +176,9 @@ struct AromaticityView: View {
     private func choice(_ k: Aromaticity, _ q: AromItem) -> some View {
         let color: Color? = picked == nil ? nil : k == q.kind ? .green : k == picked ? .red : nil
         return Button { answer(k, for: q) } label: {
-            Text(k.label).font(.headline).foregroundStyle(.black)
-                .lineLimit(1).minimumScaleFactor(0.7)
+            // one size that fits "Antiaromatic", so all three answers match (Chad 12-08)
+            Text(k.label).font(.system(size: 15, weight: .semibold)).foregroundStyle(.black)
+                .lineLimit(1)
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .padding(.horizontal, 4)
                 .paperCard(highlight: color)
