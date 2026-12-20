@@ -59,7 +59,7 @@ enum ShiftBar: String, CaseIterable {
         case .alkene: return 4.5...6
         case .xch: return 3...4.3
         case .co: return 2...2.7
-        case .reg: return 0.5...1.5
+        case .reg: return 0.9...1.5
         case .c150: return 150...220
         case .c100: return 100...150
         case .c50: return 50...100
@@ -97,7 +97,7 @@ enum ShiftBar: String, CaseIterable {
         case .alkene: return "A C=C's smaller ring current moves H's on the double bond to about 4.5–6 ppm."
         case .xch: return "O, N or a halogen on the same carbon pulls electron density away: about 3–4 ppm."
         case .co: return "A C=O on the next carbon is three bonds from the H and pulls it a little downfield: about 2–2.7 ppm."
-        case .reg: return "Nothing special next door: regular, shielded C–H at about 0.5–1.5 ppm."
+        case .reg: return "Nothing special next door: regular, shielded C–H at around 1 ppm (about 0.9–1.5 ppm)."
         case .c150: return "A carbonyl carbon is sp² and bonded to an electronegative O: the most deshielded carbons, over 150 ppm."
         case .c100: return "sp² carbons of a C=C or an aromatic ring show up at 100–150 ppm."
         case .c50: return "An sp³ carbon bonded to O, N or a halogen is pulled downfield to 50–100 ppm."

@@ -82,7 +82,7 @@ struct IsomerPair: Identifiable {
         book("7.9e", .diastereomers, "Same connections, but only one CH₃ points the other way, so they aren't mirror images."),
         book("7.9f", .constitutional, "Both are dimethylcyclopentanes, but the CH₃s sit on different carbons."),
         book("7.14d", .cisTrans, "Both are 1,3-dichlorocyclopentane: both Cl's up (cis) vs. one up and one down (trans)."),
-        book("7.14e", .identical, "Both are 2,3-dimethylbutane, but the left looks down C2–C3 and the right down C1–C2. Neither drawing shows a rotation the other doesn't allow, so it's one compound drawn from two viewpoints: identical. Conformers need the same bond shown at two angles."),
+        book("7.14e", .conformers, "Both are 2,3-dimethylbutane seen down C2–C3: the two H's are 60° apart (gauche) on the left and 180° apart (anti) on the right."),
         book("7.14f", .conformers, "Both are butane seen down C2–C3: CH₃s 60° apart (gauche) vs. 180° (anti)."),
         book("7.14g", .constitutional, "The left has both F's on one carbon (1,1-difluoroethene); the right has one on each carbon (1,2)."),
         book("7.14h", .identical, "Both have the F's on the same side (cis); flip the right one over and it matches."),
@@ -216,6 +216,11 @@ struct IsomerMatchView: View {
     private func startRound() {
         let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys).compactMap(IsomerPair.byID)
         round = Array(order.prefix(roundLength)).shuffled()
+        #if DEBUG   // screenshots and tests: -firstItem <id> goes first
+        if let first = debugFirstItems().lazy.compactMap({ id in IsomerPair.all.first { $0.id == id } }).first {
+            round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength))
+        }
+        #endif
         index = 0
         correctCount = 0
         picked = nil

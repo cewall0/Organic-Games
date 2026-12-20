@@ -114,7 +114,7 @@ struct C21Rxn: BookReagentItem {
           hints: [.so3: "SO₃ puts SO₃H on. Here it comes off: dilute acid, water and heat.",
                   .h3o: "Close: it also takes heat. Sulfonation runs backward in hot, dilute acid."],
           "Benzene: in hot, dilute acid, sulfonation runs backward and the SO₃H comes off as H₂SO₄."),
-        // h–k) Friedel-Crafts, Gatterman-Koch, Clemmensen
+        // h–k) Friedel-Crafts, Gattermann–Koch, Clemmensen
         c("h", "benzene", "alkylbenzene", "(CH₃)₂CHCl\nAlCl₃", [[.rcl]], family: "fc",
           hints: [.rcocl: "An acid chloride adds an acyl group, with a C=O. This new group has no C=O."],
           "Isopropylbenzene: AlCl₃ pulls Cl⁻ off the alkyl chloride, and the ring attacks the carbocation (Friedel-Crafts alkylation)."),
@@ -123,7 +123,7 @@ struct C21Rxn: BookReagentItem {
           "Aryl ketone: AlCl₃ makes the acylium ion, RC≡O⁺, and the ring attacks it (Friedel-Crafts acylation). CH₃ directs it para."),
         c("j", "benzene", "benzaldehyde", "CO, HCl\nAlCl₃, CuCl", [[.gk]], family: "fc",
           hints: [.rcocl: "It would take formyl chloride, HCOCl, which doesn't keep. CO and HCl make it right in the flask."],
-          "Benzaldehyde: CO and HCl act like formyl chloride, HCOCl, and add CHO to the ring (Gatterman-Koch formylation)."),
+          "Benzaldehyde: CO and HCl act like formyl chloride, HCOCl, and add CHO to the ring (Gattermann–Koch formylation)."),
         c("k", "acetophenone", "ethylbenzene", "Zn(Hg)\nHCl(aq)", [[.clem]], family: "reduce",
           hints: [.h2: "H₂ at 1000 psi with a metal would reduce the ring too.",
                   .birch: "A Birch reduction reduces the ring. Here only the C=O became CH₂."],
@@ -169,9 +169,9 @@ struct C21Rxn: BookReagentItem {
         c("w", "benzene", "cyclohexane", "3 H₂\n1000 psi\nmetal catalyst", [[.h2]], family: "ring-add",
           hints: [.birch: "A Birch reduction adds only two H's. Every C=C is gone here."],
           "Cyclohexane: it takes high pressure and a metal catalyst to add H₂ to all three C=C's. Benzene is that stable."),
-        c("x", "benzaldehyde", "1,4-cyclohexadiene", "Na, NH₃\nCH₃OH", [[.birch]], family: "ring-add",
+        c("x", "benzoic acid", "1,4-cyclohexadiene", "Na, NH₃\nCH₃OH", [[.birch]], family: "ring-add",
           hints: [.h2: "H₂ at 1000 psi reduces all three C=C's. This product kept two."],
-          "Cyclohexadiene: sodium in ammonia adds two H's across the ring (Birch reduction). With CHO on the ring, one H goes on the CHO carbon."),
+          "Cyclohexadiene: sodium in ammonia adds two H's across the ring (Birch reduction). With CO₂H on the ring, one H goes on the CO₂H carbon."),
         // y–aa) side chains and phenols
         c("y", "alkylbenzene", "dicarboxylic acid", "1) KMnO₄\n2) H⁺", [[.kmno4, .h3o]], family: "side-chain",
           hints: [.cr: "The book uses Na₂Cr₂O₇ to oxidize a phenol. A side chain takes KMnO₄."],

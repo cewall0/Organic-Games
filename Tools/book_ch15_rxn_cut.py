@@ -18,7 +18,7 @@ MOLS = {   # name: (pdf page, x0, y0, x1, y1, whiten colored ink)
     "l-dms": (S, 513, 255, 588, 277, True), "l-dmso": (S, 648, 238, 724, 278, True), "l-sulfone": (S, 788, 238, 864, 296, True),
     "m-alkene": (S, 520, 357, 595, 401, True), "m-epoxide": (S, 710, 357, 787, 413, True),
     "n-alkene": (S, 520, 459, 595, 504, True), "n-bromohydrin": (S, 684, 459, 792, 512, True),
-    "o-bromohydrin": (S, 520, 557, 622, 620, True), "o-epoxide": (S, 686, 559, 764, 607, True),
+    "o-bromohydrin": (S, 520, 557, 634, 620, True), "o-epoxide": (S, 686, 559, 764, 607, True),
     "p-epoxide": (S, 520, 657, 595, 707, True), "p-bromo": (S, 646, 659, 757, 709, True),
     "q-alkene": (S, 520, 755, 597, 801, True), "q-diol": (S, 666, 755, 770, 803, True),
     "r-epoxide": (S, 517, 846, 570, 912, True), "r-product": (S, 640, 846, 744, 918, True),
@@ -42,6 +42,7 @@ MOLS = {   # name: (pdf page, x0, y0, x1, y1, whiten colored ink)
 ERASE = {   # arrow tips and tails at a box's edge, and the key's "B" label
     "3-products": [(356, 582, 364, 594)], "4-epoxide": [(584, 733, 592, 746)], "5-ether": [(288, 970, 307, 1000)],
     "d-alkene": [(258, 508, 267, 518)], "n-bromohydrin": [(682, 476, 694, 486)], "p-bromo": [(644, 676, 662, 687)],
+    "o-bromohydrin": [(617, 570, 640, 590)],
     "q-alkene": [(584, 767, 600, 777)], "q-diol": [(664, 771, 684, 779)],
     "s-product": [(640, 985, 660, 995)],
 }

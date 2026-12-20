@@ -69,16 +69,16 @@ struct FischerMolecule: Identifiable {
             c(above, "OH", "CH₂OH", "H", [2, 1, 3, 4]),
         ]),
         FischerMolecule(id: "F7.6a", source: "Figure 7.6", image: "isomer-f6a", centers: [
-            c("CH₃", "Br", below, "H", [3, 1, 2, 4]), c(above, "Cl", "CH₂CH₃", "H", [2, 1, 3, 4]),
+            c("CH₃", "Br", below, "H", [3, 1, 2, 4]), c(above, "Cl", "CH₃", "H", [2, 1, 3, 4]),
         ]),
         FischerMolecule(id: "F7.6b", source: "Figure 7.6", image: "isomer-f6b", centers: [
-            c("CH₃", "H", below, "Br", [3, 4, 2, 1]), c(above, "H", "CH₂CH₃", "Cl", [2, 4, 3, 1]),
+            c("CH₃", "H", below, "Br", [3, 4, 2, 1]), c(above, "H", "CH₃", "Cl", [2, 4, 3, 1]),
         ]),
         FischerMolecule(id: "F7.6c", source: "Figure 7.6", image: "isomer-f6c", centers: [
-            c("CH₃", "H", below, "Br", [3, 4, 2, 1]), c(above, "Cl", "CH₂CH₃", "H", [2, 1, 3, 4]),
+            c("CH₃", "H", below, "Br", [3, 4, 2, 1]), c(above, "Cl", "CH₃", "H", [2, 1, 3, 4]),
         ]),
         FischerMolecule(id: "F7.6d", source: "Figure 7.6", image: "isomer-f6d", centers: [
-            c("CH₃", "Br", below, "H", [3, 1, 2, 4]), c(above, "H", "CH₂CH₃", "Cl", [2, 4, 3, 1]),
+            c("CH₃", "Br", below, "H", [3, 1, 2, 4]), c(above, "H", "CH₃", "Cl", [2, 4, 3, 1]),
         ]),
         FischerMolecule(id: "7.19k", source: "Problem 7.19k", image: "stereo-19k", centers: [
             c("CH₂OH", "OH", below, "H", [3, 1, 2, 4]),
@@ -224,6 +224,11 @@ struct FischerRSView: View {
     private func startRound() {
         let order = mastery.practiceOrder(setID: Self.setID, keys: Self.keys).compactMap(FischerMolecule.byID)
         round = Array(order.prefix(roundLength)).shuffled()
+        #if DEBUG   // screenshots and tests: -firstItem <id> goes first
+        if let first = debugFirstItems().lazy.compactMap({ id in FischerMolecule.all.first { $0.id == id } }).first {
+            round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength))
+        }
+        #endif
         index = 0
         correctCount = 0
         answers = []

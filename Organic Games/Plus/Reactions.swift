@@ -305,8 +305,8 @@ struct OrgReaction: Identifiable, Hashable {
                "The double bond is cut; with Me₂S the carbon with an H becomes an aldehyde, the other a ketone."),
         metathesis("r20", "Ring-opening metathesis polymerization (ROMP)", "Grubbs catalyst", "ROMP polymer",
                    "Grubbs catalyst opens the strained ring and links the pieces into a polymer."),
-        metathesis("r21", "Cross metathesis", "Grubbs catalyst", "3-ethyl-2-methylpent-2-ene",
-                   "Grubbs catalyst swaps the alkene halves: a Me₂C= half joins an =CEt₂ half."),
+        metathesis("r21", "Cross metathesis", "Grubbs catalyst", "trans-2-pentene",
+                   "Grubbs catalyst swaps the alkene halves: a MeCH= half joins an =CHEt half."),
         metathesis("r22", "Ring-closing metathesis", "Grubbs catalyst", "1-methylcyclopentene",
                    "The two ends of the diene join into a ring, releasing ethylene."),
         metathesis("r23", "Polymerization", "various reagents", "polyalkene",
@@ -343,8 +343,8 @@ struct OrgReaction: Identifiable, Hashable {
                "The triple bond is cut: each carbon becomes a carboxylic acid."),
         alkyne("r33", .butyne, "Oxidation (neutral KMnO₄)", "KMnO₄, H₂O, neutral", "2,3-butanedione",
                "Under neutral conditions both carbons of the triple bond become C=O: a 1,2-diketone."),
-        alkyne("r34", .butyne, "Ozonolysis", "1) O₃ 2) Me₂S", "acetic acid",
-               "Ozonolysis cuts an internal alkyne into two carboxylic acids."),
+        alkyne("r34", .butyne, "Ozonolysis", "1) O₃ 2) H₂O", "acetic acid",
+               "Ozone, then water, cuts an internal alkyne into two carboxylic acids."),
     ]
 }
 

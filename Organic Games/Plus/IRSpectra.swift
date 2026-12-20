@@ -106,9 +106,9 @@ struct IRSpectrum: Identifiable, Hashable {
                    highlight: [1640...1725, 1595...1645, 3010...3080]),
         // The other bands from the tile game
         IRSpectrum(id: "nitro (NO₂)",
-                   peaks: [ch, IRPeak(center: 1550, halfWidth: 40, depth: 0.90), IRPeak(center: 1365, halfWidth: 35, depth: 0.80)],
-                   hint: "Two strong N–O peaks, near 1550 and 1350, and no C=O.",
-                   highlight: [1500...1600, 1320...1410]),
+                   peaks: [ch, IRPeak(center: 1530, halfWidth: 40, depth: 0.90), IRPeak(center: 1350, halfWidth: 35, depth: 0.80)],
+                   hint: "Two strong N–O peaks, near 1530 and 1350 (one on each side of 1400), and no C=O.",
+                   highlight: [1480...1580, 1305...1395]),
         IRSpectrum(id: "alkyl chloride (C–Cl)",
                    peaks: [ch] + bends + [IRPeak(center: 720, halfWidth: 45, depth: 0.85)],
                    hint: "A strong C–Cl near 700 and little else besides C–H.",

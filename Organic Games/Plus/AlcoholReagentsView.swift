@@ -97,7 +97,7 @@ struct ALRgtRxn: BookReagentItem {
         case "alr-d", "alr-e", "alr-f": return "Cl"
         case "alr-g", "alr-h", "alr-i": return "Br"
         case "alr-j", "alr-k", "alr-l": return "I"
-        case "alr-m", "alr-n", "alr-o", "alr-p", "alr-q", "alr-r": return "sulfonate"
+        case "alr-m", "alr-n", "alr-p", "alr-q": return "sulfonate"
         case "alr-u", "alr-v", "alr-x": return "oxidation"
         case "alr-dd", "alr-ee1", "alr-ee2": return "ester"
         case "alr-ff1", "alr-gg": return "thiol"
@@ -125,7 +125,7 @@ struct ALRgtRxn: BookReagentItem {
                         hints: [other: ts ? "MsCl makes a mesylate, OMs. This product is OTs: a tosylate."
                                           : "TsCl makes a tosylate, OTs. This product is OMs: a mesylate."],
                         note: (ts ? "Tosylate: tosyl chloride" : "Mesylate: mesyl chloride")
-                            + " and pyridine turn the OH into a great leaving group, even better than Cl⁻ or Br⁻. It works for 1°, 2° and 3° alcohols.")
+                            + " and pyridine turn the OH into a great leaving group, even better than Cl⁻ or Br⁻. It works for 1° and 2° alcohols; a 3° alcohol is too crowded.")
     }
 
     private static let tooFar = "Too far. Chromic acid is a strong oxidizer: it takes a 1° alcohol past the aldehyde to the carboxylic acid. Which oxidizer is weak enough to stop?"
@@ -153,9 +153,9 @@ struct ALRgtRxn: BookReagentItem {
         hx("j", 1, [.pi2], "alkyl iodide", "I", "P/I₂"),
         hx("k", 2, [.pi2], "alkyl iodide", "I", "P/I₂"),
         hx("l", 3, [.hi], "alkyl iodide", "I", "HI"),
-        // m–r) sulfonates
-        sulf("m", 1, .tscl), sulf("n", 2, .tscl), sulf("o", 3, .tscl),
-        sulf("p", 1, .mscl), sulf("q", 2, .mscl), sulf("r", 3, .mscl),
+        // m–q) sulfonates: 1° and 2° only (a 3° alcohol is too crowded; out of the book since December 2026)
+        sulf("m", 1, .tscl), sulf("n", 2, .tscl),
+        sulf("p", 1, .mscl), sulf("q", 2, .mscl),
         // s) Williamson, t) E2
         ALRgtRxn(id: "alr-s", start: "alr-s-sm", product: "alr-s-pr", startName: "alkoxide", productName: "ether",
                  reagents: "R–X", accepted: [[.rx]],

@@ -2,7 +2,8 @@
   "images": [
     {
       "filename": "rxn-r21-sm.png",
-      "idiom": "universal"
+      "idiom": "universal",
+      "scale": "2x"
     }
   ],
   "info": {

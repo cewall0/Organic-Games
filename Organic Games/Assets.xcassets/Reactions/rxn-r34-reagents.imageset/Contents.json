@@ -2,7 +2,8 @@
   "images": [
     {
       "filename": "rxn-r34-reagents.png",
-      "idiom": "universal"
+      "idiom": "universal",
+      "scale": "2x"
     }
   ],
   "info": {

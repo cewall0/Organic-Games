@@ -122,7 +122,7 @@ struct SynthesisRoute {
                         alkylate("CH₃CH₂Br", traps: [naOH + "CH₃CH₂Br", "CH₃Br", "CH₃CH₂CH₂CH₂Br"],
                                  why: "NaNH₂, then CH₃CH₂Br, adds the ethyl group; the propyl group comes next, giving 3-heptyne."),
                         Step(reagents: "1) NaNH₂\n2) CH₃CH₂CH₂Br"),
-                        Step(reagents: "KMnO₄, H₂O, neutral", traps: ["KMnO₄, OH⁻, warm, conc.", "HgSO₄, H₂SO₄", "1) O₃\n2) Me₂S"],
+                        Step(reagents: "KMnO₄, H₂O, neutral", traps: ["KMnO₄, OH⁻, warm, conc.", "HgSO₄, H₂SO₄", "1) O₃\n2) H₂O"],
                              why: "Neutral KMnO₄ oxidizes the C≡C to a 1,2-diketone. Warm, basic KMnO₄ or ozone cuts it into two carboxylic acids, and HgSO₄ gives just one ketone."),
                        ], gaps: [0, 2]),
         SynthesisRoute(id: "11.47m", problem: "Problem 11.47m", start: "syn-acetylene", target: "syn-s47m-tg",

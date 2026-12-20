@@ -3,7 +3,7 @@
 //  Organic Games
 //
 //  Organic Games Plus: Build the Product: Aromatics (Ch. 21). Replaces Benzene Roadmap's multiple choice.
-//  The book's 21.20 roadmap one arrow at a time, plus the 21.14 Birch examples (anisole, benzaldehyde).
+//  The book's 21.20 roadmap one arrow at a time, plus the 21.14 Birch examples (anisole, benzoic acid).
 //  The app draws the ring (group at the top, open spots ortho, meta and para). The student drops a group on the
 //  ring, drops a new group on top of the old one (Clemmensen, nitro reduction, diazotization, Sandmeyer), changes
 //  the ring (aromatic, or a 1,4-diene with its C=C's vertical or slanted), or taps No reaction.
@@ -63,7 +63,7 @@ enum ARPiece: String, CaseIterable, Identifiable {
     case br = "Br", cl = "Cl", i = "I", f = "F", oh = "OH"
     case no2 = "NO₂", nh2 = "NH₂", n2 = "N₂⁺", cn = "CN", so3h = "SO₃H"
     case et = "CH₂CH₃", ac = "COCH₃", cho = "CHO", h = "H"
-    case och3 = "OCH₃"      // only on a starting ring (anisole)
+    case och3 = "OCH₃", co2h = "CO₂H"      // only on a starting ring (anisole, benzoic acid)
 
     var id: String { rawValue }
     static let rows: [[ARPiece]] = [[.br, .cl, .i, .f, .oh], [.no2, .nh2, .n2, .cn, .so3h], [.et, .ac, .cho, .h]]
@@ -81,6 +81,7 @@ enum ARPiece: String, CaseIterable, Identifiable {
         case .ac: return "H₃COC"
         case .cho: return "OHC"
         case .och3: return "H₃CO"
+        case .co2h: return "HO₂C"
         default: return rawValue
         }
     }
@@ -101,6 +102,7 @@ enum ARPiece: String, CaseIterable, Identifiable {
         case .cho: return "C H O, aldehyde"
         case .h: return "H"
         case .och3: return "O C H 3, methoxy"
+        case .co2h: return "C O 2 H, carboxylic acid"
         }
     }
 }
@@ -226,7 +228,7 @@ struct ARQuestion: Identifiable {
         eas("D", "SO₃, H₂SO₄", "S O 3, H 2 S O 4", .so3h, "arom-sulfonic", "benzenesulfonic acid", hint: "Fuming sulfuric acid adds SO₃. Which group goes on?"),
         eas("E", "CH₃CH₂Cl, AlCl₃", "C H 3 C H 2 C l, A l C l 3", .et, "arom-ethyl", "ethylbenzene", hint: "A Friedel–Crafts alkylation: the alkyl group of the alkyl chloride goes on."),
         eas("F", "CH₃COCl, AlCl₃", "C H 3 C O C l, A l C l 3", .ac, "arom-acetophenone", "acetophenone", hint: "A Friedel–Crafts acylation: the acyl group of the acid chloride goes on."),
-        eas("G", "CO, HCl, AlCl₃, CuCl", "C O, H C l, A l C l 3, C u C l", .cho, "arom-benzaldehyde", "benzaldehyde", hint: "The Gatterman–Koch reaction: CO and HCl act like H–C(=O)–Cl."),
+        eas("G", "CO, HCl, AlCl₃, CuCl", "C O, H C l, A l C l 3, C u C l", .cho, "arom-benzaldehyde", "benzaldehyde", hint: "The Gattermann–Koch reaction: CO and HCl act like H–C(=O)–Cl."),
         ARQuestion(id: "ar-H", top: .ac, startName: "acetophenone", reagents: "Zn(Hg), HCl", spoken: "Z n, H g, H C l", answer: .replaceTop(.et),
                    productImage: "arom-ethyl", productName: "ethylbenzene", note: why("H"), family: "change",
                    hints: [.wrongGroup: "The Clemmensen reduction turns the C=O into CH₂. What does COCH₃ become?"]),
@@ -262,9 +264,9 @@ struct ARQuestion: Identifiable {
         ARQuestion(id: "ar-W", top: .och3, startName: "anisole", reagents: "Na, NH₃, CH₃OH", spoken: "N a, N H 3, C H 3 O H",
                    answer: .birch(.slanted), productImage: "arom-birch-anisole", productName: "Birch product",
                    note: "Carbanions avoid an electron donor, so the two H's add away from OCH₃. OCH₃ stays on a double bond.", family: "birch"),
-        ARQuestion(id: "ar-X", top: .cho, startName: "benzaldehyde", reagents: "Na, NH₃, CH₃OH", spoken: "N a, N H 3, C H 3 O H",
-                   answer: .birch(.vertical), productImage: "arom-birch-benzaldehyde", productName: "Birch product",
-                   note: "An electron-withdrawing group holds the carbanion, so an H adds to the carbon with CHO and another across the ring.", family: "birch"),
+        ARQuestion(id: "ar-X", top: .co2h, startName: "benzoic acid", reagents: "Na, NH₃, CH₃OH", spoken: "N a, N H 3, C H 3 O H",
+                   answer: .birch(.vertical), productImage: "arom-birch-benzoic", productName: "Birch product",
+                   note: "An electron-withdrawing group holds the carbanion, so an H adds to the carbon with CO₂H and another across the ring.", family: "birch"),
     ]
 
     /// Shuffles a round so the same family never comes twice in a row (when that's possible)

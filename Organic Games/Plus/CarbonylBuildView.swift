@@ -203,8 +203,8 @@ struct CORxn: Identifiable {
               note: "Acetal (the old name is ketal): two OR′ on the old carbonyl carbon."),
         // f) deprotonation
         CORxn(id: "co-f", start: acid, startName: "carboxylic acid", reagents: "NaOH", spoken: "N a O H",
-              answer: sp2(.oxo, .salt), productImage: "co-f", productName: "acid salt",
-              note: "Acid salt: NaOH takes the H from the OH, leaving O⁻ Na⁺.",
+              answer: sp2(.oxo, .salt), productImage: "co-f", productName: "carboxylate salt",
+              note: "Carboxylate salt: NaOH takes the H from the OH, leaving O⁻ Na⁺.",
               hints: [.keptGroup: "Right: the C=O stays. NaOH is a base. What does it take from the OH?"]),
         // g) Fischer esterification
         CORxn(id: "co-g", start: acid, startName: "carboxylic acid", reagents: "R′OH\nH⁺", spoken: "R prime O H, H plus",

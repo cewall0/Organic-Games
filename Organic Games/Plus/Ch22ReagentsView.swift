@@ -93,6 +93,8 @@ struct C22Rxn: BookReagentItem {
     private static let wrongAmine = "That amine would end up on the carbon. Look at which N group the product has."
     private static let diazoFirst = "First turn the NH₂ into the N₂⁺ leaving group: NaNO₂, HCl."
 
+    private static let amideH2: [A22Rgt: String] = [.h2ni: "H₂, Ni works on a nitrile or an imine, but an amide is very hard to hydrogenate. What strong hydride reduces it?"]
+
     static let all: [C22Rxn] = [
         // 22.3) SN2 with amines and cyanide
         c("3a", "cl-cp", "alkyl chloride", "amine-cp", "1° amine", "Excess NH₃", [[.nh3], [.nh3heat]], family: "sn2-n",
@@ -101,9 +103,6 @@ struct C22Rxn: BookReagentItem {
         c("3b", "ots", "tosylate", "nitrile-b", "nitrile", "NaCN", [[.nacn]], family: "sn2-cn",
           hints: [.cucn: "CuCN is for a diazonium salt. An alkyl tosylate takes NaCN by SN2."],
           "Nitrile: cyanide pushes out the OTs leaving group (SN2). One carbon longer."),
-        c("3c", "neo-i", "alkyl iodide", "neo-nhet", "2° amine", "Excess Et-NH₂", [[.etnh2]], family: "sn2-n",
-          hints: [.nh3: wrongAmine, .nh3heat: wrongAmine, .me2nh: wrongAmine, .menh2: wrongAmine],
-          "2° amine: ethylamine pushes out the I (SN2), so the N carries the ethyl group."),
         c("3d", "benzyl-br", "benzyl bromide", "benzyl-cn", "nitrile", "NaCN", [[.nacn]], family: "sn2-cn",
           hints: [.cucn: "CuCN is for a diazonium salt. An alkyl bromide takes NaCN by SN2."],
           "Nitrile: cyanide pushes out the Br (SN2)."),
@@ -126,10 +125,10 @@ struct C22Rxn: BookReagentItem {
           stepHints: [[.pcc, .menh2, .lialh4, .h3o]: "CH₃NH₂ would leave a methyl on the N. This product is NH₂: use NH₃."],
           "1° amine: PCC makes the aldehyde, NH₃ makes the imine (losing water), then LiAlH₄ and acid (or H₂, Ni) reduce the C=N."),
         // 22.6) amides to amines
-        c("6a", "amide-a", "amide", "amine-a", "2° amine", "1) LiAlH₄\n2) H₃O⁺", [[.lialh4, .h3o], [.h2ni]], family: "amide-red",
-          "2° amine: LiAlH₄ (then acid) reduces the amide's C=O all the way to CH₂. That's the reliable way: amides are hard to hydrogenate, and H₂, Ni needs harsh conditions."),
-        c("6b", "amide-b", "amide", "amine-b", "3° amine", "1) LiAlH₄\n2) H₃O⁺\nor H₂, Ni", [[.lialh4, .h3o], [.h2ni]], family: "amide-red",
-          "3° amine: LiAlH₄, then acid, reduces the amide's C=O to CH₂. H₂, Ni can too, but amides are hard to hydrogenate: it needs harsh conditions."),
+        c("6a", "amide-a", "amide", "amine-a", "2° amine", "1) LiAlH₄\n2) H₃O⁺", [[.lialh4, .h3o]], family: "amide-red", hints: amideH2,
+          "2° amine: LiAlH₄, then acid, reduces the amide's C=O all the way to CH₂. Amides are very hard to hydrogenate, so H₂, Ni isn't used."),
+        c("6b", "amide-b", "amide", "amine-b", "3° amine", "1) LiAlH₄\n2) H₃O⁺", [[.lialh4, .h3o]], family: "amide-red", hints: amideH2,
+          "3° amine: LiAlH₄, then acid, reduces the amide's C=O to CH₂. The N keeps its groups."),
         // 22.7) nitration and reduction
         c("7a", "propylbenzene", "propylbenzene", "nitro", "nitro compound", "HNO₃, H₂SO₄", [[.nitrate]], family: "arom",
           "Nitro: nitric and sulfuric acid put NO₂ on the ring. The propyl group is o,p-directing, and para is less crowded."),

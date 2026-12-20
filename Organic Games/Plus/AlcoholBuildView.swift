@@ -171,13 +171,11 @@ struct ALRxn: Identifiable {
         halide("al-j", 1, "P/I₂", "P and I 2", "P/I₂", .i, "alkyl iodide", "Alkyl iodide: P/I₂ swaps the OH for I. " + pX),
         halide("al-k", 2, "P/I₂", "P and I 2", "P/I₂", .i, "alkyl iodide", "Alkyl iodide: P/I₂ swaps the OH for I. " + pX),
         halide("al-l", 3, "HI", "H I", "HI", .i, "alkyl iodide", "Alkyl iodide: HI swaps the OH for I. " + tX),
-        // m–r) sulfonates
+        // m–q) sulfonates: 1° and 2° only (a 3° alcohol is too crowded; out of the book since December 2026)
         halide("al-m", 1, "TsCl\npyridine", "T s C l, pyridine", "TsCl", .ots, "tosylate", "Tosylate: " + ts),
         halide("al-n", 2, "TsCl\npyridine", "T s C l, pyridine", "TsCl", .ots, "tosylate", "Tosylate: " + ts),
-        halide("al-o", 3, "TsCl\npyridine", "T s C l, pyridine", "TsCl", .ots, "tosylate", "Tosylate: " + ts + " It works for 3° alcohols too."),
         halide("al-p", 1, "MsCl\npyridine", "M s C l, pyridine", "MsCl", .oms, "mesylate", "Mesylate: " + ms),
         halide("al-q", 2, "MsCl\npyridine", "M s C l, pyridine", "MsCl", .oms, "mesylate", "Mesylate: " + ms),
-        halide("al-r", 3, "MsCl\npyridine", "M s C l, pyridine", "MsCl", .oms, "mesylate", "Mesylate: " + ms + " It works for 3° alcohols too."),
         // u–w) PCC, a weak oxidizer
         ALRxn(id: "al-u", degree: 1, reagents: "PCC", spoken: "P C C", short: "PCC", answer: oxo(1, .h),
               productImage: "al-u", productName: "aldehyde",

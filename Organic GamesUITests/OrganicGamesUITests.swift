@@ -587,7 +587,7 @@ final class OrganicGamesUITests: XCTestCase {
         app.buttons["Check"].tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Correct!'")).firstMatch
             .waitForExistence(timeout: 3))
-        shot(app, "71 Carbonyls, acid salt correct")
+        shot(app, "71 Carbonyls, carboxylate salt correct")
         app.terminate()
 
         app = launch(["-freeRounds.build-carbonyl", "0", "-firstItem", "co-a1"])
@@ -2171,6 +2171,74 @@ final class OrganicGamesUITests: XCTestCase {
     }
 
     /// Basics and Stereochemistry section titles (the book's chapter titles)
+    /// The book's December 2026 corrections: each changed question opens with its new drawing and takes the new answer
+    func test61_BookCorrections() {
+        func sees(_ app: XCUIApplication, _ text: String) {
+            XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 5), text)
+        }
+        // amide: H₂, Ni gets a hint now; LiAlH₄ then acid is right
+        var app = launch(["-freeRounds.reagents-ch22", "0", "-firstItem", "c22-6b"])
+        openCh13(app, "Name the Reagents", section: "Ch. 22 Amines and Nitriles")
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10))
+        app.buttons["H 2, nickel"].tap(); app.buttons["Check"].tap()
+        sees(app, "very hard to hydrogenate"); shot(app, "61a amide, H2 Ni hint")
+        app.buttons["Try again"].tap()
+        for r in ["L i A l H 4", "H 3 O plus"] { app.buttons[r].tap() }
+        app.buttons["Check"].tap(); sees(app, "Correct on try 2"); shot(app, "61b amide correct")
+        app.terminate()
+
+        // Birch of benzoic acid: slanted gets the withdrawer hint, vertical is right
+        app = launch(["-freeRounds.build-aromatic", "0", "-firstItem", "ar-X"])
+        openAromatics(app); shot(app, "61c Birch benzoic acid")
+        app.buttons["1,4-diene, slanted double bonds, one at the top carbon"].tap(); app.buttons["Check"].tap()
+        sees(app, "CO₂H withdraws electrons"); app.buttons["Try again"].tap()
+        app.buttons["1,4-diene, double bonds on the vertical sides"].tap(); app.buttons["Check"].tap()
+        sees(app, "Correct on try 2"); app.swipeUp(); shot(app, "61d Birch benzoic acid correct")
+        app.terminate()
+        app = launch(["-freeRounds.reagents-ch21", "0", "-firstItem", "c21-x"])
+        openCh13(app, "Name the Reagents", section: "Ch. 21 Aromatic Compound Reactions")
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10)); shot(app, "61e Ch21 Birch reagents")
+        app.terminate()
+
+        // bromohydrin to epoxide
+        app = launch(["-freeRounds.reagents-ch15", "0", "-firstItem", "c15-o"])
+        openCh13(app, "Name the Reagents", section: "Ch. 15 Ethers & Epoxides")
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10)); shot(app, "61f Ch15 bromohydrin")
+        app.terminate()
+
+        // Ch. 11: Grubbs, ROMP and alkyne ozonolysis
+        for id in ["r21", "r20", "r34"] {
+            for (game, key) in [("Predict the Product", "rxn-predict"), ("Name the Reagents", "rxn-reagents")] {
+                app = launch(["-freeRounds.\(key)", "0", "-firstItem", id])
+                openCh13(app, game, section: "Ch. 11 Alkene & Alkyne Reactions")
+                XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH '1 of '")).firstMatch.waitForExistence(timeout: 10))
+                shot(app, "61g \(id) \(key)")
+                app.terminate()
+            }
+        }
+
+        // Isomer Match 7.14e: two conformers; Fig. 7.6 without the ethyl
+        app = launch(["-freeRounds.isomer-match", "0", "-firstItem", "7.14e"])
+        openTopicGame(app, "Stereochemistry", "Isomer Match")
+        XCTAssertTrue(app.buttons["Conformers"].waitForExistence(timeout: 10)); shot(app, "61h 7.14e")
+        app.buttons["Conformers"].tap(); sees(app, "60° apart (gauche)"); shot(app, "61i 7.14e right")
+        app.terminate()
+        app = launch(["-freeRounds.isomer-match", "0", "-firstItem", "F7.6ab"])
+        openTopicGame(app, "Stereochemistry", "Isomer Match")
+        XCTAssertTrue(app.buttons["Enantiomers"].waitForExistence(timeout: 10)); shot(app, "61j Fig 7.6")
+        app.terminate()
+        app = launch(["-firstItem", "F7.6a"])
+        openTopicGame(app, "Stereochemistry", "Fischer")
+        sleep(2); shot(app, "61k Fischer 7.6a")
+        app.terminate()
+
+        // ¹H shifts: the regular C–H bar starts at 0.9
+        app = launch(["-firstItem", "h06"])
+        openNMR(app, "¹H Chemical Shifts")
+        XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label BEGINSWITH '0.9–1.5 ppm'")).firstMatch.waitForExistence(timeout: 10))
+        shot(app, "61l Regular C-H bar")
+    }
+
     func test51_SectionTitles() {
         let app = launch([])
         let basics = button(app, containing: "Basics"); XCTAssertTrue(basics.waitForExistence(timeout: 10)); basics.tap()
