@@ -205,7 +205,7 @@ struct ReactionQuizView: View {
         let order = mastery.practiceOrder(setID: setID, keys: keys).compactMap(OrgReaction.byID)
         round = Array(order.prefix(roundLength)).shuffled()
         #if DEBUG   // screenshots and tests: -firstItem <id> goes first
-        if let first = debugFirstItems().lazy.compactMap({ id in OrgReaction.all.first { $0.id == id } }).first {
+        if let first = debugFirstItems().lazy.compactMap({ id in mode.reactions(chapter).first { $0.id == id } }).first {
             round.removeAll { $0.id == first.id }; round.insert(first, at: 0); round = Array(round.prefix(roundLength))
         }
         #endif

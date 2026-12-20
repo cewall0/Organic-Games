@@ -2206,8 +2206,8 @@ final class OrganicGamesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 10)); shot(app, "61f Ch15 bromohydrin")
         app.terminate()
 
-        // Ch. 11: Grubbs, ROMP and alkyne ozonolysis
-        for id in ["r21", "r20", "r34"] {
+        // Ch. 11: alkyne ozonolysis (the quizzes leave out the metathesis reactions)
+        for id in ["r34"] {
             for (game, key) in [("Predict the Product", "rxn-predict"), ("Name the Reagents", "rxn-reagents")] {
                 app = launch(["-freeRounds.\(key)", "0", "-firstItem", id])
                 openCh13(app, game, section: "Ch. 11 Alkene & Alkyne Reactions")
