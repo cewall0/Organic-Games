@@ -1554,6 +1554,22 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "40j Table, finished")
     }
 
+    /// 1.13 App Store screenshots: home (new count) and Ch. 1 Memorize the Periodic Table, partly filled in
+    func testZ6_AppStoreScreens113() throws {
+        guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore113" else { throw XCTSkip("App Store screenshots only on request") }
+        let app = XCUIApplication()
+        app.launchArguments = ["-plusDemo", "-completedGames", "1", "-lastGame", "game1"]
+        app.launch(); Thread.sleep(forTimeInterval: 3.5)
+        shot(app, "home")
+        openTopicGame(app, "Basics", "Memorize the Periodic Table")
+        XCTAssertTrue(button(app, containing: "All 16 from memory").waitForExistence(timeout: 10))
+        button(app, containing: "All 16 from memory").tap()
+        func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+        for s in ["H", "He", "Li", "Be", "B", "C", "N", "O"] { el("tile-\(s)").tap(); el("spot-\(s)").tap() }
+        Thread.sleep(forTimeInterval: 0.5)
+        shot(app, "periodic table")
+    }
+
     /// 1.12 App Store screenshots: home (new count) and Ch. 6 Build the Chair, built right
     func testZ5_AppStoreScreens112() throws {
         guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore112" else { throw XCTSkip("App Store screenshots only on request") }
