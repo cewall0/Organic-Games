@@ -81,8 +81,11 @@ struct GameTopic: Identifiable, Hashable {
     private static func reactionKeys(_ group: ReactionGroup) -> [String] { OrgReaction.all.filter { $0.group == group }.map(\.id) }
 
     static let all: [GameTopic] = [
-        GameTopic(id: "basics", title: "Basics", subtitle: "Functional groups, charges, hybridization, aromaticity",
+        GameTopic(id: "basics", title: "Basics", subtitle: "Periodic table, functional groups, charges, aromaticity",
                   icon: "atom", tint: .teal, sections: [
+                    Section(title: "Ch. 1 Periodic Table and Trends", games: [
+                        GameEntry(title: PeriodicTableView.title, type: .periodicTable, style: .build),
+                    ], link: textbook("memorizing-periodic-table")),
                     Section(title: "Ch. 2 Bonding and Structure", games: [
                         GameEntry(title: "Functional Groups", type: .game1, style: .tiles),
                         GameEntry(title: "Functional Group Suffixes", type: .game2, style: .tiles),

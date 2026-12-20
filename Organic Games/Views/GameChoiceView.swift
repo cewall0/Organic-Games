@@ -187,6 +187,8 @@ struct GameChoiceView: View {
                     ChairDrawView()
                 case .newman:
                     NewmanView()
+                case .periodicTable:
+                    PeriodicTableView(tryPlus: { path.append($0) })
                 case .alkaneName:
                     AlkaneNameView()
                 case .findNucleophile:

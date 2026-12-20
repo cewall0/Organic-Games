@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0B0371672CAC9A7400CE26E1 /* RSGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B0371662CAC9A7400CE26E1 /* RSGameView.swift */; };
 		0B0371692CAC9A7800CE26E1 /* RSResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B0371682CAC9A7800CE26E1 /* RSResultsView.swift */; };
+		D1A7E5000000000000000260 /* PeriodicTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7E5000000000000000259 /* PeriodicTableView.swift */; };
 		0B39433C2CC01C5600139CB4 /* CountdownOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B39433B2CC01C5600139CB4 /* CountdownOverlay.swift */; };
 		0B546F4B2C94DB9E00861005 /* AminoAcidChoiceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B546F4A2C94DB9E00861005 /* AminoAcidChoiceView.swift */; };
 		0B743B422C65BEB50036DF60 /* Organic_GamesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B743B412C65BEB50036DF60 /* Organic_GamesApp.swift */; };
@@ -97,6 +98,7 @@
 /* Begin PBXFileReference section */
 		0B0371662CAC9A7400CE26E1 /* RSGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RSGameView.swift; sourceTree = "<group>"; };
 		0B0371682CAC9A7800CE26E1 /* RSResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RSResultsView.swift; sourceTree = "<group>"; };
+		D1A7E5000000000000000259 /* PeriodicTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodicTableView.swift; sourceTree = "<group>"; };
 		0B39433B2CC01C5600139CB4 /* CountdownOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownOverlay.swift; sourceTree = "<group>"; };
 		0B546F4A2C94DB9E00861005 /* AminoAcidChoiceView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AminoAcidChoiceView.swift; sourceTree = "<group>"; };
 		0B743B3E2C65BEB50036DF60 /* Organic Games.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Organic Games.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -258,6 +260,7 @@
 			children = (
 				0B0371662CAC9A7400CE26E1 /* RSGameView.swift */,
 				0B0371682CAC9A7800CE26E1 /* RSResultsView.swift */,
+				D1A7E5000000000000000259 /* PeriodicTableView.swift */,
 				0B743B582C65BFDE0036DF60 /* SplashScreenView.swift */,
 				0B743B5A2C65BFEB0036DF60 /* GameChoiceView.swift */,
 				0B743B5C2C65BFFD0036DF60 /* GameView.swift */,
@@ -467,6 +470,7 @@
 				0B743B422C65BEB50036DF60 /* Organic_GamesApp.swift in Sources */,
 				0B743B532C65BF180036DF60 /* GameType.swift in Sources */,
 				0B0371692CAC9A7800CE26E1 /* RSResultsView.swift in Sources */,
+				D1A7E5000000000000000260 /* PeriodicTableView.swift in Sources */,
 				0B743B572C65BFC30036DF60 /* GameViewModel.swift in Sources */,
 				0B743B552C65BF2F0036DF60 /* Tile.swift in Sources */,
 				0B0371672CAC9A7400CE26E1 /* RSGameView.swift in Sources */,

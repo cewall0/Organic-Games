@@ -68,4 +68,5 @@ enum GameType: String {   // raw value: remembering the last game played
     case chairDraw            // Organic Games Plus: Ch. 6 Draw the Chair
     case newman               // Organic Games Plus: Ch. 6 Newman Projections
     case alkaneName           // Organic Games Plus: Ch. 6 Name the Alkane
+    case periodicTable        // Free: Ch. 1 Memorize the Periodic Table
 }

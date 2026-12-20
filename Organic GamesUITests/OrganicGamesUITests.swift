@@ -1488,6 +1488,72 @@ final class OrganicGamesUITests: XCTestCase {
         shot(app, "as10 carbonyl build")
     }
 
+    /// Ch. 1 Memorize the Periodic Table (free): drag, tap, the look-alike hint, every mnemonic, then the timed 16
+    func test60_PeriodicTable() {
+        let app = launch(["-periodicTable.steps", "0", "-periodicTable.best", "0", "-freeRounds.acid-base-ch5", "0"])
+        openTopicGame(app, "Basics", "Memorize the Periodic Table")
+        func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+        func put(_ s: String, _ spot: String) {
+            if !el("tile-\(s)").isHittable { app.swipeUp() }
+            el("tile-\(s)").tap()
+            if !el("spot-\(spot)").isHittable { app.swipeDown() }
+            el("spot-\(spot)").tap()
+        }
+        func drag(_ s: String, _ spot: String) {
+            let to = el("spot-\(spot)").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: 44))
+            el("tile-\(s)").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: to)
+        }
+        func says(_ text: String) -> Bool {
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 3)
+        }
+        XCTAssertTrue(button(app, containing: "H He").waitForExistence(timeout: 10))
+        shot(app, "40a Table, menu")
+        button(app, containing: "H He").tap()
+        XCTAssertTrue(el("tile-H").waitForExistence(timeout: 5))
+        shot(app, "40b Table, H He")
+        drag("H", "H"); XCTAssertTrue(says("H is hydrogen"))
+        drag("He", "He"); XCTAssertTrue(says("That's it!"))
+        app.buttons["From memory"].tap()
+        put("He", "H"); XCTAssertTrue(says("He is the top right corner"))
+        put("H", "H"); put("He", "He")
+        app.buttons["Next mnemonic"].tap()
+
+        let row = ["Li", "Be", "B", "C", "N", "O", "F", "Ne"]
+        shot(app, "40c Table, LiBe BCNOFNe")
+        // drags into neighboring spots have to land in the right one
+        for s in row { drag(s, s); XCTAssertTrue(s == "Ne" || says("\(s) is ")) }
+        XCTAssertTrue(says("That's it!")); app.buttons["From memory"].tap()
+        put("N", "O"); XCTAssertTrue(says("N comes right after C"))
+        shot(app, "40d Table, wrong spot")
+        for s in row { put(s, s) }
+        XCTAssertTrue(says("1 miss")); app.buttons["Next mnemonic"].tap()
+
+        let halogens = ["F", "Cl", "Br", "I", "At"]
+        shot(app, "40e Table, halogens")
+        for s in halogens { put(s, s) }
+        app.buttons["From memory"].tap()
+        put("B", "Br"); XCTAssertTrue(says("B is boron, so it isn't a halogen"))
+        shot(app, "40f Table, B is not Br")
+        for s in halogens { put(s, s) }
+        app.buttons["Next mnemonic"].tap()
+
+        shot(app, "40g Table, NO PeaS")
+        for s in ["N", "O", "P", "S"] { put(s, s) }
+        app.buttons["From memory"].tap()
+        for s in ["N", "O", "P", "S"] { put(s, s) }
+        app.buttons["All 16 from memory"].tap()
+
+        XCTAssertTrue(says("Each miss adds 5 seconds"))
+        shot(app, "40h Table, all 16")
+        put("Cl", "C"); XCTAssertTrue(says("Cl doesn't go there"))
+        put("Cl", "C"); XCTAssertTrue(says("Cl is chlorine. C is carbon."))
+        for s in row + ["H", "He", "Cl", "Br", "I"] { put(s, s) }
+        shot(app, "40i Table, nearly done")
+        for s in ["At", "P", "S"] { put(s, s) }
+        XCTAssertTrue(says("New best time")); XCTAssertTrue(says("added 10 seconds"))
+        shot(app, "40j Table, finished")
+    }
+
     /// 1.12 App Store screenshots: home (new count) and Ch. 6 Build the Chair, built right
     func testZ5_AppStoreScreens112() throws {
         guard ProcessInfo.processInfo.environment["SHOT_SET"] == "appstore112" else { throw XCTSkip("App Store screenshots only on request") }

@@ -405,12 +405,14 @@ struct PlusCrossSell: View {
     private static let next: [GameType: [GameType]] = [
         .game1: [.irSpectra, .mechanism], .game2: [.irSpectra, .mechanism],
         .game3: [.mechanism, .chiralBlitz], .game4: [.mechanism, .chiralBlitz], .game5: [.mechanism, .chiralBlitz],
+        .periodicTable: [.acidBase, .resonanceCharge],
         .game6: [.chiralBlitz, .isomerMatch], .game7: [.fischerRS, .chiralBlitz],
     ]
     /// The @AppStorage key each of those games counts its free round under
     private static let freeRoundKey: [GameType: String] = [
         .irSpectra: "freeRounds.ir-spectra", .mechanism: "freeRounds.mechanism", .chiralBlitz: "freeRounds.chiral-blitz",
         .isomerMatch: "freeRounds.isomer-match", .fischerRS: "freeRounds.fischer-rs",
+        .acidBase: "freeRounds.\(AcidBaseView.setID)", .resonanceCharge: "freeRounds.\(ResonanceChargeView.setID)",
     ]
 
     private var suggestion: GameEntry? {
